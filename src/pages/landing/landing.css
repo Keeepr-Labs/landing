@@ -62,6 +62,8 @@ html.kp-doc {
   --od-line2: rgba(255, 255, 255, 0.22);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* film grain, laid over a ground with mix-blend-mode: overlay */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --gut: clamp(16px, 4vw, 48px);
 
   font-family: 'KManrope', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -664,120 +666,186 @@ html.kp-doc {
   }
 }
 
-/* ------------------------------------------------------------------ chat parts */
+/* ------------------------------------------------------------------ device */
 
-.kp-phone {
-  position: relative;
-  width: 300px;
-  height: 620px;
-  padding: 9px;
-  border-radius: 48px;
-  background: linear-gradient(145deg, #2C2542, #0D0A18);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 40px 80px -24px rgba(10, 4, 40, 0.5),
-    0 12px 24px -10px rgba(10, 4, 40, 0.35);
-  flex: none;
-}
-.kp-phone-screen {
-  position: relative;
-  height: 100%;
-  border-radius: 39px;
-  overflow: hidden;
-  background: var(--p);
-  display: flex;
-  flex-direction: column;
-  isolation: isolate;
-}
-.kp-phone-head {
+/* The App Store screens' device (Design Lab ASCDev). --pw is its width as a
+   px count, set where it's used; --u is 1% of it. Rim 1.4u, bezel 2.4u,
+   corners 16.5u, and a 393 x 852 screen scaled to fit, so the phone keeps
+   its proportions at every size. */
+.kp-dev {
+  --u: calc(var(--pw, 340) * 0.01px);
   position: relative;
   flex: none;
-  color: #fff;
-  padding-top: 10px;
+  width: calc(var(--u) * 100);
+  height: calc(var(--u) * 207.92);
 }
-.kp-phone-head::before {
+.kp-dev-body {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--u) * 16.5);
+  background: linear-gradient(140deg, #F2F2F4 0%, #A3A3A8 22%, #ECECEF 48%, #8F8F94 74%, #D9D9DC 100%);
+  box-shadow: 0 18px 30px rgba(8, 2, 30, 0.45);
+}
+.kp-dev-body::after {
   content: '';
   position: absolute;
-  top: -20px;
-  right: -60px;
-  height: 120px;
-  width: 220px;
-  background: url('../../../public/home/img/swirl.webp') no-repeat center / contain;
-  opacity: 0.16;
+  inset: calc(var(--u) * 1.4);
+  border-radius: calc(var(--u) * 15.1);
+  background: #0B0B0F;
+}
+.kp-dev-btn {
+  position: absolute;
+  left: calc(var(--u) * -0.8);
+  width: calc(var(--u) * 1.2);
+  border-radius: calc(var(--u) * 0.6);
+  background: linear-gradient(90deg, #8E8E93, #E4E4E7 50%, #9A9A9F);
+}
+.kp-dev-btn.is-l1 {
+  top: calc(var(--u) * 35.35);
+  height: calc(var(--u) * 9.36);
+}
+.kp-dev-btn.is-l2 {
+  top: calc(var(--u) * 51.98);
+  height: calc(var(--u) * 16.63);
+}
+.kp-dev-btn.is-l3 {
+  top: calc(var(--u) * 71.73);
+  height: calc(var(--u) * 16.63);
+}
+.kp-dev-btn.is-r {
+  left: auto;
+  right: calc(var(--u) * -0.8);
+  top: calc(var(--u) * 56.14);
+  height: calc(var(--u) * 24.95);
+}
+.kp-dev-screen {
+  position: absolute;
+  inset: calc(var(--u) * 3.8);
+  overflow: hidden;
+  border-radius: calc(var(--u) * 12.7);
+  background: #fff;
+  isolation: isolate;
+}
+.kp-dev-render {
+  width: 393px;
+  height: 852px;
+  transform-origin: 0 0;
+  transform: scale(calc(var(--pw, 340) * 0.924 / 393));
+}
+
+/* ------------------------------------------------------------------ chat screen */
+
+/* ChannelScreen in the app's points: the purple frame, the white swirl where
+   the app draws it (bottom 23%, left -5%, 155% x 130%, contain), the header
+   (50 down, 52 tall), then the list 14 below it. */
+.kp-scr {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 393px;
+  height: 852px;
+  overflow: hidden;
+  background: var(--p);
+  color: #fff;
+  text-align: left;
+}
+.kp-scr-swirl {
+  position: absolute;
+  left: -19.65px;
+  top: -185.9px;
+  width: 609.15px;
+  height: 576.3px;
+  max-width: none;
   pointer-events: none;
 }
 .kp-sb {
-  position: relative;
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 26px;
-  padding: 0 24px 0 30px;
-  font-size: 14px;
+  height: 54px;
+  padding: 4px 32px 0 46px;
+  font-size: 17px;
   font-weight: 700;
+  letter-spacing: -0.2px;
 }
 .kp-sb-ic {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
-.kp-sb-ic svg {
+.kp-sb svg {
   fill: currentColor;
 }
-.kp-island {
+.kp-scr-island {
   position: absolute;
-  top: 8px;
+  z-index: 6;
+  top: 11px;
   left: 50%;
-  width: 86px;
-  height: 25px;
-  margin-left: -43px;
-  border-radius: 14px;
+  width: 121.8px;
+  height: 36.2px;
+  margin-left: -60.9px;
+  border-radius: 19.65px;
   background: #000;
 }
-.kp-chead {
+.kp-scr-head {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 56px;
-  padding: 0 16px;
-}
-.kp-back {
   flex: none;
-}
-.kp-chead-t {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  height: 52px;
+  margin-top: 50px;
+  padding: 0 24px;
   text-align: center;
 }
-.kp-chead-t b {
+/* bodyOneSemiBold at 18 over captionRegular grey400 */
+.kp-scr-head b {
   max-width: 100%;
-  font-size: 16px;
-  line-height: 21px;
-  font-weight: 700;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.kp-chead-t > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 100%;
+.kp-scr-head span {
   font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--od2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--g400);
 }
-.kp-chead-sp {
-  flex: none;
-  width: 10px;
+.kp-scr-list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  background: var(--g200);
+  color: var(--ink);
+}
+.kp-scr-msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 8px var(--chat-pb, 34px);
+}
+.kp-scr-home {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 8px;
+  width: 134px;
+  height: 5px;
+  margin-left: -67px;
+  border-radius: 3px;
+  background: var(--ink);
 }
 .kp-pdot {
   display: inline-block;
@@ -786,91 +854,49 @@ html.kp-doc {
   height: 7px;
   border-radius: 50%;
 }
-.kp-cbody {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 10px;
-  overflow: hidden;
-  background: var(--g200);
-  border-radius: 18px 18px 0 0;
-}
-.kp-composer {
-  position: relative;
-  flex: none;
-  display: flex;
-  align-items: center;
-  height: 60px;
-  padding: 0 16px 10px;
-  background: #fff;
-  box-shadow: 0 -2px 10px rgba(32, 27, 51, 0.06);
-  font-size: 14px;
-  color: var(--ink3);
-}
-.kp-fab {
-  position: absolute;
-  right: 12px;
-  top: -30px;
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: var(--p);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 800;
-  box-shadow: 0 8px 18px rgba(69, 36, 204, 0.4);
-}
 .kp-day {
   align-self: center;
-  margin: 0 0 4px;
+  margin: 4px 0;
   padding: 2px 10px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.7);
-  font-size: 11px;
-  line-height: 16px;
-  font-weight: 700;
-  color: var(--ink2);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--g600);
 }
-/* ConvoMessage: max 66% in the app; the mock phones are narrower, so 80%. */
+/* ConvoMessage: at most 66% of the screen, padding 8, r12, sender
+   captionSemiBold, text bodyOneRegular */
 .kp-bub {
   align-self: flex-start;
+  flex: none;
   display: flex;
   flex-direction: column;
-  max-width: 80%;
-  padding: 6px 10px 7px;
+  max-width: 259px;
+  margin: 0 4px;
+  padding: 8px;
   border-radius: 12px;
   background: #fff;
   color: var(--ink);
   text-align: left;
-  flex: none;
 }
 .kp-bub.is-me {
   align-self: flex-end;
   background: var(--p-lightest);
 }
 .kp-who {
+  margin-bottom: 3px;
   font-size: 12px;
-  line-height: 16px;
-  font-weight: 700;
+  line-height: 18px;
+  font-weight: 600;
 }
 .kp-bub.is-me .kp-who {
   color: var(--ink2);
 }
 .kp-bub p {
-  font-size: 15px;
-  line-height: 21px;
+  font-size: 16px;
+  line-height: 24px;
   font-weight: 400;
-}
-.kp-time {
-  align-self: flex-end;
-  margin-top: 1px;
-  font-size: 10px;
-  line-height: 12px;
-  color: var(--ink3);
 }
 
 /* NewWorkoutMessage */
@@ -1378,96 +1404,241 @@ html.kp-doc {
 
 /* ------------------------------------------------------------------ section 2 */
 
-/* The wireframe's spine: one chat thread pinned on the right that fills in as
-   the copy on the left scrolls past. */
+/* The headline on top, then a runway the page scrolls through while one
+   group chat holds still: the thread scrolls to your goal, the goal steps
+   out over a blurred background, then the board opens over a blurred chat. */
 .kp-s2 {
-  padding: clamp(72px, 9vw, 120px) 0 clamp(88px, 11vw, 150px);
+  position: relative;
+  color: #fff;
+  background:
+    radial-gradient(60% 24% at 50% 0%, rgba(126, 101, 226, 0.34), transparent 70%),
+    linear-gradient(180deg, #221266 0%, #2A1680 30%, #2C1782 70%, #221266 100%);
+  isolation: isolate;
+}
+/* grain over the whole section, under its content */
+.kp-s2::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--grain);
+  background-size: 180px 180px;
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.kp-s2-head {
+  display: flex;
+  justify-content: center;
+  padding: clamp(96px, 11vw, 150px) 0 clamp(8px, 2vw, 24px);
+  text-align: center;
 }
 .kp-s2 .kp-h2 {
-  font-size: clamp(2.25rem, 4.3vw, 3.875rem);
+  max-width: 22ch;
+  font-size: clamp(2.25rem, 4.6vw, 4rem);
 }
 .kp-s2 .kp-h2 span {
   display: block;
 }
-.kp-s2 .kp-h3 {
-  max-width: 16ch;
+.kp-s2-run {
+  position: relative;
+  height: 340vh;
 }
-.kp-s2 .kp-lede {
+.kp-s2-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* texture: drifting light and the app's swirl, moved by the scroll */
+.kp-tex {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.kp-tex-glow {
+  position: absolute;
+  inset: -30% -20%;
+  background:
+    radial-gradient(30% 26% at 28% 40%, rgba(126, 101, 226, 0.5), transparent 70%),
+    radial-gradient(22% 20% at 70% 64%, rgba(102, 235, 177, 0.1), transparent 70%),
+    radial-gradient(30% 30% at 76% 28%, rgba(91, 58, 240, 0.55), transparent 70%);
+  translate: calc(var(--p, 0) * -6%) calc(var(--p, 0) * -12%);
+  rotate: calc(var(--p, 0) * 20deg);
+}
+.kp-tex-swirl {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(1200px, 100vw);
+  max-width: none;
+  height: auto;
+  translate: -50% calc(-50% - var(--p, 0) * 16%);
+  rotate: calc(-6deg + var(--p, 0) * 12deg);
+  opacity: 0.55;
+}
+
+.kp-s2-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 520px) auto;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(64px, 11vw, 190px);
+  height: 100%;
+  padding-top: 64px;
+}
+.kp-s2-copy {
+  display: grid;
+  align-items: center;
+  max-width: 520px;
+}
+.kp-s2-step {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.45s var(--ease-out),
+    translate 0.45s var(--ease-out);
+}
+.kp-s2-step:not(.is-on) {
+  opacity: 0;
+  translate: 0 14px;
+  transition-duration: 0.25s;
+}
+.kp-s2-step .kp-h3 {
+  max-width: 15ch;
+}
+.kp-s2-step .kp-lede {
   margin-top: 18px;
   max-width: 24em;
 }
-.kp-thread {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 400px;
-  gap: clamp(48px, 7vw, 120px);
-}
-.kp-thread-copy {
-  padding-bottom: 12vh;
-}
-.kp-trow {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 88vh;
-  max-width: 540px;
-}
-.kp-trow.is-intro {
-  max-width: 640px;
-  justify-content: flex-start;
-  min-height: 0;
-  padding: 40px 0 26vh;
-}
-.kp-thread-vis {
+.kp-s2-vis > div {
   position: relative;
 }
-.kp-tsticky {
-  position: sticky;
-  top: max(84px, 50vh - 370px);
+/* the thread hangs from the bottom of the list; the scroll lifts it */
+.kp-s2 .kp-scr-msgs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
 }
-.kp-thread .kp-tphone {
-  width: 400px;
-  height: min(740px, 100vh - 120px);
+.kp-s2 .kp-dev-screen,
+.kp-s2 .kp-scr-list {
+  transition: filter 0.5s var(--ease-out);
 }
-.kp-tphone .kp-cbody {
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 12px 12px 34px;
+.kp-s2.is-p1 .kp-dev-screen {
+  filter: blur(6px) brightness(0.55);
 }
-.kp-tphone .kp-bub p {
-  font-size: 16px;
-  line-height: 22px;
+/* the app blurs the chat under an open board */
+.kp-s2.is-p2 .kp-scr-list {
+  filter: blur(3px);
 }
-.kp-tphone .kp-chead-t b {
-  font-size: 18px;
-  line-height: 23px;
+
+/* the goal, out of the chat and enlarged, with what makes it a goal */
+.kp-bo {
+  --bw: calc(336px * var(--z, 1.1));
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  translate: -50% -40%;
+  rotate: -3deg;
+  scale: 0.9;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    translate 0.5s var(--ease-out),
+    scale 0.5s var(--ease-out);
 }
-/* messages that join the thread as you scroll */
-.kp .kp-in {
-  animation: kp-msg 0.5s var(--ease-out) var(--at, 0ms) both;
+.kp-s2.is-p1 .kp-bo {
+  translate: -50% -50%;
+  scale: 1;
+  opacity: 1;
+  transition-delay: 0.1s;
 }
-.kp .kp-bub.kp-in {
-  transform-origin: 0 100%;
+.kp-bo .kp-plq {
+  zoom: var(--z, 1.1);
+  filter: drop-shadow(0 24px 40px rgba(8, 2, 30, 0.6));
 }
-.kp .kp-bub.is-me.kp-in {
-  transform-origin: 100% 100%;
+/* a pool of light under the goal */
+.kp-bo::before {
+  content: '';
+  position: absolute;
+  inset: -45% -30%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(162, 145, 230, 0.5), rgba(126, 101, 226, 0.18) 55%, transparent);
 }
+.kp-xtag {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px 7px 12px;
+  border-radius: 999px;
+  border: 1px dashed rgba(102, 235, 177, 0.75);
+  background: rgba(23, 12, 71, 0.9);
+  color: var(--green);
+  font-size: 15px;
+  line-height: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kp-xtag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.kp-xtag::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--line, 40px);
+  border-top: 1px dashed rgba(102, 235, 177, 0.75);
+}
+/* beside the goal on wide screens, under it on phones */
+.kp-bo-tags {
+  display: contents;
+}
+.kp-bo .kp-xtag {
+  right: calc(100% + 22px);
+  translate: 0 -50%;
+  rotate: 3deg;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.kp-bo .kp-xtag.is-num {
+  top: 44%;
+  --line: calc(22px + var(--bw) * 0.39);
+}
+.kp-bo .kp-xtag.is-by {
+  top: 81%;
+  --line: calc(22px + var(--bw) * 0.27);
+}
+.kp-s2.is-p1 .kp-bo .kp-xtag {
+  opacity: 1;
+  transition-delay: 0.45s;
+}
+.kp-s2.is-p1 .kp-bo .kp-xtag.is-by {
+  transition-delay: 0.58s;
+}
+
+/* the goal as a message in the thread */
 .kp-plq-msg {
   position: relative;
   align-self: flex-end;
   flex: none;
-  margin-bottom: 14px;
-  transform-origin: 100% 100%;
+  margin: 0 4px 16px;
 }
 .kp-plq-msg .kp-plq {
-  width: 268px;
+  width: 300px;
   filter: drop-shadow(0 10px 18px rgba(32, 27, 51, 0.3));
-}
-.kp-plq-msg .kp-plq-text {
-  padding: 16px 18px;
-}
-.kp-plq-msg .kp-plq-num {
-  font-size: 44px;
-  line-height: 48px;
 }
 .kp-react.kp-plq-react {
   right: 14px;
@@ -1475,8 +1646,9 @@ html.kp-doc {
   z-index: 3;
 }
 
-/* the round's leaderboard, opening under the header as it does in the app */
+/* the round's board, opening under the header as in the app */
 .kp-hwidget {
+  position: relative;
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows 0.55s var(--ease-out);
@@ -1489,44 +1661,33 @@ html.kp-doc {
   overflow: hidden;
 }
 .kp-lb.kp-lb-head {
-  margin: 0 12px 12px;
   width: auto;
-  padding: 10px 14px 2px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  margin: 12px 12px 2px;
+  padding: 14px 18px 4px;
+  border-radius: 20px;
   box-shadow: none;
 }
 .kp-lb-head > .kp-over {
-  font-size: 10px;
-  line-height: 14px;
-  margin-bottom: 2px;
+  font-size: 11px;
+  line-height: 16px;
 }
 .kp-lb-head .kp-lb-r {
-  grid-template-columns: 7px minmax(0, 1fr) 72px 40px;
-  gap: 10px;
-  height: 34px;
-  font-size: 14px;
-}
-.kp-lb-head .kp-lb-r .kp-pdot {
-  width: 7px;
-  height: 7px;
-}
-.kp-lb-head .kp-lb-bar {
-  height: 5px;
+  grid-template-columns: 8px minmax(0, 1fr) 84px 44px;
+  gap: 12px;
+  height: 44px;
+  font-size: 16px;
 }
 .kp-lb-head .kp-lb-r.is-you {
-  height: 40px;
-  margin: 2px -8px;
-  padding: 0 8px 0 18px;
-  border-radius: 10px;
-  font-size: 15px;
-  box-shadow: 0 10px 22px rgba(10, 4, 40, 0.4);
+  height: 52px;
+  margin: 2px -10px;
+  padding: 0 10px 0 24px;
+  border-radius: 14px;
+  font-size: 18px;
 }
 .kp-lb-head .kp-lb-r.is-you::before {
-  left: 7px;
-  top: 10px;
-  bottom: 10px;
+  left: 10px;
+  top: 14px;
+  bottom: 14px;
 }
 .kp-lb-head .kp-lb-bar i {
   transition: scale 0.7s var(--ease-out) 0.35s;
@@ -1536,59 +1697,19 @@ html.kp-doc {
   transition: none;
 }
 
-/* the plaque's X-ray: labels left of the phone, leaders to what they name */
-.kp-xtag {
-  position: absolute;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px 6px 10px;
-  border-radius: 999px;
-  border: 1px dashed rgba(102, 235, 177, 0.75);
-  background: rgba(23, 12, 71, 0.86);
-  color: var(--green);
-  font-size: 13px;
-  line-height: 16px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.kp-xtag i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--green);
-}
-.kp-xt {
-  translate: 0 -50%;
-  animation: kp-fade 0.4s ease var(--at, 0ms) both;
-}
-.kp-xt::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  width: var(--line, 40px);
-  border-top: 1px dashed rgba(102, 235, 177, 0.75);
-}
-@keyframes kp-fade {
-  from {
-    opacity: 0;
-  }
-}
-
 /* the claim behind the headline, with its source */
 .kp-10x {
-  margin-top: clamp(28px, 3vw, 40px);
   max-width: 500px;
   padding: 22px 24px 18px;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--od-line);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 .kp-10x blockquote {
   margin: 0;
-  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  font-size: clamp(1.25rem, 1.8vw, 1.625rem);
   line-height: 1.35;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -1616,47 +1737,77 @@ html.kp-doc {
   height: 35px;
 }
 
-/* phones in the flow, below 960px */
-.kp-thread-m {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.kp-trow-m + .kp-tphone-m {
-  margin-top: 40px;
-}
-.kp-tphone-m + .kp-trow-m {
-  margin-top: clamp(72px, 14vw, 104px);
-}
-.kp-tphone-m {
-  position: relative;
-  align-self: center;
-  width: min(340px, 100%);
-}
-.kp-tphone-m .kp-tphone {
-  width: 100%;
-  height: 620px;
-}
-.kp-tphone-m:nth-child(2) .kp-tphone {
-  height: 420px;
-}
-.kp-xtags-m {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 16px;
-}
-.kp-xtags-m .kp-xtag {
-  position: static;
+/* phones: the device on top, the copy over its lower part */
+@media (max-width: 959px) {
+  .kp-s2-stage {
+    display: block;
+    padding-top: 76px;
+  }
+  .kp-s2-vis > div {
+    display: flex;
+    justify-content: center;
+  }
+  .kp-s2-copy {
+    position: absolute;
+    z-index: 4;
+    left: calc(-1 * var(--gut));
+    right: calc(-1 * var(--gut));
+    bottom: 0;
+    min-height: 248px;
+    max-width: none;
+    align-items: end;
+    padding: 56px var(--gut) 28px;
+    background: linear-gradient(180deg, rgba(34, 18, 102, 0), #221266 34%);
+  }
+  .kp-s2-step .kp-h3 {
+    font-size: clamp(1.625rem, 7vw, 2rem);
+  }
+  .kp-s2-step .kp-lede {
+    margin-top: 10px;
+    font-size: 1rem;
+  }
+  .kp-10x {
+    padding: 16px 18px 14px;
+  }
+  .kp-10x blockquote {
+    font-size: 1.125rem;
+  }
+  .kp-bo {
+    top: calc((100svh - 248px - 76px) / 2);
+  }
+  .kp-bo-tags {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 18px);
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    rotate: 3deg;
+  }
+  .kp .kp-bo .kp-xtag {
+    position: static;
+    translate: none;
+    rotate: none;
+    font-size: 14px;
+  }
+  .kp-bo .kp-xtag::after {
+    display: none;
+  }
 }
 
-/* the pacer, out of the thread: what it tells you, in three states */
+/* the pacer: what it tells you, in three states */
 .kp-pacer {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
   align-items: center;
   gap: clamp(32px, 6vw, 96px);
-  margin-top: clamp(40px, 6vw, 80px);
+  padding: clamp(40px, 6vw, 80px) 0 clamp(88px, 11vw, 150px);
+}
+.kp-pacer-copy .kp-lede {
+  margin-top: 18px;
+  max-width: 24em;
 }
 .kp-stage-pacer .kp-pace {
   width: 320px;
@@ -1693,166 +1844,132 @@ html.kp-doc {
 @media (max-width: 959px) {
   .kp-pacer {
     grid-template-columns: minmax(0, 1fr);
-    margin-top: clamp(80px, 16vw, 120px);
+    padding-top: clamp(72px, 14vw, 104px);
   }
 }
 
 /* ------------------------------------------------------------------ section 3 */
 
-/* One kind of person at a time: a scene slides in, its group names change in
-   place, then the next scene. */
+/* One group chat header, very large, over a chat that's out of focus, on a
+   field of 💬. Only the name changes. */
 .kp-s3 {
-  padding: clamp(88px, 10vw, 140px) 0 clamp(64px, 8vw, 104px);
+  padding: clamp(88px, 10vw, 140px) 0 clamp(72px, 9vw, 120px);
 }
 .kp-s3 .kp-h2 {
   max-width: 16ch;
 }
-.kp-scenes {
-  margin-top: clamp(40px, 5vw, 64px);
-  overflow: hidden;
-  overflow: clip;
+.kp-s3 .kp-wrap {
+  position: relative;
 }
-.kp-scenes-track {
-  display: flex;
-  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+.kp-s3-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112'%3E%3Cg font-family='Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif' font-size='30'%3E%3Ctext x='10' y='42'%3E%F0%9F%92%AC%3C/text%3E%3Ctext x='66' y='98'%3E%F0%9F%92%AC%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-size: 112px 112px;
+  background-position: center top;
+  opacity: 0.32;
+  -webkit-mask-image: radial-gradient(75% 60% at 50% 50%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(75% 60% at 50% 50%, #000 20%, transparent 100%);
 }
-.kp-scene {
-  flex: 0 0 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(32px, 6vw, 96px);
-  /* room below for the phone's shadow, which the track would clip */
-  padding: 8px max(var(--gut), (100% - 1040px) / 2) 104px;
-  transition: opacity 0.6s ease;
-}
-.kp-scene:not(.is-on) {
-  opacity: 0.25;
-}
-.kp-scene-copy {
+.kp-big {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-}
-.kp-slabel {
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 6px 16px rgba(32, 27, 51, 0.08);
-  font-size: 13px;
-  line-height: 16px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--p);
-}
-.kp-scene-name {
-  display: block;
-  min-height: 2.1em;
-  font-size: clamp(2.25rem, 5.4vw, 4.5rem);
-  line-height: 1.02;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  color: var(--ink);
-}
-.kp-swap {
-  display: inline-block;
-  max-width: 100%;
-  animation: kp-swap 0.5s var(--ease-out) both;
-}
-@keyframes kp-swap {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-    filter: blur(4px);
-  }
-}
-.kp-chead-t .kp-swap {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: top;
-}
-.kp-scene-phone .kp-phone {
-  height: 640px;
-}
-.kp-scene-phone .kp-cbody {
-  justify-content: flex-end;
-  padding-bottom: 34px;
-}
-.kp-scene-ctl {
-  display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 12px;
-  margin-top: -64px;
+  margin-top: clamp(40px, 5vw, 64px);
 }
-.kp-scene-tabs {
-  display: flex;
-}
-.kp-scene-tabs button {
+.kp-big-win {
+  container-type: inline-size;
   position: relative;
-  width: 48px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.kp-scene-tabs button::before,
-.kp-scene-tabs i {
-  content: '';
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  top: 50%;
-  height: 4px;
-  margin-top: -2px;
-  border-radius: 2px;
-  /* grey600: 5.1:1 on the sheet */
-  background: var(--g400);
-}
-.kp-scene-tabs i {
+  width: min(1040px, 100%);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: clamp(24px, 3.2vw, 40px) clamp(24px, 3.2vw, 40px) 0 0;
   background: var(--p);
-  transform-origin: left center;
-  scale: 0 1;
+  color: #fff;
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
 }
-/* the bar fills name by name through the scene */
-.kp-scene-tabs .is-on i {
-  scale: calc((var(--k) + 1) / var(--n)) 1;
-  transition: scale 2.2s linear;
+.kp-big-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(36px, 6.5cqw, 72px) 6cqw clamp(28px, 4.6cqw, 52px);
+  text-align: center;
 }
-.kp-s3:not(.is-running) .kp-scene-tabs .is-on i {
-  scale: 1 1;
-  transition: none;
+/* the swirl at the app's spot, scaled with the window */
+.kp-big-swirl {
+  position: absolute;
+  left: -5%;
+  top: -47.3cqw;
+  width: 155%;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
 }
-@media (max-width: 759px) {
-  .kp-scene {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    text-align: center;
-    gap: 28px;
-  }
-  .kp-scene-copy {
+.kp-big-name {
+  position: relative;
+  max-width: 100%;
+  min-height: 1.12em;
+  font-size: clamp(30px, 5.6cqw, 60px);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.kp-big-round {
+  position: relative;
+  margin-top: 0.5em;
+  font-size: clamp(14px, 1.9cqw, 20px);
+  line-height: 1.5;
+  color: var(--g400);
+}
+.kp-big-list {
+  position: relative;
+  height: clamp(220px, 34cqw, 360px);
+  overflow: hidden;
+  border-radius: clamp(12px, 3cqw, 30px) clamp(12px, 3cqw, 30px) 0 0;
+  background: var(--g200);
+  filter: blur(6px);
+}
+.kp-big-msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 10px;
+  zoom: 1.6;
+}
+.kp-big-msgs .kp-wcard {
+  width: 300px;
+}
+.kp-big-ctl {
+  position: relative;
+  margin-top: 12px;
+}
+@container (max-width: 640px) {
+  .kp-big-name {
+    min-height: 2.24em;
+    display: flex;
     align-items: center;
-    gap: 14px;
+    justify-content: center;
   }
-  .kp-scene-name {
-    font-size: clamp(2rem, 9vw, 2.75rem);
+}
+@media (max-width: 719px) {
+  .kp-big-msgs {
+    zoom: 1.1;
   }
-  .kp-scene-phone .kp-phone {
-    width: min(300px, 100%);
-    height: 610px;
+  .kp-big-list {
+    filter: blur(4px);
   }
 }
 
 /* ------------------------------------------------------------------ section 4 */
 
 .kp-s4 {
-  padding: clamp(96px, 12vw, 168px) 0;
+  padding: clamp(96px, 12vw, 168px) 0 clamp(64px, 8vw, 120px);
   background:
-    radial-gradient(55% 50% at 72% 50%, rgba(126, 101, 226, 0.5), transparent 70%),
+    radial-gradient(55% 50% at 72% 40%, rgba(126, 101, 226, 0.5), transparent 70%),
     linear-gradient(180deg, #221266 0%, #3A1EB2 50%, #221266 100%);
 }
 .kp-split {
@@ -1879,75 +1996,48 @@ html.kp-doc {
     position: static;
   }
 }
-/* the apps pour into Health... */
-.kp-wf {
-  left: 40px;
+/* the apps pour into Health, cut off wherever the column ends... */
+.kp-pour {
+  z-index: 3;
+  left: 0;
   top: 0;
-  width: 480px;
-  height: 392px;
+  width: 560px;
+  height: 480px;
   overflow: hidden;
-  border-radius: 32px;
-  background: #F2F1EC;
-  box-shadow: 0 40px 80px -30px rgba(10, 4, 40, 0.6);
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%), linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 38%), linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-composite: intersect;
 }
-.kp-wf img {
-  width: 480px;
+.kp-pour img {
+  position: absolute;
+  left: -287px;
+  top: -454px;
+  width: 1150px;
   max-width: none;
-  margin-top: -18px;
+  height: auto;
 }
-/* ...and Health into a chat that was already going */
-.kp-ghost {
+/* ...Health sits on the phone... */
+.kp-hdev {
+  --pw: 380;
   left: 90px;
-  top: 412px;
-  width: 380px;
-  height: 630px;
-  padding: 10px;
-  border-radius: 52px;
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
-  -webkit-mask-image: linear-gradient(180deg, #000 91%, transparent);
-  mask-image: linear-gradient(180deg, #000 91%, transparent);
+  top: 440px;
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 84%);
+  mask-image: linear-gradient(180deg, #000 60%, transparent 84%);
 }
-.kp-ghost-head {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 44px 0 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  color: #fff;
+/* ...and your workout lands in the chat, enlarged as in the App Store screen */
+.kp-hcard {
+  z-index: 4;
+  left: 112px;
+  top: 742px;
+  width: 336px;
+  rotate: -2deg;
 }
-.kp-ghost-head .kp-island {
-  top: 10px;
+.kp-hcard .kp-wcard {
+  box-shadow: 0 34px 70px -20px rgba(10, 4, 40, 0.75);
 }
-.kp-ghost-head b {
-  font-size: 16px;
-  line-height: 21px;
-  font-weight: 700;
-}
-.kp-ghost-head span:last-child {
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--od2);
-}
-.kp-ghost-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 10px;
-}
-.kp-ghost-card {
-  align-self: flex-end;
-  width: 272px;
-  margin: 4px 0 14px;
-}
-.kp-ghost-card .kp-wcard {
-  box-shadow: 0 34px 70px -20px rgba(10, 4, 40, 0.7);
-}
-.kp .kp-ghost .kp-beat {
-  transform-origin: 0 100%;
-}
-.kp .kp-ghost .kp-ghost-card.kp-beat {
+.kp .kp-hcard.kp-beat {
   transform-origin: 50% 0;
 }
 
@@ -2154,6 +2244,38 @@ html.kp-doc {
   }
 }
 
+/* ------------------------------------------------------------------ shared */
+
+.kp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* a name changing in place */
+.kp-swap {
+  display: inline-block;
+  max-width: 100%;
+  animation: kp-swap 0.5s var(--ease-out) both;
+}
+@keyframes kp-swap {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    filter: blur(6px);
+  }
+}
+@keyframes kp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ------------------------------------------------------------------ reveal */
 
 /* ------------------------------------------------------------------ choreography
@@ -2264,16 +2386,30 @@ html.kp-doc {
   .kp-stat-bar i,
   .kp .kp-stat-row.is-alone .kp-stat-bar i,
   .kp .kp-lb-bar i,
-  .kp-hwidget,
-  .kp-scenes-track,
-  .kp-scene-tabs .is-on i {
+  .kp-hwidget {
+    transition: none;
+  }
+  /* section 2 changes state by fading, with nothing travelling */
+  .kp-s2-step,
+  .kp-s2-step:not(.is-on),
+  .kp-bo,
+  .kp-s2.is-p1 .kp-bo {
+    translate: -50% -50%;
+    scale: none;
+    transition: opacity 0.3s ease;
+    transition-delay: 0ms;
+  }
+  .kp-s2-step,
+  .kp-s2-step:not(.is-on) {
+    translate: none;
+  }
+  .kp-s2 .kp-dev-screen,
+  .kp-s2 .kp-scr-list {
     transition: none;
   }
   /* messages and names still change, by fading */
-  .kp .kp-in,
   .kp .kp-hc.is-on > *,
   .kp .kp-hc.is-on .kp-hb-react,
-  .kp .kp-xt,
   .kp-swap {
     animation: kp-fade 0.3s ease both;
   }

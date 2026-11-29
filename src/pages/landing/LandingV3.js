@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './landing.css';
 
@@ -75,13 +75,15 @@ function AppStoreBadge({ className = '' }) {
   );
 }
 
-function StatusBar({ time }) {
+/* The status bar from the App Store screens (Design Lab ASCsb). */
+function StatusBar({ time = '9:41' }) {
   return (
     <div className="kp-sb">
       <span>{time}</span>
       <span className="kp-sb-ic">
-        <svg width="17" height="11" viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1" /><rect x="5" y="5" width="3" height="6" rx="1" /><rect x="10" y="2.5" width="3" height="8.5" rx="1" /><rect x="15" y="0" width="3" height="11" rx="1" /></svg>
-        <svg width="25" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45" /><rect x="2" y="2" width="17" height="8" rx="2" /><rect x="24" y="4" width="1.6" height="4" rx=".8" opacity=".45" /></svg>
+        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>
+        <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 2.3c2.3 0 4.4.9 6 2.4l1.2-1.2A10.1 10.1 0 0 0 8.5.6 10.1 10.1 0 0 0 1.3 3.5l1.2 1.2a8.4 8.4 0 0 1 6-2.4Zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2a6.8 6.8 0 0 0-9.6 0l1.2 1.2c1-.9 2.2-1.4 3.6-1.4Zm0 3.4c.5 0 1 .2 1.3.5L8.5 11 7.2 9.6c.3-.3.8-.5 1.3-.5Z" /></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" strokeOpacity=".4" /><rect x="2" y="2" width="20" height="9" rx="2.4" /><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fillOpacity=".4" /></svg>
       </span>
     </div>
   );
@@ -91,51 +93,65 @@ function PaceDot({ pace = 'g' }) {
   return <i className="kp-pdot" style={{ background: PACE[pace].color }} />;
 }
 
-/* The chat screen: the purple frame (status bar, header) over the grey200 list. */
-function Phone({ title, sub, time = '9:41', children, composer = true, headerWidget = null, widgetOpen = false, className = '', style }) {
+/* The device from the app's App Store screens (Design Lab ASCDev): metal rim,
+   black bezel and side buttons around a 393 x 852 screen. Its width is --pw
+   (a px count, set where it's used); every other size is a share of it, so it
+   keeps a phone's proportions at any size. */
+function Device({ className = '', style, children }) {
   return (
-    <div className={`kp-phone ${className}`} style={style}>
-      <div className="kp-phone-screen">
-        <div className="kp-phone-head">
-          <StatusBar time={time} />
-          <span className="kp-island" />
-          <div className="kp-chead">
-            <svg className="kp-back" width="10" height="17" viewBox="0 0 10 17" fill="none"><path d="M8.5 1.5 1.5 8.5l7 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <div className="kp-chead-t">
-              <b>{title}</b>
-              {sub ? <span>{sub}</span> : null}
-            </div>
-            <span className="kp-chead-sp" />
-          </div>
-          {headerWidget ? (
-            <div className={`kp-hwidget ${widgetOpen ? 'is-open' : ''}`}>
-              <div>{headerWidget}</div>
-            </div>
-          ) : null}
-        </div>
-        <div className="kp-cbody">{children}</div>
-        {composer ? (
-          <div className="kp-composer">
-            <span>Type your message</span>
-            <span className="kp-fab">+1</span>
-          </div>
-        ) : null}
+    <div className={`kp-dev ${className}`} style={style}>
+      <i className="kp-dev-btn is-l1" />
+      <i className="kp-dev-btn is-l2" />
+      <i className="kp-dev-btn is-l3" />
+      <i className="kp-dev-btn is-r" />
+      <div className="kp-dev-body" />
+      <div className="kp-dev-screen">
+        <div className="kp-dev-render">{children}</div>
       </div>
     </div>
   );
 }
 
-function Bub({ who, me, children, time, className = '', style }) {
+/* The group chat as the app draws it (ChannelScreen, the App Store screens'
+   ASCmini): the purple frame with the white swirl where the app puts it, the
+   group name over its round, then the grey200 list. Sizes are the app's, in
+   points; the device scales the whole screen. */
+function ChatScreen({ title, round = 'Round 1 · 9 days left', time, widget = null, widgetOpen = false, listRef, msgsRef, children }) {
+  return (
+    <div className="kp-scr">
+      <img className="kp-scr-swirl" src={asset('img/chat-swirl.webp')} alt="" width="1300" height="1230" loading="lazy" />
+      <StatusBar time={time} />
+      <span className="kp-scr-island" />
+      <div className="kp-scr-head">
+        <b>{title}</b>
+        <span>{round}</span>
+      </div>
+      {widget ? (
+        <div className={`kp-hwidget ${widgetOpen ? 'is-open' : ''}`}>
+          <div>{widget}</div>
+        </div>
+      ) : null}
+      <div className="kp-scr-list" ref={listRef}>
+        <div className="kp-scr-msgs" ref={msgsRef}>{children}</div>
+      </div>
+      <span className="kp-scr-home" />
+    </div>
+  );
+}
+
+/* ConvoMessage: white on grey200, yours primaryLightest, r12, no tail. */
+function Bub({ who, me, children, className = '', style }) {
   return (
     <div className={`kp-bub ${me ? 'is-me' : ''} ${className}`} style={style}>
       <span className="kp-who" style={me ? undefined : { color: NAME[(who || '').toLowerCase()] || '#6B6779' }}>
         {me ? 'You' : who}
       </span>
       <p>{children}</p>
-      {time ? <span className="kp-time">{time}</span> : null}
     </div>
   );
 }
+
+const Sep = ({ children }) => <span className="kp-day">{children}</span>;
 
 function Check() {
   return (
@@ -213,7 +229,7 @@ function useHolo(plaqueRef, areaRef, on = true) {
       el.style.setProperty('--rx', '0deg');
       el.style.setProperty('--ry', '0deg');
     };
-    if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+    if (!on || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
       hold();
       return undefined;
     }
@@ -574,65 +590,43 @@ function Hero() {
 
 /* ------------------------------------------------------------------ section 2 */
 
-/* One chat thread, the wireframe's spine: it fills in as you read. Step 0 is
-   the group itself, 1 adds your goal, 2 opens the round's leaderboard in the
-   header, where it lives in the app. */
-function ThreadPhone({ step, plaqueRef, className = '' }) {
-  return (
-    <Phone
-      title="No Flake Zone"
-      sub="Bea, Tom, Kim, Sam, Bo, You"
-      time="9:07"
-      className={`kp-tphone ${className}`}
-      headerWidget={<Leaderboard className="kp-lb-head" />}
-      widgetOpen={step >= 2}
-    >
-      <span className="kp-day">Yesterday</span>
-      <Bub who="Sam" time="20:14">November: 10 out of 10 <E>✅</E></Bub>
-      <Bub who="Bo" time="20:31">Show-off <E>😂</E></Bub>
-      <span className="kp-day">Today</span>
-      <Bub who="Bea" time="9:02">December round. Who’s in?</Bub>
-      <Bub who="Tom" time="9:04">In. 3 a week, for real this time</Bub>
-      {step >= 1 ? (
-        <>
-          <Bub me time="9:06" className="kp-in" style={at(0)}>Here’s my goal <E>👇</E></Bub>
-          <div className="kp-plq-msg kp-in" style={at(140)}>
-            <Plaque ref={plaqueRef} />
-            <span className="kp-react kp-plq-react"><E>👀</E> 2 <E>🔥</E> 1</span>
-          </div>
-          <Bub who="Kim" time="9:07" className="kp-in" style={at(520)}>LFG!</Bub>
-        </>
-      ) : null}
-    </Phone>
-  );
-}
+/* Where the page scroll hands over inside section 2's runway: the thread
+   scrolls up to your goal until 0.34, the goal steps out of the chat until
+   0.67, then the round's board opens. */
+const S2_AT = [0.34, 0.67];
+const clamp = (lo, v, hi) => Math.min(hi, Math.max(lo, v));
 
-/* The plaque's X-ray: labels to the left of the phone, each with a dashed
-   leader to the part it names. Measured, because the thread moves. */
-function useXray(on, wrapRef, phoneRef) {
-  const [tags, setTags] = useState(null);
-  useEffect(() => {
-    if (!on) { setTags(null); return undefined; }
-    const measure = () => {
-      const wrap = wrapRef.current;
-      const phone = phoneRef.current;
-      if (!wrap || !phone) return;
-      const num = phone.querySelector('.kp-plq-num');
-      const by = phone.querySelector('.kp-plq-by');
-      if (!num || !by) return;
-      const w = wrap.getBoundingClientRect();
-      const ph = phone.getBoundingClientRect();
-      const mk = (el) => {
-        const r = el.getBoundingClientRect();
-        return { y: r.top + r.height / 2 - w.top, right: w.right - ph.left + 18, line: r.left - ph.left + 18 };
-      };
-      setTags({ num: mk(num), by: mk(by) });
-    };
-    const t = setTimeout(measure, 760);
-    window.addEventListener('resize', measure);
-    return () => { clearTimeout(t); window.removeEventListener('resize', measure); };
-  }, [on, wrapRef, phoneRef]);
-  return tags;
+/* No Flake Zone, oldest first. It's longer than the screen on purpose: the
+   page scroll scrolls it the way a thumb would, until your goal lands. */
+function Thread({ listRef, msgsRef, boardOpen }) {
+  return (
+    <ChatScreen
+      title="No Flake Zone"
+      time="9:07"
+      widget={<Leaderboard className="kp-lb-head" />}
+      widgetOpen={boardOpen}
+      listRef={listRef}
+      msgsRef={msgsRef}
+    >
+      <Sep>Yesterday</Sep>
+      <Bub who="Sam">November: 10 out of 10 <E>✅</E></Bub>
+      <Bub who="Bo">Show-off <E>😂</E></Bub>
+      <Bub who="Ria">Same again in December?</Bub>
+      <Bub me>Obviously</Bub>
+      <Sep>Today</Sep>
+      <Bub who="Bea">December round. Who’s in?</Bub>
+      <Bub who="Tom">In. 3 a week, for real this time</Bub>
+      <Bub who="Kim">In <E>🙋</E></Bub>
+      <Bub who="Sam">Goals up by tonight, people</Bub>
+      <Bub me>Here’s my goal <E>👇</E></Bub>
+      <div className="kp-plq-msg">
+        <Plaque />
+        <span className="kp-react kp-plq-react"><E>👀</E> 2 <E>🔥</E> 1</span>
+      </div>
+      <Bub who="Kim">LFG!</Bub>
+      <Bub who="Ria"><E>💪💪💪</E></Bub>
+    </ChatScreen>
+  );
 }
 
 const STEPS = [
@@ -673,89 +667,131 @@ function PacerStack() {
   );
 }
 
+/* The headline on top, then one group chat held in place while the page
+   scroll drives it: the thread scrolls up to your goal, the goal steps out of
+   the chat over a blurred background with what makes it a goal, then the
+   round's board opens over a blurred chat, as it does in the app. */
 function FutureYou() {
-  const wide = useMedia('(min-width: 960px)');
-  const rows = useRef([]);
-  const wrap = useRef(null);
-  const phoneBox = useRef(null);
+  const run = useRef(null);
+  const pin = useRef(null);
+  const dev = useRef(null);
+  const copy = useRef(null);
+  const list = useRef(null);
+  const msgs = useRef(null);
+  const tex = useRef(null);
   const plq = useRef(null);
-  const [step, setStep] = useState(0);
+  const [phase, setPhase] = useState(0);
+
+  useHolo(plq, pin, phase === 1);
 
   useEffect(() => {
-    if (!wide || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setStep(Number(e.target.dataset.step));
-        });
-      },
-      { rootMargin: '-48% 0px -48% 0px' },
-    );
-    rows.current.forEach((r) => r && io.observe(r));
-    return () => io.disconnect();
-  }, [wide]);
-
-  useHolo(plq, phoneBox, wide && step >= 1);
-  const tags = useXray(wide && step === 1, wrap, phoneBox);
-
-  const intro = (
-    <>
-      <h2 className="kp-h2" id="s2-h" data-reveal>
-        <span>In your head, it’s a plan.</span> <span>In a group chat, it’s a commitment</span>
-      </h2>
-      <div data-reveal style={at(160, { '--rise': '10px' })}><TenX /></div>
-    </>
-  );
+    const runEl = run.current;
+    const pinEl = pin.current;
+    if (!runEl || !pinEl) return undefined;
+    const rm = prefersReducedMotion();
+    let raf = 0;
+    let last = -1;
+    // The device keeps its proportions; only its size follows the window.
+    const fit = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const wide = vw >= 960;
+      const pw = wide ? clamp(280, (vh - 128) / 2.0792, 380) : clamp(240, vw - 56, 330);
+      const plaque = wide ? Math.min(pw * 1.16, 440) : Math.min(pw * 1.04, vw - 40);
+      pinEl.style.setProperty('--pw', pw.toFixed(1));
+      pinEl.style.setProperty('--z', (plaque / 336).toFixed(4));
+      // On phones the copy covers the bottom of the device: end the thread above it.
+      let pb = 34;
+      if (!wide && dev.current && copy.current) {
+        const hidden = dev.current.getBoundingClientRect().bottom - copy.current.getBoundingClientRect().top;
+        pb = Math.max(34, hidden / ((pw * 0.924) / 393) + 16);
+      }
+      pinEl.style.setProperty('--chat-pb', `${Math.round(pb)}px`);
+    };
+    const update = () => {
+      raf = 0;
+      const r = runEl.getBoundingClientRect();
+      const span = Math.max(1, r.height - window.innerHeight);
+      const p = clamp(0, -r.top / span, 1);
+      const ph = p < S2_AT[0] ? 0 : p < S2_AT[1] ? 1 : 2;
+      if (ph !== last) {
+        last = ph;
+        setPhase(ph);
+      }
+      // The messages hang from the bottom of the list; shifting them down by
+      // what doesn't fit shows the start of the thread.
+      if (msgs.current && list.current) {
+        const hidden = Math.max(0, msgs.current.offsetHeight - list.current.clientHeight);
+        const t = rm ? (ph ? 1 : 0) : clamp(0, p / (S2_AT[0] * 0.82), 1);
+        msgs.current.style.translate = `0 ${(hidden * (1 - t)).toFixed(1)}px`;
+      }
+      if (!rm && tex.current) tex.current.style.setProperty('--p', p.toFixed(4));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    const onResize = () => {
+      fit();
+      onScroll();
+    };
+    fit();
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
 
   return (
-    <section className="kp-s2 kp-field-deep" aria-labelledby="s2-h">
-      {wide ? (
-        <div className="kp-wrap kp-thread">
-          <div className="kp-thread-copy">
-            <div className="kp-trow is-intro" data-step="0" ref={(el) => { rows.current[0] = el; }}>{intro}</div>
-            {STEPS.map((s, k) => (
-              <div className="kp-trow" data-step={k + 1} key={s.key} ref={(el) => { rows.current[k + 1] = el; }}>
-                <h3 className="kp-h3" data-reveal>{s.h}</h3>
-                <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>{s.p}</p>
-              </div>
-            ))}
+    <section className={`kp-s2 is-p${phase}`} aria-labelledby="s2-h">
+      <div className="kp-wrap kp-s2-head">
+        <h2 className="kp-h2" id="s2-h" data-reveal>
+          <span>In your head, it’s a plan.</span> <span>In a group chat, it’s a commitment</span>
+        </h2>
+      </div>
+
+      <div className="kp-s2-run" ref={run}>
+        <div className="kp-s2-pin" ref={pin}>
+          <div className="kp-tex" ref={tex} aria-hidden="true">
+            <i className="kp-tex-glow" />
+            <img className="kp-tex-swirl" src={asset('img/chat-swirl.webp')} alt="" width="1300" height="1230" loading="lazy" />
           </div>
-          <div className="kp-thread-vis">
-            <div className="kp-tsticky" ref={wrap} role="img" aria-label="A group chat called No Flake Zone. You post your goal, a plaque that reads I commit to 12 total workouts by 31 December, and the round's leaderboard opens at the top of the chat.">
-              <div ref={phoneBox} aria-hidden="true">
-                <ThreadPhone step={step} plaqueRef={plq} />
-              </div>
-              {tags ? (
-                <div aria-hidden="true">
-                  <span className="kp-xtag kp-xt" style={{ top: tags.num.y, right: tags.num.right, '--line': `${tags.num.line}px` }}><i />A number</span>
-                  <span className="kp-xtag kp-xt" style={{ top: tags.by.y, right: tags.by.right, '--line': `${tags.by.line}px`, '--at': '120ms' }}><i />A deadline</span>
+          <div className="kp-wrap kp-s2-stage">
+            <div className="kp-s2-copy" ref={copy}>
+              <div className={`kp-s2-step ${phase === 0 ? 'is-on' : ''}`}><TenX /></div>
+              {STEPS.map((s, k) => (
+                <div className={`kp-s2-step ${phase === k + 1 ? 'is-on' : ''}`} key={s.key}>
+                  <h3 className="kp-h3">{s.h}</h3>
+                  <p className="kp-lede">{s.p}</p>
                 </div>
-              ) : null}
+              ))}
+            </div>
+            <div
+              className="kp-s2-vis"
+              role="img"
+              aria-label="A group chat called No Flake Zone. You post your goal, a plaque that reads I commit to 12 total workouts by 31 December, and the round's leaderboard opens at the top of the chat."
+            >
+              <div aria-hidden="true">
+                <div ref={dev}>
+                  <Device className="kp-s2-dev">
+                    <Thread listRef={list} msgsRef={msgs} boardOpen={phase === 2} />
+                  </Device>
+                </div>
+                <div className="kp-bo">
+                  <Plaque ref={plq} />
+                  <div className="kp-bo-tags">
+                    <span className="kp-xtag is-num"><i />A number</span>
+                    <span className="kp-xtag is-by"><i />A deadline</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      ) : (
-        <div className="kp-wrap kp-thread-m">
-          <div className="kp-trow-m">{intro}</div>
-          <div className="kp-tphone-m" data-reveal="tile" role="img" aria-label="A group chat called No Flake Zone, with Bea asking who's in for the December round">
-            <div aria-hidden="true"><ThreadPhone step={0} /></div>
-          </div>
-          {STEPS.map((s, k) => (
-            <React.Fragment key={s.key}>
-              <div className="kp-trow-m">
-                <h3 className="kp-h3" data-reveal>{s.h}</h3>
-                <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>{s.p}</p>
-              </div>
-              <div className="kp-tphone-m" data-reveal="tile" role="img" aria-label={k === 0 ? 'You post your goal: I commit to 12 total workouts by 31 December' : 'The round leaderboard open at the top of the chat'}>
-                <div aria-hidden="true"><ThreadPhone step={k + 1} /></div>
-                {k === 0 ? (
-                  <p className="kp-xtags-m" aria-hidden="true"><span className="kp-xtag"><i />A number</span><span className="kp-xtag"><i />A deadline</span></p>
-                ) : null}
-              </div>
-            </React.Fragment>
-          ))}
-        </div>
-      )}
+      </div>
 
       <div className="kp-wrap kp-pacer">
         <div className="kp-pacer-copy">
@@ -772,152 +808,65 @@ function FutureYou() {
 
 /* ------------------------------------------------------------------ section 3 */
 
-/* One kind of person at a time. Each scene cycles through group names from
-   the app's suggestion list that fit it ("skip" names left out), then slides
-   on to the next. */
-const SCENES = [
-  {
-    label: 'Family',
-    names: ['Dad Bod Exit Strategy', 'The Dadbod Redemption', 'Dad Bods Anonymous'],
-    members: 'Dad, Tom, You',
-    time: '7:42',
-    body: (
-      <>
-        <span className="kp-day">Today</span>
-        <WorkoutCard who="Dad" date="Dec 4" count="9/12" source="Apple Watch" duration="45 min" type="Strength" map={false} compact caption="Dad strength era" />
-        <Bub who="Tom" time="7:31">Dad’s on 9. Not a drill <E>👀</E></Bub>
-        <Bub me time="7:38">Who taught him supersets</Bub>
-        <Bub who="Dad" time="7:42">YouTube <E>💪</E></Bub>
-      </>
-    ),
-  },
-  {
-    label: 'Your friend group',
-    names: ['Beach Butt Committee 🍑', 'Netflix & Lift 🍿', 'Cardio & Chill', 'The Show Up Club'],
-    members: 'Dev, Ana, Leo, You',
-    time: '9:15',
-    body: (
-      <>
-        <span className="kp-day">Today</span>
-        <Bub who="Dev" time="9:02">Riverside loop, Saturday 8am. Who’s in?</Bub>
-        <Bub who="Ana" time="9:04">In <E>🙋</E></Bub>
-        <Bub who="Leo" time="9:10">In, if it’s not raining</Bub>
-        <Bub me time="9:15">It’s never raining, Leo</Bub>
-      </>
-    ),
-  },
-  {
-    label: 'Your significant other',
-    names: ['Sweathearts', 'Bae Watch', 'Boo Camp', 'Getting Hot Together'],
-    members: 'Sam, You',
-    time: '8:05',
-    body: (
-      <>
-        <span className="kp-day">Today</span>
-        <Bub who="Sam" time="6:41">Leg day at 7?</Bub>
-        <Bub me time="6:43">Only if you spot me</Bub>
-        <Bub who="Sam" time="6:44">Deal. Don’t be late <E>😤</E></Bub>
-        <WorkoutCard who="Sam" date="Dec 4" count="7/10" source="Apple Watch" duration="52 min" type="Strength" map={false} compact />
-        <Bub me time="8:05">Same time Thursday?</Bub>
-      </>
-    ),
-  },
-  {
-    label: 'Someone you want to reach out to',
-    names: ['Long Time No Gym', 'An Excuse to Hang Out', 'Definitely Just Gym Friends'],
-    members: 'Kim, You',
-    time: '18:20',
-    body: (
-      <>
-        <span className="kp-day">Today</span>
-        <Bub me time="17:02">Been meaning to text you. Keep me honest this month?</Bub>
-        <Bub who="Kim" time="17:09">Only if you keep me honest too <E>😍</E></Bub>
-        <WorkoutCard who="Kim" date="Dec 4" count="1/8" source="Concept2" duration="40 min" type="Rowing" map={false} compact />
-        <Bub me time="18:20">Saturday on the river?</Bub>
-      </>
-    ),
-  },
-  {
-    label: 'The friend who moved away',
-    names: ['Stride or Die 🏃', 'Skin in the Game', 'In Our Fit Era'],
-    members: 'Rui, You · Lisbon ↔ NYC',
-    time: '12:11',
-    body: (
-      <>
-        <span className="kp-day">Today</span>
-        <WorkoutCard who="Rui" date="Dec 4" count="6/12" source="Strava" duration="41 min" type="Running" compact caption="NYC, 6:40am" />
-        <Bub who="Rui" time="11:52">Done before you’re even up <E>☀️</E></Bub>
-        <Bub me time="12:10">Lunch run. Watch me</Bub>
-        <Bub who="Rui" time="12:11"><E>👀</E></Bub>
-      </>
-    ),
-  },
+/* Group names from the app's suggestion list ("skip" names left out). The
+   names say who's in the chat; nothing else needs to. */
+const GROUPS = [
+  ['Sweathearts'], ['Dad Bod Exit Strategy'], ['Netflix & Lift', '🍿'], ['Long Time No Gym'],
+  ['Hot Girl Walk Club', '🚶‍♀️'], ['Stride or Die', '🏃'], ['Cheaper Than Therapy', '🛋️'], ['Boo Camp'],
+  ['The Show Up Club'], ['Beach Butt Committee', '🍑'], ['An Excuse to Hang Out'], ['Dad Bods Anonymous'],
+  ['Cardio & Chill'], ['Skin in the Game'], ['In Our Fit Era'], ['Bae Watch'],
+  ['Definitely Just Gym Friends'], ['Sweat Equity'], ['Getting Hot Together'], ['The Dadbod Redemption'],
 ];
+const NAME_MS = 2000;
 
-const NAME_MS = 2200;
-
+/* One group chat header, very large: the name changes, the round stays, and
+   the chat under it is out of focus. */
 function Social() {
   const ref = useRef(null);
-  // one tick per name; the scene advances after its last name
-  const ticks = useMemo(() => SCENES.flatMap((s, si) => s.names.map((_, ni) => [si, ni])), []);
-  const { i, setI, paused, setPaused, running } = useAutoplay(ticks.length, NAME_MS, ref);
-  const [scene, nameIdx] = ticks[i];
-  const firstTick = (si) => ticks.findIndex(([s]) => s === si);
-
+  const { i, paused, setPaused, running } = useAutoplay(GROUPS.length, NAME_MS, ref);
+  const [name, emoji] = GROUPS[i];
   return (
     <section className={`kp-s3 kp-sheet ${running ? 'is-running' : ''}`} aria-labelledby="s3-h" ref={ref}>
+      <div className="kp-s3-grid" aria-hidden="true" />
       <div className="kp-wrap kp-center">
-        <h2 className="kp-h2" id="s3-h" data-reveal>It’s all about who is in the chat with you</h2>
+        <h2 className="kp-h2" id="s3-h" data-reveal>It’s all about who’s in the chat with you</h2>
       </div>
-      <div className="kp-scenes" role="region" aria-roledescription="carousel" aria-label="Example group chats">
-        <div className="kp-scenes-track" style={{ transform: `translateX(${-scene * 100}%)` }}>
-          {SCENES.map((c, si) => {
-            const on = si === scene;
-            const name = c.names[on ? nameIdx : 0];
-            return (
-              <figure
-                className={`kp-scene ${on ? 'is-on' : ''}`}
-                key={c.label}
-                aria-hidden={on ? undefined : 'true'}
-                aria-label={`${si + 1} of ${SCENES.length}: ${c.label}`}
-              >
-                <figcaption className="kp-scene-copy">
-                  <span className="kp-slabel">{c.label}</span>
-                  <span className="kp-scene-name" aria-live={on && paused ? 'polite' : 'off'}>
-                    <span key={name} className="kp-swap">{name}</span>
-                  </span>
-                </figcaption>
-                <div className="kp-scene-phone" aria-hidden="true">
-                  <Phone title={<span key={name} className="kp-swap">{name}</span>} sub={c.members} time={c.time}>{c.body}</Phone>
-                </div>
-              </figure>
-            );
-          })}
+      <div className="kp-wrap kp-big" data-reveal="tile" style={at(120)}>
+        <div className="kp-big-win">
+          <div className="kp-big-head">
+            <img className="kp-big-swirl" src={asset('img/chat-swirl.webp')} alt="" width="1300" height="1230" loading="lazy" />
+            <p className="kp-big-name" aria-live={paused ? 'polite' : 'off'}>
+              <span key={name} className="kp-swap">{name}{emoji ? <> <E>{emoji}</E></> : null}</span>
+            </p>
+            <p className="kp-big-round">Round 1 · 9 days left</p>
+          </div>
+          <div className="kp-big-list" aria-hidden="true">
+            <div className="kp-big-msgs">
+              <Bub who="Kim">Who’s in for a 7am run tomorrow?</Bub>
+              <Bub who="Sam">Me. Even if it’s raining</Bub>
+              <Bub me>Count me in <E>🙌</E></Bub>
+              <WorkoutCard who="Ria" date="Dec 4" count="6/12" source="Strava" duration="41 min" type="Running" compact />
+              <Bub who="Bo">Rest day for me <E>😅</E></Bub>
+              <Bub me>Not too long, Bo <E>👀</E></Bub>
+            </div>
+          </div>
+        </div>
+        <div className="kp-big-ctl">
+          <PlayPause paused={paused} onToggle={() => setPaused((v) => !v)} what="the group names" />
         </div>
       </div>
-      <div className="kp-wrap kp-scene-ctl">
-        <div className="kp-scene-tabs">
-          {SCENES.map((c, si) => (
-            <button
-              key={c.label}
-              type="button"
-              className={si === scene ? 'is-on' : ''}
-              onClick={() => setI(firstTick(si))}
-              aria-label={`Show ${c.label}`}
-              aria-current={si === scene ? 'true' : undefined}
-            >
-              <i style={si === scene ? { '--n': c.names.length, '--k': nameIdx, animationDuration: `${NAME_MS}ms` } : undefined} />
-            </button>
-          ))}
-        </div>
-        <PlayPause paused={paused} onToggle={() => setPaused((v) => !v)} what="the chats" />
-      </div>
+      <p className="kp-sr">
+        Group names people use: {GROUPS.map(([n, e]) => (e ? `${n} ${e}` : n)).join(', ')}
+      </p>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ section 4 */
 
+/* As in the App Store screen "Every workout comes with proof": the apps pour
+   into Health, Health sits on the phone, and your workout lands in the chat.
+   The pour is cropped wherever the column ends. */
 function Health() {
   return (
     <section className="kp-s4 kp-field" aria-labelledby="s4-h">
@@ -928,25 +877,22 @@ function Health() {
             Proof of your workouts, by default
           </p>
         </div>
-        <div className="kp-split-vis" data-reveal="stage" style={at(160)}>
-          <Stage w={560} h={1042} label="Workout apps pour into Apple Health. Your run lands in the group chat as a workout card: Running, 35 minutes, from adidas Running, 2 of 12 done, with two fire reactions." className="kp-stage-health">
-            <div className="kp-wf kp-beat" style={at(80, { '--rise': '16px' })}>
-              <img src={asset('img/waterfall.webp')} alt="" />
+        <div className="kp-split-vis" data-reveal="group">
+          <Stage w={560} h={1000} label="Workout apps pour into Apple Health, and Health into the group chat: your morning run lands as a workout card, Running, 35 minutes, from adidas Running, 2 of 12 done, with two fire reactions." className="kp-stage-health">
+            <div className="kp-pour kp-beat" style={at(0, { '--rise': '-20px', '--from': 1 })}>
+              <img src={asset('img/pour.webp')} alt="" width="1500" height="1196" loading="lazy" />
             </div>
-            <div className="kp-ghost" data-reveal="group">
-              <div className="kp-ghost-head">
-                <span className="kp-island" />
-                <b>In Our Fit Era</b>
-                <span>Ana, Leo, You</span>
-              </div>
-              <div className="kp-ghost-body">
-                <Bub who="Ana" time="7:58" className="kp-beat" style={at(360, { '--rise': '10px' })}>Who’s moving today?</Bub>
-                <Bub who="Leo" time="8:03" className="kp-beat" style={at(460, { '--rise': '10px' })}>Spin at 6 tonight</Bub>
-                <div className="kp-beat kp-ghost-card" style={at(700, { '--rise': '-22px', '--from': 0.96 })}>
-                  <WorkoutCard who="You" date="Dec 4" count="2/12" source="adidas Running" duration="35 min" type="Running" caption="Second workout innnnn!" reactions={<><E>🔥</E> 2</>} />
-                </div>
-                <Bub who="Ana" time="8:41" className="kp-beat" style={at(1100, { '--rise': '10px' })}>Look at you go <E>🔥</E></Bub>
-              </div>
+            <div className="kp-hdev kp-beat" style={at(160, { '--rise': '28px', '--from': 1 })}>
+              <Device>
+                <ChatScreen title="In Our Fit Era" time="7:48">
+                  <Sep>Today</Sep>
+                  <Bub who="Kim">Who’s in for a 7am run tomorrow?</Bub>
+                  <Bub me>Morning run <E>☀️</E></Bub>
+                </ChatScreen>
+              </Device>
+            </div>
+            <div className="kp-hcard kp-beat" style={at(620, { '--rise': '-28px', '--from': 0.94 })}>
+              <WorkoutCard who="You" date="Dec 4" count="2/12" source="adidas Running" duration="35 min" type="Running" caption="Second workout innnnn!" reactions={<><E>🔥</E> 2</>} />
             </div>
           </Stage>
         </div>

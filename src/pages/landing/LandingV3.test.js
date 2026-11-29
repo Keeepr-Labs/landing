@@ -69,22 +69,19 @@ test('with IntersectionObserver, content waits until it scrolls into view', () =
 
 const wideOnly = (q) => q.includes('min-width: 960px');
 
-test('the chat carousel shows the five kinds of people, one at a time, starting at the first', () => {
-  renderPage();
-  const region = screen.getByRole('region', { name: /example group chats/i });
-  ['Family', 'Your friend group', 'Your significant other', 'Someone you want to reach out to', 'The friend who moved away'].forEach((label) => {
-    expect(within(region).getByText(label)).toBeInTheDocument();
-  });
-  expect(screen.getByRole('button', { name: /show family/i })).toHaveAttribute('aria-current', 'true');
-  expect(region.querySelectorAll('.kp-scene.is-on')).toHaveLength(1);
-});
-
-test('a scene can be picked directly, and shows its own group names', () => {
-  renderPage();
-  act(() => { screen.getByRole('button', { name: /show your significant other/i }).click(); });
-  expect(screen.getByRole('button', { name: /show your significant other/i })).toHaveAttribute('aria-current', 'true');
-  const on = screen.getByRole('region', { name: /example group chats/i }).querySelector('.kp-scene.is-on');
-  expect(within(on).getAllByText('Sweathearts').length).toBeGreaterThan(0);
+test('section 3 is one big group header whose name changes, with the round under it', () => {
+  jest.useFakeTimers();
+  seeEverything();
+  const { container } = renderPage();
+  const s3 = screen.getByRole('heading', { level: 2, name: /who’s in the chat with you/i }).closest('section');
+  const name = s3.querySelector('.kp-big-name');
+  expect(name).toHaveTextContent('Sweathearts');
+  expect(within(s3).getByText('Round 1 · 9 days left')).toBeInTheDocument();
+  act(() => { jest.advanceTimersByTime(2100); });
+  expect(name).toHaveTextContent('Dad Bod Exit Strategy');
+  // no labels, pills or member lists: only the name and the round
+  expect(within(s3).queryByText(/family|significant other/i)).not.toBeInTheDocument();
+  expect(container.querySelector('.kp-scene, .kp-slabel')).toBeNull();
 });
 
 test('the photos and chats advance on their own, and the pause buttons stop them', () => {
@@ -99,7 +96,7 @@ test('the photos and chats advance on their own, and the pause buttons stop them
   act(() => { jest.advanceTimersByTime(20000); });
   expect(dot(2)).toHaveAttribute('aria-current', 'true');
   expect(screen.getByRole('button', { name: 'Play the photos' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Pause the chats' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Pause the group names' })).toBeInTheDocument();
 });
 
 test('with reduced motion nothing advances on its own', () => {
@@ -108,7 +105,7 @@ test('with reduced motion nothing advances on its own', () => {
   seeEverything();
   renderPage();
   expect(screen.getByRole('button', { name: 'Play the photos' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Play the chats' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Play the group names' })).toBeInTheDocument();
   act(() => { jest.advanceTimersByTime(20000); });
   expect(screen.getByRole('button', { name: 'Show photo 1 of 6' })).toHaveAttribute('aria-current', 'true');
 });
@@ -121,13 +118,54 @@ test('no headline, subtitle or body line ends with a full stop', () => {
   lines.forEach((el) => expect(el.textContent.trim()).not.toMatch(/\.$/));
 });
 
-test('section 2 opens on the group chat itself, next to its headline', () => {
+// Puts section 2's runway at progress p (0 to 1) and lets the scroll handler run.
+const scrollS2To = (container, p) => {
+  const run = container.querySelector('.kp-s2-run');
+  const h = 3000;
+  jest.spyOn(run, 'getBoundingClientRect').mockReturnValue({ top: -p * (h - window.innerHeight), height: h, bottom: 0, left: 0, right: 0, width: 0 });
+  act(() => { window.dispatchEvent(new Event('scroll')); });
+};
+
+test('section 2 has its headline on top and the chat in the app’s own header', () => {
   setMatchMedia(wideOnly);
   renderPage();
-  const s2 = screen.getByRole('heading', { level: 2, name: /in your head, it’s a plan/i }).closest('section');
+  const h = screen.getByRole('heading', { level: 2, name: /in your head, it’s a plan/i });
+  const s2 = h.closest('section');
+  expect(h.closest('.kp-s2-head')).not.toBeNull();
   expect(within(s2).getByText('No Flake Zone')).toBeInTheDocument();
+  // the app's subtitle is the round, never a member list
+  expect(within(s2).getAllByText('Round 1 · 9 days left').length).toBeGreaterThan(0);
+  expect(within(s2).queryByText(/bea, tom/i)).not.toBeInTheDocument();
   expect(within(s2).getByText(/harvard health publishing/i)).toBeInTheDocument();
   expect(within(s2).queryByText(/future you/i)).not.toBeInTheDocument();
+});
+
+test('scrolling section 2 moves the thread, then spotlights the goal, then opens the board', () => {
+  jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
+  setMatchMedia(wideOnly);
+  const { container } = renderPage();
+  const s2 = container.querySelector('.kp-s2');
+  const msgs = s2.querySelector('.kp-scr-msgs');
+  Object.defineProperty(msgs, 'offsetHeight', { configurable: true, value: 1400 });
+  Object.defineProperty(s2.querySelector('.kp-scr-list'), 'clientHeight', { configurable: true, value: 700 });
+
+  scrollS2To(container, 0);
+  expect(s2).toHaveClass('is-p0');
+  expect(msgs.style.translate).toBe('0 700.0px');
+
+  scrollS2To(container, 0.14);
+  const mid = parseFloat(msgs.style.translate.split(' ')[1]);
+  expect(mid).toBeGreaterThan(0);
+  expect(mid).toBeLessThan(700);
+
+  scrollS2To(container, 0.5);
+  expect(s2).toHaveClass('is-p1');
+  expect(msgs.style.translate).toBe('0 0.0px');
+  expect(s2.querySelector('.kp-hwidget')).not.toHaveClass('is-open');
+
+  scrollS2To(container, 0.9);
+  expect(s2).toHaveClass('is-p2');
+  expect(s2.querySelector('.kp-hwidget')).toHaveClass('is-open');
 });
 
 test('group names come from the app list and leave out the "skip" ones', () => {
@@ -136,26 +174,27 @@ test('group names come from the app list and leave out the "skip" ones', () => {
   expect(screen.queryByText(/never skip/i)).not.toBeInTheDocument();
 });
 
-test('group names change in place inside each scene: no separate list, no marquee', () => {
+test('every group name is in the page for screen readers, with no visible list or marquee', () => {
   const { container } = renderPage();
-  expect(screen.queryByText(/give yours a name/i)).not.toBeInTheDocument();
   expect(container.querySelector('.kp-name-list, [class*="marquee"]')).toBeNull();
-  const family = container.querySelector('.kp-scene.is-on .kp-scene-name');
-  expect(family).toHaveTextContent('Dad Bod Exit Strategy');
+  const sr = container.querySelector('.kp-s3 .kp-sr');
+  ['Dad Bod Exit Strategy', 'Long Time No Gym', 'Definitely Just Gym Friends'].forEach((n) => expect(sr).toHaveTextContent(n));
 });
 
-test('without a pointer, the plaque drifts for a few seconds, then rests flat and stops', () => {
+test('when the goal steps out, it drifts for a few seconds without a pointer, then rests flat and stops', () => {
   jest.useFakeTimers();
   let now = 0;
   jest.spyOn(performance, 'now').mockImplementation(() => now);
-  const raf = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) =>
-    setTimeout(() => { now += 16; cb(now); }, 16));
-  jest.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => clearTimeout(id));
   setMatchMedia(wideOnly);
   seeEverything();
   const { container } = renderPage();
-  const plaque = container.querySelector('.kp-thread .kp-plq');
-
+  const raf = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) =>
+    setTimeout(() => { now += 16; cb(now); }, 16));
+  jest.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => clearTimeout(id));
+  const plaque = container.querySelector('.kp-bo .kp-plq');
+  scrollS2To(container, 0.5);
+  act(() => { jest.advanceTimersByTime(20); });
+  expect(container.querySelector('.kp-s2')).toHaveClass('is-p1');
   act(() => { jest.advanceTimersByTime(1500); });
   expect(Math.abs(parseFloat(plaque.style.getPropertyValue('--ry')))).toBeGreaterThan(0.5);
 
@@ -178,11 +217,19 @@ test('grouped entrances spread their delays as a wave: gaps shrink, never unifor
   });
 });
 
-test('with reduced motion the plaque holds still', () => {
+test('with reduced motion the goal holds still and the thread jumps instead of scrolling', () => {
+  jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
   setMatchMedia(true);
   seeEverything();
   const { container } = renderPage();
-  const plaque = container.querySelector('.kp-thread .kp-plq');
+  const plaque = container.querySelector('.kp-bo .kp-plq');
+  const msgs = container.querySelector('.kp-s2 .kp-scr-msgs');
+  Object.defineProperty(msgs, 'offsetHeight', { configurable: true, value: 1400 });
+  Object.defineProperty(container.querySelector('.kp-s2 .kp-scr-list'), 'clientHeight', { configurable: true, value: 700 });
+  scrollS2To(container, 0.2);
+  expect(msgs.style.translate).toBe('0 700.0px');
+  scrollS2To(container, 0.5);
+  expect(msgs.style.translate).toBe('0 0.0px');
   expect(plaque).toHaveTextContent('I commit to');
   expect(plaque.style.getPropertyValue('--rx')).toBe('0deg');
 });
