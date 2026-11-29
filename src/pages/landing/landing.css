@@ -1723,7 +1723,7 @@ html.kp-doc {
   align-items: center;
   gap: clamp(32px, 6vw, 96px);
   /* room below for the phone's shadow, which the track would clip */
-  padding: 8px max(var(--gut), (100% - 1040px) / 2) 64px;
+  padding: 8px max(var(--gut), (100% - 1040px) / 2) 104px;
   transition: opacity 0.6s ease;
 }
 .kp-scene:not(.is-on) {
@@ -1785,7 +1785,7 @@ html.kp-doc {
   justify-content: center;
   align-items: center;
   gap: 12px;
-  margin-top: -24px;
+  margin-top: -64px;
 }
 .kp-scene-tabs {
   display: flex;
