@@ -24,3 +24,7 @@ yarn-error.log*
 
 # Local Netlify folder
 .netlify
+
+# Per-person agent settings (e.g. the Impeccable design hook)
+.claude/settings.local.json
+.impeccable/config.local.json
