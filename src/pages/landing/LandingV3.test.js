@@ -88,7 +88,7 @@ test('the photos and chats advance on their own, and the pause buttons stop them
   jest.useFakeTimers();
   seeEverything();
   renderPage();
-  const dot = (k) => screen.getByRole('button', { name: `Show photo ${k} of 6` });
+  const dot = (k) => screen.getByRole('button', { name: `Show photo ${k} of 4` });
   expect(dot(1)).toHaveAttribute('aria-current', 'true');
   act(() => { jest.advanceTimersByTime(6100); });
   expect(dot(2)).toHaveAttribute('aria-current', 'true');
@@ -107,7 +107,7 @@ test('with reduced motion nothing advances on its own', () => {
   expect(screen.getByRole('button', { name: 'Play the photos' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Play the group names' })).toBeInTheDocument();
   act(() => { jest.advanceTimersByTime(20000); });
-  expect(screen.getByRole('button', { name: 'Show photo 1 of 6' })).toHaveAttribute('aria-current', 'true');
+  expect(screen.getByRole('button', { name: 'Show photo 1 of 4' })).toHaveAttribute('aria-current', 'true');
 });
 
 test('no headline, subtitle or body line ends with a full stop', () => {

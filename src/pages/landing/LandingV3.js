@@ -459,47 +459,37 @@ function PlayPause({ paused, onToggle, what }) {
   );
 }
 
-/* Each photo carries its own short exchange, placed clear of the face:
-   a question, your reply, a reaction. l/t place it on desktop (% of the
-   hero); x is the subject's spot across the photo, kept in a tall crop. */
+/* Each photo carries its own short exchange: a question, your reply, a
+   reaction. The photos are ordinary people photographed the way friends do,
+   framed like the photos on whatsapp.com, with the chat breaking out of the
+   frame over the side the photo leaves empty. x is the subject's spot across
+   the photo, kept in narrower crops. */
 const HERO_MS = 6000;
 const HERO = [
   {
-    key: 'run', alt: 'A runner at speed along a city waterfront at dusk', l: 76, t: 50, x: 62,
-    alarm: { day: 'Monday', time: '6:00' },
-    q: { who: 'Bea', text: '6am loop. Who’s in?', time: '5:52' },
-    a: { text: <>Already up <E>🙋</E></>, time: '5:53' },
-    r: <E>🔥</E>,
+    key: 'run', alt: 'Three friends laughing on a park path after a run, one checking her watch', x: 72,
+    alarm: { day: 'Saturday', time: '7:30' },
+    q: { who: 'Bea', text: 'Same loop next Saturday?', time: '9:12' },
+    a: { text: <>Only if coffee after <E>☕</E></>, time: '9:13' },
+    r: <E>😂</E>,
   },
   {
-    key: 'yoga', alt: 'A man flowing through a yoga sequence on a rooftop at sunrise', l: 46, t: 58, x: 64,
-    q: { who: 'Mia', text: 'Sunday flow at 9?', time: '8:12' },
-    a: { text: <>Only if brunch after <E>🥞</E></>, time: '8:14' },
-    r: <><E>😂</E> 2</>,
-  },
-  {
-    key: 'climb', alt: 'A climber lunging for a hold on a bouldering wall, chalk in the air', l: 44, t: 60, x: 74,
+    key: 'climb', alt: 'A woman laughing halfway up a bouldering wall while a friend rests on the mat', x: 70,
     q: { who: 'Tom', text: 'Bouldering after work?', time: '16:40' },
     a: { text: 'V4 or bust', time: '16:41' },
     r: <E>💪</E>,
   },
   {
-    key: 'cycle', alt: 'A cyclist riding fast through city lights at dusk', l: 54, t: 66, x: 60,
-    q: { who: 'Dev', text: 'Hill repeats, Saturday 7am', time: '21:05' },
-    a: { text: 'My legs say no. I say yes', time: '21:09' },
-    r: <><E>🔥</E> 3</>,
+    key: 'yoga', alt: 'A couple doing yoga on mats in a park, one of them laughing', x: 74,
+    q: { who: 'Mia', text: 'Sunday flow at 9?', time: '8:12' },
+    a: { text: <>Only if brunch after <E>🥞</E></>, time: '8:14' },
+    r: <><E>😂</E> 2</>,
   },
   {
-    key: 'box', alt: 'A woman throwing a punch at a heavy bag in a boxing gym', l: 42, t: 60, x: 66,
-    q: { who: 'Ana', text: <>Boxing at 7. No flaking <E>👀</E></>, time: '17:30' },
-    a: { text: <>Gloves are already in the car <E>🥊</E></>, time: '17:31' },
-    r: <E>👊</E>,
-  },
-  {
-    key: 'swim', alt: 'A swimmer mid stroke in a lit pool at dusk', l: 40, t: 62, x: 80,
+    key: 'swim', alt: 'A man smiling at the camera from the edge of an outdoor pool between laps', x: 64,
     q: { who: 'Leo', text: 'Lap swim at noon?', time: '10:20' },
     a: { text: 'Lane 3 is mine', time: '10:22' },
-    r: <E>😂</E>,
+    r: <E>🔥</E>,
   },
 ];
 
@@ -518,24 +508,6 @@ function Hero() {
   const { i, setI, paused, setPaused, running } = useAutoplay(HERO.length, HERO_MS, ref);
   return (
     <header className={`kp-hero ${running ? 'is-running' : ''}`} id="top" ref={ref}>
-      <div className="kp-hero-bg">
-        {HERO.map((s, k) => (
-          <img
-            key={s.key}
-            className={k === i ? 'is-on' : ''}
-            src={asset(`hero/${s.key}.webp`)}
-            style={{ objectPosition: `${s.x}% 50%` }}
-            srcSet={`${asset(`hero/${s.key}-sm.webp`)} 960w, ${asset(`hero/${s.key}.webp`)} 1536w`}
-            sizes="100vw"
-            alt={k === i ? s.alt : ''}
-            aria-hidden={k === i ? undefined : 'true'}
-            fetchPriority={k === 0 ? 'high' : undefined}
-            loading={k < 2 ? 'eager' : 'lazy'}
-          />
-        ))}
-        <div className="kp-hero-scrim" />
-      </div>
-
       <div className="kp-wrap kp-hero-in">
         <div className="kp-hero-copy">
           <h1 className="kp-h1" data-reveal>
@@ -546,43 +518,64 @@ function Hero() {
             <AppStoreBadge />
           </div>
         </div>
-      </div>
 
-      <div className="kp-hero-chats" aria-hidden="true">
-        {HERO.map((s, k) => (
-          <div key={s.key} className={`kp-hc ${k === i ? 'is-on' : ''}`} style={{ '--l': `${s.l}%`, '--t': `${s.t}%` }}>
-            {s.alarm ? (
-              <div className="kp-alarm" style={at(150)}>
-                <span>{s.alarm.day}</span>
-                <b>{s.alarm.time}</b>
-                <span className="kp-alarm-l">Alarm <i className="kp-toggle" /></span>
-              </div>
-            ) : null}
-            <HeroBub who={s.q.who} time={s.q.time} style={at(s.alarm ? 500 : 450)}>{s.q.text}</HeroBub>
-            <div className="kp-hb-wrap" style={at(s.alarm ? 1100 : 1050)}>
-              <HeroBub me time={s.a.time}>{s.a.text}</HeroBub>
-              <span className="kp-hb-react" style={at(s.alarm ? 1550 : 1500)}>{s.r}</span>
-            </div>
+        <div className="kp-hero-media" data-reveal="tile" style={at(160)}>
+          <div className="kp-hero-card">
+            {HERO.map((s, k) => (
+              <img
+                key={s.key}
+                className={k === i ? 'is-on' : ''}
+                src={asset(`hero/${s.key}.webp`)}
+                style={{ objectPosition: `${s.x}% 50%` }}
+                srcSet={`${asset(`hero/${s.key}-sm.webp`)} 960w, ${asset(`hero/${s.key}.webp`)} 1536w`}
+                sizes="(min-width: 1000px) 56vw, 100vw"
+                width="1536"
+                height="1024"
+                alt={k === i ? s.alt : ''}
+                aria-hidden={k === i ? undefined : 'true'}
+                fetchPriority={k === 0 ? 'high' : undefined}
+                loading={k < 2 ? 'eager' : 'lazy'}
+              />
+            ))}
           </div>
-        ))}
-      </div>
 
-      <div className="kp-hero-ctl">
-        <div className="kp-hero-dots">
-          {HERO.map((s, k) => (
-            <button
-              key={s.key}
-              type="button"
-              className={k === i ? 'is-on' : ''}
-              onClick={() => setI(k)}
-              aria-label={`Show photo ${k + 1} of ${HERO.length}`}
-              aria-current={k === i ? 'true' : undefined}
-            >
-              <i style={{ animationDuration: `${HERO_MS}ms` }} />
-            </button>
-          ))}
+          <div className="kp-hero-chats" aria-hidden="true">
+            {HERO.map((s, k) => (
+              <div key={s.key} className={`kp-hc ${k === i ? 'is-on' : ''}`}>
+                {s.alarm ? (
+                  <div className="kp-alarm" style={at(150)}>
+                    <span>{s.alarm.day}</span>
+                    <b>{s.alarm.time}</b>
+                    <span className="kp-alarm-l">Alarm <i className="kp-toggle" /></span>
+                  </div>
+                ) : null}
+                <HeroBub who={s.q.who} time={s.q.time} style={at(s.alarm ? 500 : 450)}>{s.q.text}</HeroBub>
+                <div className="kp-hb-wrap" style={at(s.alarm ? 1100 : 1050)}>
+                  <HeroBub me time={s.a.time}>{s.a.text}</HeroBub>
+                  <span className="kp-hb-react" style={at(s.alarm ? 1550 : 1500)}>{s.r}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="kp-hero-ctl">
+            <div className="kp-hero-dots">
+              {HERO.map((s, k) => (
+                <button
+                  key={s.key}
+                  type="button"
+                  className={k === i ? 'is-on' : ''}
+                  onClick={() => setI(k)}
+                  aria-label={`Show photo ${k + 1} of ${HERO.length}`}
+                  aria-current={k === i ? 'true' : undefined}
+                >
+                  <i style={{ animationDuration: `${HERO_MS}ms` }} />
+                </button>
+              ))}
+            </div>
+            <PlayPause paused={paused} onToggle={() => setPaused((v) => !v)} what="the photos" />
+          </div>
         </div>
-        <PlayPause paused={paused} onToggle={() => setPaused((v) => !v)} what="the photos" />
       </div>
     </header>
   );

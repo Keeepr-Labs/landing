@@ -246,6 +246,16 @@ html.kp-doc {
   transform: scale(0.96);
 }
 @media (max-width: 379px) {
+  /* too narrow to centre the logo beside the button: logo leads */
+  .kp-nav-in {
+    grid-template-columns: auto 1fr;
+  }
+  .kp-nav-in > span:first-child {
+    display: none;
+  }
+  .kp-logo {
+    justify-self: start;
+  }
   .kp-nav-cta {
     height: 36px;
     padding: 0 13px;
@@ -306,27 +316,77 @@ html.kp-doc {
 
 /* ------------------------------------------------------------------ hero */
 
-/* Full-bleed photos that crossfade, with one short exchange laid over each
-   (WhatsApp-style: two or three messages at real-chat proportions). */
+/* The headline beside a framed photo, the way whatsapp.com frames its
+   photos: rounded, inset, with the chat breaking out over its empty side.
+   The photos crossfade, each with its own short exchange. */
 .kp-hero {
   position: relative;
   isolation: isolate;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: max(660px, 100svh);
-  padding: 112px 0 120px;
+  align-items: center;
+  min-height: max(680px, 100svh);
+  padding: 104px 0 48px;
   /* clip, not hidden: a hidden box can still be scrolled by focus */
   overflow: hidden;
   overflow: clip;
-  background: #120A33;
+  color: #fff;
+  background:
+    radial-gradient(50% 45% at 72% 42%, rgba(126, 101, 226, 0.45), transparent 70%),
+    linear-gradient(180deg, #2C1782 0%, #2A1680 55%, #221266 100%);
 }
-.kp-hero-bg {
+.kp-hero::before {
+  content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
+  background: var(--grain);
+  background-size: 180px 180px;
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  pointer-events: none;
 }
-.kp-hero-bg img {
+.kp-hero-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(32px, 4vw, 64px);
+}
+.kp-hero-copy {
+  max-width: 600px;
+}
+.kp-hero .kp-h1 {
+  font-size: clamp(2.75rem, 5.2vw, 4.75rem);
+  max-width: 13ch;
+}
+/* the punchline */
+.kp-hero-sub {
+  margin-top: clamp(14px, 1.6vw, 22px);
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+.kp-hero-cta {
+  margin-top: clamp(28px, 3.4vw, 44px);
+}
+.kp-hero-media {
+  position: relative;
+  justify-self: end;
+  padding-left: 72px;
+}
+/* portrait, as tall as the window allows */
+.kp-hero-card {
+  position: relative;
+  height: clamp(440px, 100svh - 230px, 720px);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: clamp(24px, 2.6vw, 36px);
+  background: #3A1EB2;
+  box-shadow: 0 50px 90px -40px rgba(8, 2, 30, 0.75);
+}
+.kp-hero-card img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -336,60 +396,33 @@ html.kp-doc {
   opacity: 0;
   transition: opacity 1.2s ease, scale 0s linear 1.2s;
 }
-.kp-hero-bg img.is-on {
+.kp-hero-card img.is-on {
   opacity: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
   /* a slow settle while a photo is on; it snaps back once it has faded out */
-  .kp-hero-bg img {
+  .kp-hero-card img {
     scale: 1.05;
   }
-  .kp-hero-bg img.is-on {
+  .kp-hero-card img.is-on {
     scale: 1;
     transition: opacity 1.2s ease, scale 7s cubic-bezier(0.2, 0, 0.3, 1);
   }
 }
-.kp-hero-scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(18, 10, 51, 0.86) 0%, rgba(18, 10, 51, 0.62) 30%, rgba(18, 10, 51, 0.12) 58%, rgba(18, 10, 51, 0) 72%),
-    linear-gradient(180deg, rgba(18, 10, 51, 0.55) 0%, rgba(18, 10, 51, 0) 20%, rgba(18, 10, 51, 0) 74%, #221266 100%);
-}
-.kp-hero-copy {
-  max-width: 760px;
-}
-.kp-hero .kp-h1 {
-  font-size: clamp(2.75rem, 5.6vw, 5rem);
-  max-width: 15ch;
-  text-shadow: 0 2px 30px rgba(10, 4, 40, 0.35);
-}
-/* the punchline */
-.kp-hero-sub {
-  margin-top: clamp(14px, 1.6vw, 22px);
-  font-size: clamp(1.75rem, 3.2vw, 2.875rem);
-  line-height: 1.1;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: #fff;
-  text-shadow: 0 2px 24px rgba(10, 4, 40, 0.4);
-}
-.kp-hero-cta {
-  margin-top: clamp(28px, 3.4vw, 44px);
-}
 
-/* the exchange */
+/* the exchange, breaking out of the frame's left edge */
 .kp-hero-chats {
   position: absolute;
-  inset: 0;
+  left: 0;
+  bottom: 84px;
+  width: min(372px, 70%);
   pointer-events: none;
 }
 .kp-hc {
-  --w: 340px;
   position: absolute;
-  left: clamp(54%, var(--l), 100% - var(--w) - var(--gut));
-  top: var(--t);
-  width: var(--w);
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -485,7 +518,7 @@ html.kp-doc {
   box-shadow: 0 6px 14px rgba(10, 4, 40, 0.25);
   transform-origin: 0 100%;
 }
-/* the lock-screen alarm: Monday, 6:00 */
+/* the lock-screen alarm the plan sets */
 .kp-alarm {
   align-self: flex-start;
   display: grid;
@@ -500,6 +533,7 @@ html.kp-doc {
   border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow: 0 22px 44px -16px rgba(10, 4, 40, 0.5);
   transform-origin: 0 100%;
+  margin-bottom: 4px;
 }
 .kp-alarm > span:first-child {
   grid-column: 1 / -1;
@@ -545,13 +579,11 @@ html.kp-doc {
 
 /* which photo, and a way to stop them (WCAG 2.2.2) */
 .kp-hero-ctl {
-  position: absolute;
-  left: 50%;
-  bottom: 24px;
-  translate: -50% 0;
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 10px;
+  margin-top: 14px;
 }
 .kp-hero-dots {
   display: flex;
@@ -620,36 +652,37 @@ html.kp-doc {
 }
 
 @media (min-width: 1200px) {
-  .kp-hc {
-    --w: 372px;
-  }
   .kp-hb p {
     font-size: 19px;
     line-height: 26px;
   }
 }
-@media (max-width: 959px) {
+@media (max-width: 999px) {
+  .kp-hero-in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .kp-hero-media {
+    padding-left: 28px;
+    padding-bottom: 0;
+  }
   .kp-hero {
-    justify-content: flex-start;
-    min-height: max(740px, 100svh);
-    padding: 104px 0 0;
+    display: block;
+    min-height: 0;
+    padding: 104px 0 40px;
   }
-  /* the copy gets the dark top; the photo fills the rest and fades into it,
-     so the person stays clear of the headline */
-  .kp-hero-bg {
-    top: 30%;
-    -webkit-mask-image: linear-gradient(180deg, transparent, #000 24%);
-    mask-image: linear-gradient(180deg, transparent, #000 24%);
+  .kp-hero-media {
+    justify-self: stretch;
   }
-  .kp-hero-scrim {
-    background: linear-gradient(180deg, rgba(18, 10, 51, 0) 60%, #221266 100%);
+  .kp-hero-card {
+    height: auto;
+    max-height: 72svh;
+    width: 100%;
+    aspect-ratio: 4 / 5;
   }
-  .kp-hc {
-    --w: min(330px, 100% - 2 * var(--gut));
-    left: auto;
-    right: var(--gut);
-    top: auto;
-    bottom: 76px;
+  .kp-hero-chats {
+    width: min(330px, 86%);
+    bottom: 40px;
   }
   .kp-hb p {
     font-size: 17px;
@@ -659,10 +692,68 @@ html.kp-doc {
     font-size: 44px;
   }
 }
-/* short phones: the alarm would meet the headline */
-@media (max-width: 959px) and (max-height: 759px) {
+@media (min-width: 600px) and (max-width: 999px) {
+  .kp-hero-card {
+    aspect-ratio: 4 / 3;
+  }
+}
+/* on a phone the overlay stays small enough to leave the faces visible */
+@media (max-width: 599px) {
+  .kp-hero-chats {
+    width: min(286px, 84%);
+    bottom: 28px;
+  }
+  .kp-hc {
+    gap: 8px;
+  }
+  .kp-hb {
+    padding: 6px 10px 6px 12px;
+    border-radius: 14px;
+    column-gap: 10px;
+  }
+  .kp-hb-who {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .kp-hb p {
+    font-size: 15px;
+    line-height: 21px;
+  }
+  .kp-hb-time {
+    font-size: 11px;
+  }
+  .kp-hb-wrap {
+    padding-bottom: 20px;
+  }
+  .kp-hb-react {
+    left: 10px;
+    padding: 2px 7px;
+    font-size: 13px;
+    line-height: 17px;
+  }
   .kp-alarm {
-    display: none;
+    column-gap: 18px;
+    padding: 9px 12px 10px 14px;
+    border-radius: 18px;
+  }
+  .kp-alarm > span:first-child {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .kp-alarm b {
+    font-size: 34px;
+  }
+  .kp-alarm-l {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .kp-toggle {
+    width: 34px;
+    height: 21px;
+  }
+  .kp-toggle::after {
+    width: 17px;
+    height: 17px;
   }
 }
 
