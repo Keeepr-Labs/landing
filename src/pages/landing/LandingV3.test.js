@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import LandingV3 from './LandingV3';
 
@@ -24,7 +24,19 @@ const setMatchMedia = (matches) => {
 afterEach(() => {
   delete window.IntersectionObserver;
   setMatchMedia(false);
+  jest.useRealTimers();
+  jest.restoreAllMocks();
 });
+
+// An observer that reports every element as on screen as soon as it's observed.
+const seeEverything = () => {
+  window.IntersectionObserver = class {
+    constructor(cb) { this.cb = cb; }
+    observe(el) { this.cb([{ isIntersecting: true, target: el }]); }
+    unobserve() {}
+    disconnect() {}
+  };
+};
 
 test('renders the headline and every App Store link points at the app', () => {
   renderPage();
@@ -68,6 +80,35 @@ test('group names come from the app list and leave out the "skip" ones', () => {
   renderPage();
   expect(screen.getAllByText('Sweathearts').length).toBeGreaterThan(0);
   expect(screen.queryByText(/never skip/i)).not.toBeInTheDocument();
+});
+
+test('the name ideas are one static, labelled list (no auto-scrolling copy)', () => {
+  const { container } = renderPage();
+  const list = screen.getByRole('list', { name: /give yours a name/i });
+  expect(within(list).getAllByText('In Our Fit Era')).toHaveLength(1);
+  expect(container.querySelector('.kp-marquee, [class*="marquee"]')).toBeNull();
+});
+
+test('without a pointer, the plaque drifts for a few seconds, then rests flat and stops', () => {
+  jest.useFakeTimers();
+  let now = 0;
+  jest.spyOn(performance, 'now').mockImplementation(() => now);
+  const raf = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) =>
+    setTimeout(() => { now += 16; cb(now); }, 16));
+  jest.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => clearTimeout(id));
+  seeEverything();
+  const { container } = renderPage();
+  const plaque = container.querySelector('.kp-stage-plq .kp-plq');
+
+  act(() => { jest.advanceTimersByTime(1500); });
+  expect(Math.abs(parseFloat(plaque.style.getPropertyValue('--ry')))).toBeGreaterThan(0.5);
+
+  act(() => { jest.advanceTimersByTime(12000); });
+  expect(Math.abs(parseFloat(plaque.style.getPropertyValue('--rx')))).toBeLessThan(0.05);
+  expect(Math.abs(parseFloat(plaque.style.getPropertyValue('--ry')))).toBeLessThan(0.05);
+  const calls = raf.mock.calls.length;
+  act(() => { jest.advanceTimersByTime(2000); });
+  expect(raf.mock.calls.length).toBe(calls);
 });
 
 test('with reduced motion the plaque holds still', () => {

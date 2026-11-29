@@ -171,7 +171,9 @@ function WorkoutCard({ who = 'Kim', date = 'Dec 4', count = '8/12', source, dura
 }
 
 /* GoalPlaque. The material (enamel, two foils, glare, keyline) is the app's
-   plaque.html, verbatim; the tilt follows the pointer, or drifts on its own. */
+   plaque.html, verbatim. The tilt follows the pointer; with no pointer it
+   drifts for a few seconds after coming into view, then settles flat, so
+   nothing keeps moving on its own (WCAG 2.2.2). */
 const Plaque = React.forwardRef(function Plaque({ name = 'Alex', n = 12, by = '31 December', className = '', style }, ref) {
   return (
     <div className={`kp-plq ${className}`} ref={ref} style={style}>
@@ -194,6 +196,8 @@ const Plaque = React.forwardRef(function Plaque({ name = 'Alex', n = 12, by = '3
   );
 });
 
+const DRIFT_S = 4.5;
+
 function useHolo(plaqueRef, areaRef) {
   useEffect(() => {
     const el = plaqueRef.current;
@@ -211,21 +215,32 @@ function useHolo(plaqueRef, areaRef) {
     let visible = false;
     let pointer = null;
     const cur = { x: 0, y: 0 };
-    const t0 = performance.now();
+    let t0 = performance.now();
     let last = t0;
+    let seen = false;
     const onMove = (e) => {
       const r = area.getBoundingClientRect();
       pointer = {
         x: Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)),
         y: Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)),
       };
+      wake();
     };
     const onLeave = () => { pointer = null; };
+    const wake = () => {
+      if (!visible) return;
+      cancelAnimationFrame(raf);
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
     const frame = (now) => {
       const dt = Math.min(64, now - last);
       last = now;
       const t = (now - t0) / 1000;
-      const target = pointer || { x: Math.sin(0.62 * t) * 0.55, y: Math.cos(0.44 * t) * 0.34 };
+      // Drift fades out over DRIFT_S seconds, then the plaque rests flat.
+      const fade = Math.max(0, 1 - t / DRIFT_S);
+      const drift = { x: Math.sin(0.62 * t) * 0.55 * fade, y: Math.cos(0.44 * t) * 0.34 * fade };
+      const target = pointer || drift;
       const k = 1 - Math.pow(1 - 0.09, dt / 16.67);
       cur.x += (target.x - cur.x) * k;
       cur.y += (target.y - cur.y) * k;
@@ -242,13 +257,15 @@ function useHolo(plaqueRef, areaRef) {
       s.setProperty('--l1o', (0.26 + 0.12 * m).toFixed(3));
       s.setProperty('--l2o', (0.14 + 0.05 * m).toFixed(3));
       s.setProperty('--hgo', (0.3 + 0.04 * m).toFixed(3));
-      if (visible) raf = requestAnimationFrame(frame);
+      const resting = !pointer && fade === 0 && Math.abs(cur.x) < 0.002 && Math.abs(cur.y) < 0.002;
+      if (visible && !resting) raf = requestAnimationFrame(frame);
     };
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       cancelAnimationFrame(raf);
       if (visible) {
         last = performance.now();
+        if (!seen) { seen = true; t0 = last; }
         raf = requestAnimationFrame(frame);
       }
     });
@@ -688,15 +705,10 @@ function Social() {
         </div>
       </div>
       <div className="kp-names">
-        <p className="kp-wrap kp-names-h" data-reveal>Give yours a name. Need one? The app has ideas.</p>
-        <div className="kp-marquee" aria-label="Group name ideas from the app">
-          <ul className="kp-marquee-row">
-            {MORE_NAMES.map((n) => <li key={n}>{n}</li>)}
-          </ul>
-          <ul className="kp-marquee-row" aria-hidden="true">
-            {MORE_NAMES.map((n) => <li key={`b-${n}`}>{n}</li>)}
-          </ul>
-        </div>
+        <p className="kp-wrap kp-names-h" id="s3-names" data-reveal>Give yours a name. Need one? The app has ideas.</p>
+        <ul className="kp-name-list" aria-labelledby="s3-names">
+          {MORE_NAMES.map((n) => <li key={n}>{n}</li>)}
+        </ul>
       </div>
     </section>
   );
@@ -726,7 +738,7 @@ function Health() {
 }
 
 const ROUNDS = [
-  { n: 1, month: 'December', chip: 'Today', done: 7, total: 12 },
+  { n: 1, month: 'December', chip: 'This month', done: 7, total: 12 },
   { n: 2, month: 'January', chip: 'Next month', done: 0, total: 14 },
   { n: 3, month: 'February', chip: 'In 2 months', done: 0, total: 10 },
   { n: 4, month: 'March', chip: 'In 3 months', done: 0, total: null },

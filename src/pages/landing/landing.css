@@ -24,6 +24,8 @@ html.kp-doc body {
 }
 html.kp-doc {
   overflow-x: clip;
+  /* the fixed nav is 64px; keep focused and anchored targets clear of it */
+  scroll-padding-top: 88px;
 }
 
 .kp {
@@ -97,6 +99,10 @@ html.kp-doc {
   outline: 3px solid var(--green);
   outline-offset: 3px;
 }
+/* green is 1.4:1 on the light sheets; purple is 8.2:1 */
+.kp-sheet :focus-visible {
+  outline-color: var(--p);
+}
 
 .kp-wrap {
   width: min(1200px, 100% - 2 * var(--gut));
@@ -112,9 +118,9 @@ html.kp-doc {
 /* ------------------------------------------------------------------ type */
 
 .kp-h1 {
-  font-size: clamp(44px, 7.4vw, 104px);
+  font-size: clamp(2.75rem, 7.4vw, 6.5rem);
   line-height: 0.96;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   font-weight: 800;
   max-width: 12.5ch;
   text-wrap: balance;
@@ -124,21 +130,21 @@ html.kp-doc {
   color: var(--green);
 }
 .kp-h2 {
-  font-size: clamp(36px, 5vw, 68px);
+  font-size: clamp(2.25rem, 5vw, 4.25rem);
   line-height: 1.02;
   letter-spacing: -0.04em;
   font-weight: 800;
   text-wrap: balance;
 }
 .kp-h3 {
-  font-size: clamp(28px, 3vw, 42px);
+  font-size: clamp(1.75rem, 3vw, 2.625rem);
   line-height: 1.06;
   letter-spacing: -0.03em;
   font-weight: 800;
   text-wrap: balance;
 }
 .kp-lede {
-  font-size: clamp(17px, 1.35vw, 20px);
+  font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
   line-height: 1.55;
   font-weight: 500;
   color: var(--od);
@@ -187,8 +193,9 @@ html.kp-doc {
   margin-inline: clamp(0px, 1.2vw, 16px);
   overflow: clip;
 }
+/* ink at 60% is 4.3:1 on the sheet; grey600 is 5.1:1 */
 .kp-sheet .kp-lede {
-  color: var(--ink2);
+  color: var(--g600);
 }
 
 /* ------------------------------------------------------------------ nav */
@@ -226,10 +233,11 @@ html.kp-doc {
   font-weight: 800;
   font-size: 15px;
   text-decoration: none;
-  transition: transform 0.16s var(--ease-out);
+  transition: transform 0.15s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
 }
 .kp-nav-cta:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 /* ------------------------------------------------------------------ App Store badge */
@@ -246,7 +254,8 @@ html.kp-doc {
   text-decoration: none;
   border: 1px solid rgba(255, 255, 255, 0.3);
   box-shadow: 0 12px 30px rgba(10, 4, 40, 0.35);
-  transition: transform 0.16s var(--ease-out), box-shadow 0.2s ease;
+  transition: transform 0.15s var(--ease-out), box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 .kp-badge svg {
   width: 26px;
@@ -275,7 +284,7 @@ html.kp-doc {
   }
 }
 .kp-badge:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 /* ------------------------------------------------------------------ hero */
@@ -326,6 +335,8 @@ html.kp-doc {
   border-radius: 24px;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.06);
+  outline: 1px solid rgba(255, 255, 255, 0.1);
+  outline-offset: -1px;
 }
 .kp-tile img {
   width: 100%;
@@ -1477,14 +1488,15 @@ html.kp-doc {
   background: #fff;
   color: var(--ink);
   cursor: pointer;
-  transition: transform 0.16s var(--ease-out), opacity 0.2s ease;
+  transition: transform 0.15s var(--ease-out), opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 .kp-cbtn:disabled {
   opacity: 0.35;
   cursor: default;
 }
 .kp-cbtn:not(:disabled):active {
-  transform: scale(0.94);
+  transform: scale(0.96);
 }
 .kp-dots {
   display: flex;
@@ -1502,18 +1514,16 @@ html.kp-doc {
 .kp-dots button::after {
   content: '';
   position: absolute;
-  top: 9px;
-  bottom: 9px;
-  left: 9px;
-  right: 9px;
+  inset: 9px 3px;
   border-radius: 3px;
-  background: var(--g400);
-  transition: left 0.25s var(--ease-out), right 0.25s var(--ease-out), background-color 0.25s ease;
+  /* grey600: 5.1:1 on the sheet, so the dots can be found (grey400 was 1.7:1) */
+  background: var(--g600);
+  clip-path: inset(0 6px round 3px);
+  transition: clip-path 0.25s var(--ease-out), background-color 0.25s ease;
 }
 .kp-dots button.is-on::after {
-  left: 3px;
-  right: 3px;
   background: var(--p);
+  clip-path: inset(0 0 round 3px);
 }
 .kp-names {
   margin-top: clamp(56px, 7vw, 88px);
@@ -1525,22 +1535,17 @@ html.kp-doc {
   text-align: center;
   color: var(--ink);
 }
-.kp-marquee {
+.kp-name-list {
   display: flex;
-  margin-top: 20px;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.kp-marquee-row {
-  flex: none;
-  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
-  padding-right: 12px;
+  max-width: 1000px;
+  margin: 20px auto 0;
+  padding: 0 var(--gut);
   list-style: none;
-  animation: kp-marquee 60s linear infinite;
 }
-.kp-marquee-row li {
+.kp-name-list li {
   padding: 12px 18px;
   border-radius: 999px;
   background: #fff;
@@ -1550,14 +1555,6 @@ html.kp-doc {
   font-weight: 700;
   color: var(--ink);
   white-space: nowrap;
-}
-.kp-marquee:hover .kp-marquee-row {
-  animation-play-state: paused;
-}
-@keyframes kp-marquee {
-  to {
-    transform: translateX(-100%);
-  }
 }
 
 /* ------------------------------------------------------------------ section 4 */
@@ -1611,7 +1608,7 @@ html.kp-doc {
   max-width: 19ch;
 }
 .kp-s5-copy .kp-lede {
-  max-width: 40em;
+  max-width: 36em;
   margin-top: 20px;
 }
 .kp-stage-rounds {
@@ -1705,7 +1702,7 @@ html.kp-doc {
 .kp-stat-src {
   font-size: 13px;
   line-height: 18px;
-  color: var(--ink2);
+  color: var(--g600);
 }
 
 /* ------------------------------------------------------------------ section 6 */
@@ -1794,22 +1791,27 @@ html.kp-doc {
   color: var(--od);
   text-decoration: none;
 }
-.kp-foot a:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .kp-foot a:hover {
+    text-decoration: underline;
+  }
 }
 
 /* ------------------------------------------------------------------ reveal */
 
 .kp [data-reveal] {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(12px);
+  filter: blur(4px);
   transition:
-    opacity 0.7s var(--ease-out) calc(var(--d, 0) * 90ms),
-    transform 0.7s var(--ease-out) calc(var(--d, 0) * 90ms);
+    opacity 0.6s var(--ease-out) calc(var(--d, 0) * 100ms),
+    transform 0.6s var(--ease-out) calc(var(--d, 0) * 100ms),
+    filter 0.6s var(--ease-out) calc(var(--d, 0) * 100ms);
 }
 .kp [data-reveal].is-in {
   opacity: 1;
   transform: none;
+  filter: none;
 }
 
 @media (max-width: 719px) {
@@ -1821,21 +1823,8 @@ html.kp-doc {
 @media (prefers-reduced-motion: reduce) {
   .kp [data-reveal] {
     transform: none;
+    filter: none;
     transition: opacity 0.3s ease;
-  }
-  .kp-marquee {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .kp-marquee-row {
-    flex-wrap: wrap;
-    justify-content: center;
-    flex: 1;
-    padding: 0 var(--gut);
-    animation: none;
-  }
-  .kp-marquee-row[aria-hidden='true'] {
-    display: none;
   }
   .kp-stat-bar i {
     transition: none;
