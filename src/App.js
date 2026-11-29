@@ -8,6 +8,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsAndConditions from './pages/TermsAndConditions';
 import Feedback from './pages/Feedback';
 import WaitlistAndroid from './pages/WaitlistAndroid';
+import LandingV3 from './pages/landing/LandingV3';
 
 // Lazy-load the admin support app so its ~200KB chat SDK chunk only
 // downloads when someone actually visits /admin/support — landing page
@@ -106,6 +107,8 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Home />} />
+        {/* The new landing, in review. Moves to "/" once approved. */}
+        <Route path="/new" element={<LandingV3 />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms-of-service" element={<TermsAndConditions />} />
         <Route path="/feedback" element={<Feedback />} />
