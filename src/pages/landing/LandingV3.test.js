@@ -111,6 +111,17 @@ test('without a pointer, the plaque drifts for a few seconds, then rests flat an
   expect(raf.mock.calls.length).toBe(calls);
 });
 
+test('grouped entrances spread their delays as a wave: gaps shrink, never uniform', () => {
+  const { container } = renderPage();
+  const delays = (sel) => [...container.querySelectorAll(sel)].map((el) => parseInt(el.style.getPropertyValue('--at'), 10));
+  const gaps = (d) => d.slice(1).map((v, i) => v - d[i]);
+  [delays('.kp-cloud li'), delays('.kp-round')].forEach((d) => {
+    const g = gaps(d);
+    expect(g.every((x) => x > 0)).toBe(true);
+    expect(g[g.length - 1]).toBeLessThan(g[0]);
+  });
+});
+
 test('with reduced motion the plaque holds still', () => {
   setMatchMedia(true);
   const { container } = renderPage();

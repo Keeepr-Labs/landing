@@ -204,7 +204,7 @@ html.kp-doc {
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  transition: background-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
 }
 .kp-nav.is-scrolled {
   background: rgba(34, 18, 102, 0.74);
@@ -277,7 +277,7 @@ html.kp-doc {
   letter-spacing: -0.02em;
   margin-top: 3px;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .kp-badge:hover {
     transform: translateY(-2px);
     box-shadow: 0 16px 36px rgba(10, 4, 40, 0.45);
@@ -1688,7 +1688,11 @@ html.kp-doc {
   background: var(--p);
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 1.1s var(--ease-out) 0.25s;
+  transition: transform 0.7s var(--ease-out) 0.2s;
+}
+.kp-stat-row.is-alone .kp-stat-bar i {
+  transition-duration: 0.6s;
+  transition-delay: 0.28s;
 }
 .kp-stat.is-in .kp-stat-bar i {
   transform: none;
@@ -1791,7 +1795,7 @@ html.kp-doc {
   color: var(--od);
   text-decoration: none;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .kp-foot a:hover {
     text-decoration: underline;
   }
@@ -1799,19 +1803,86 @@ html.kp-doc {
 
 /* ------------------------------------------------------------------ reveal */
 
+/* ------------------------------------------------------------------ choreography
+
+   One entrance per container. [data-reveal] elements enter when they scroll
+   into view; --at (ms) sets when, so a group's gaps can shrink into a wave.
+   - text: rises with a light blur; headlines travel furthest.
+   - "tile": photos and widgets rise, no blur (blur on big layers is costly).
+   - "stage" / "fade": the container only fades; inside a stage the callouts
+     (.kp-beat) carry the motion and arrive in order, like messages.
+   - "group": the container doesn't move; it only starts its beats.
+   The individual translate/scale properties are used so they compose with the
+   transforms some elements already have (rotated callouts, scaled rounds). */
 .kp [data-reveal] {
   opacity: 0;
-  transform: translateY(12px);
+  translate: 0 var(--rise, 12px);
   filter: blur(4px);
   transition:
-    opacity 0.6s var(--ease-out) calc(var(--d, 0) * 100ms),
-    transform 0.6s var(--ease-out) calc(var(--d, 0) * 100ms),
-    filter 0.6s var(--ease-out) calc(var(--d, 0) * 100ms);
+    opacity 0.6s var(--ease-out),
+    translate 0.6s var(--ease-out),
+    filter 0.6s var(--ease-out);
+  transition-delay: var(--at, 0ms);
+}
+.kp .kp-h1[data-reveal],
+.kp .kp-h2[data-reveal] {
+  --rise: 16px;
+  transition-duration: 0.7s;
+}
+.kp [data-reveal='tile'] {
+  --rise: 20px;
+  filter: none;
+  transition-duration: 0.7s;
+}
+.kp [data-reveal='stage'],
+.kp [data-reveal='fade'] {
+  translate: none;
+  filter: none;
+  transition-duration: 0.5s;
 }
 .kp [data-reveal].is-in {
   opacity: 1;
-  transform: none;
+  translate: none;
   filter: none;
+}
+/* "group": no motion of its own, it only tells its .kp-beat children when */
+.kp [data-reveal='group'] {
+  opacity: 1;
+  translate: none;
+  filter: none;
+  transition: none;
+}
+
+.kp .kp-beat {
+  transition:
+    opacity 0.5s var(--ease-out),
+    translate 0.56s var(--ease-out),
+    scale 0.56s var(--ease-out);
+  transition-delay: var(--at, 0ms);
+}
+.kp [data-reveal]:not(.is-in) .kp-beat {
+  opacity: 0;
+  translate: 0 var(--rise, 14px);
+  scale: var(--from, 0.97);
+}
+.kp [data-reveal]:not(.is-in) .kp-beat-fade {
+  translate: none;
+  scale: none;
+}
+/* a message grows from its tail: theirs bottom-left, yours bottom-right */
+.kp .kp-bub.kp-beat {
+  transform-origin: 0 100%;
+}
+.kp .kp-bub.is-me.kp-beat {
+  transform-origin: 100% 100%;
+}
+/* the leaderboard's bars fill together once the board has landed */
+.kp .kp-lb-bar i {
+  transform-origin: left center;
+  transition: scale 0.7s var(--ease-out) 0.56s;
+}
+.kp [data-reveal]:not(.is-in) .kp-lb-bar i {
+  scale: 0 1;
 }
 
 @media (max-width: 719px) {
@@ -1821,12 +1892,25 @@ html.kp-doc {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kp [data-reveal] {
-    transform: none;
+  /* collapse the choreography: no travel, no delays, one opacity fade */
+  .kp [data-reveal],
+  .kp .kp-beat {
+    translate: none;
+    scale: none;
     filter: none;
     transition: opacity 0.3s ease;
+    transition-delay: 0ms;
   }
-  .kp-stat-bar i {
+  .kp [data-reveal]:not(.is-in) .kp-beat {
+    translate: none;
+    scale: none;
+  }
+  .kp [data-reveal]:not(.is-in) .kp-lb-bar i {
+    scale: none;
+  }
+  .kp-stat-bar i,
+  .kp .kp-stat-row.is-alone .kp-stat-bar i,
+  .kp .kp-lb-bar i {
     transition: none;
   }
 }

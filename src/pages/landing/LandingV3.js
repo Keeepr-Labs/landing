@@ -32,6 +32,10 @@ const PACE = {
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* Choreography: when an element starts, in ms after its container comes into
+   view. Gaps shrink down a group, so it reads as a wave, not a queue. */
+const at = (ms, more) => ({ '--at': `${ms}ms`, ...more });
+
 function useMedia(query) {
   const get = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(query).matches : false);
   const [match, setMatch] = useState(get);
@@ -403,33 +407,34 @@ function Hero() {
           <h1 className="kp-h1" data-reveal>
             Get <em>10x better</em> at sticking to your workout goals.
           </h1>
-          <p className="kp-hero-sub" data-reveal style={{ '--d': 1 }}>Whatever they are.</p>
+          <p className="kp-hero-sub" data-reveal style={at(120, { '--rise': '10px' })}>Whatever they are.</p>
         </div>
-        <div className="kp-hero-cta" data-reveal style={{ '--d': 2 }}>
+        <div className="kp-hero-cta" data-reveal style={at(200, { '--rise': '8px' })}>
           <AppStoreBadge />
           <p className="kp-note">For iPhone. Works with Apple Health.</p>
         </div>
       </div>
       <div className="kp-wrap kp-bento">
-        <figure className="kp-tile kp-t-run" data-reveal style={{ '--d': 1 }}>
+        <figure className="kp-tile kp-t-run" data-reveal="tile" style={at(260)}>
           <img src={asset('photos/run-dawn.webp')} alt="A runner on a quiet road at sunrise" />
-          <div className="kp-tile-chat" aria-hidden="true">
-            <Bub who="Bea">6am loop. Who’s in?</Bub>
-            <Bub me>In <span className="kp-e">🙋</span></Bub>
+          {/* its own trigger, so the messages arrive when the chat is actually seen */}
+          <div className="kp-tile-chat" aria-hidden="true" data-reveal="group">
+            <Bub who="Bea" className="kp-beat" style={at(450, { '--rise': '8px', '--from': 0.96 })}>6am loop. Who’s in?</Bub>
+            <Bub me className="kp-beat" style={at(1050, { '--rise': '8px', '--from': 0.96 })}>In <span className="kp-e">🙋</span></Bub>
           </div>
         </figure>
-        <div className="kp-tile kp-t-alarm" data-reveal style={{ '--d': 2 }} aria-label="An alarm set for 6:00 on Monday" role="img">
+        <div className="kp-tile kp-t-alarm" data-reveal="tile" style={at(320)} aria-label="An alarm set for 6:00 on Monday" role="img">
           <span className="kp-al-d">Monday</span>
           <b className="kp-al-t">6:00</b>
           <span className="kp-al-l">Alarm <i className="kp-toggle" /></span>
         </div>
-        <figure className="kp-tile kp-t-swim" data-reveal style={{ '--d': 3 }}>
+        <figure className="kp-tile kp-t-swim" data-reveal="tile" style={at(370)}>
           <img src={asset('photos/swim.webp')} alt="A swimmer doing laps in an outdoor pool" />
         </figure>
-        <figure className="kp-tile kp-t-climb" data-reveal style={{ '--d': 3 }}>
+        <figure className="kp-tile kp-t-climb" data-reveal="tile" style={at(410)}>
           <img src={asset('photos/climb.webp')} alt="A climber reaching for a hold on a bouldering wall" />
         </figure>
-        <figure className="kp-tile kp-t-group" data-reveal style={{ '--d': 4 }}>
+        <figure className="kp-tile kp-t-group" data-reveal="tile" style={at(440)}>
           <img src={asset('photos/group-run.webp')} alt="Four friends running together along a river at sunset" />
         </figure>
       </div>
@@ -450,13 +455,13 @@ function StepPlaque() {
         <Bub me>Here’s my goal <span className="kp-e">👇</span></Bub>
         <div className="kp-plq-ghost" />
       </Phone>
-      <div className="kp-callout kp-co-plq">
+      <div className="kp-callout kp-co-plq kp-beat" style={at(220, { '--rise': '18px' })}>
         <Plaque ref={plq} />
-        <span className="kp-xtag kp-x1"><i />A number</span>
-        <span className="kp-xtag kp-x2"><i />A deadline</span>
-        <span className="kp-xtag kp-x3"><i />Where they can see it</span>
+        <span className="kp-xtag kp-x1 kp-beat" style={at(560, { '--rise': '4px', '--from': 1 })}><i />A number</span>
+        <span className="kp-xtag kp-x2 kp-beat" style={at(640, { '--rise': '4px', '--from': 1 })}><i />A deadline</span>
+        <span className="kp-xtag kp-x3 kp-beat" style={at(700, { '--rise': '4px', '--from': 1 })}><i />Where they can see it</span>
       </div>
-      <span className="kp-sticker kp-st-eyes">👀</span>
+      <span className="kp-sticker kp-st-eyes kp-beat kp-beat-fade" style={at(760)}>👀</span>
     </Stage>
   );
 }
@@ -470,9 +475,9 @@ function StepNotice() {
         <Bub who="Ria"><span className="kp-e">💪💪💪</span></Bub>
         <Bub who="Bea">Holding you to it <span className="kp-e">👀</span></Bub>
       </Phone>
-      <div className="kp-callout kp-co-react"><span className="kp-react kp-react-lg"><span className="kp-e">👀</span> 2 <span className="kp-e">🔥</span> 1</span></div>
-      <div className="kp-callout kp-co-bub"><Bub who="Bea" className="kp-bub-lg">Holding you to it <span className="kp-e">👀</span></Bub></div>
-      <div className="kp-callout kp-co-pace">
+      <div className="kp-callout kp-co-react kp-beat" style={at(480, { '--rise': '0px', '--from': 0.92 })}><span className="kp-react kp-react-lg"><span className="kp-e">👀</span> 2 <span className="kp-e">🔥</span> 1</span></div>
+      <div className="kp-callout kp-co-bub kp-beat" style={at(220, { '--rise': '16px', '--from': 0.96 })}><Bub who="Bea" className="kp-bub-lg">Holding you to it <span className="kp-e">👀</span></Bub></div>
+      <div className="kp-callout kp-co-pace kp-beat" style={at(600, { '--rise': '16px' })}>
         <PaceCard done={8} total={12} days="9 days left" tip="Aim for a workout every 2 days or so to stay on the green" />
       </div>
     </Stage>
@@ -489,7 +494,7 @@ function StepBoard() {
           <Bub who="Sam">Leg day <span className="kp-e">✅</span></Bub>
         </div>
       </Phone>
-      <div className="kp-callout kp-co-lb"><Leaderboard /></div>
+      <div className="kp-callout kp-co-lb kp-beat" style={at(220, { '--rise': '18px' })}><Leaderboard /></div>
     </Stage>
   );
 }
@@ -518,23 +523,23 @@ function FutureYou() {
   return (
     <section className="kp-s2 kp-field-deep" aria-labelledby="s2-h">
       <div className="kp-wrap kp-s2-intro">
-        <p className="kp-sys kp-sys-dark" data-reveal>Future you joined the chat</p>
-        <h2 className="kp-h2" id="s2-h" data-reveal style={{ '--d': 1 }}>
+        <p className="kp-sys kp-sys-dark" data-reveal="fade">Future you joined the chat</p>
+        <h2 className="kp-h2" id="s2-h" data-reveal>
           <span className="kp-dim">In your head, it’s a plan.</span> In the group, it’s a commitment.
         </h2>
-        <p className="kp-lede" data-reveal style={{ '--d': 2 }}>
+        <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>
           When there’s someone you don’t want to disappoint, you get 10x better at committing.
         </p>
       </div>
       <div className="kp-wrap kp-steps">
         {steps.map((s, i) => (
           <article className={`kp-step ${i % 2 ? 'is-flip' : ''}`} key={s.key}>
-            <div className="kp-step-copy" data-reveal>
+            <div className="kp-step-copy" data-reveal style={at(0, { '--rise': '14px' })}>
               <span className="kp-step-n">{String(i + 1).padStart(2, '0')}</span>
               <h3 className="kp-h3">{s.h}</h3>
               <p className="kp-lede">{s.p}</p>
             </div>
-            <div className="kp-step-vis" data-reveal style={{ '--d': 1 }}>{s.stage}</div>
+            <div className="kp-step-vis" data-reveal="stage" style={at(80)}>{s.stage}</div>
           </article>
         ))}
       </div>
@@ -676,7 +681,7 @@ function Social() {
     <section className="kp-s3 kp-sheet" aria-labelledby="s3-h">
       <div className="kp-wrap kp-center">
         <h2 className="kp-h2" id="s3-h" data-reveal>It’s all about who is in the chat with you.</h2>
-        <p className="kp-lede" data-reveal style={{ '--d': 1 }}>
+        <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>
           Accountability works best with people you care about. Make your workouts a side quest you share with them.
         </p>
       </div>
@@ -706,7 +711,7 @@ function Social() {
       </div>
       <div className="kp-names">
         <p className="kp-wrap kp-names-h" id="s3-names" data-reveal>Give yours a name. Need one? The app has ideas.</p>
-        <ul className="kp-name-list" aria-labelledby="s3-names">
+        <ul className="kp-name-list" aria-labelledby="s3-names" data-reveal="tile" style={at(100, { '--rise': '10px' })}>
           {MORE_NAMES.map((n) => <li key={n}>{n}</li>)}
         </ul>
       </div>
@@ -720,14 +725,15 @@ function Health() {
       <div className="kp-wrap kp-split">
         <div className="kp-split-copy">
           <h2 className="kp-h2" id="s4-h" data-reveal>Your workouts, in the chat. Automatically.</h2>
-          <p className="kp-lede" data-reveal style={{ '--d': 1 }}>
+          <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>
             Connect Apple Health and your workouts come in on their own, from whatever app or watch you use. Share your proof with the group.
           </p>
         </div>
-        <div className="kp-split-vis" data-reveal style={{ '--d': 1 }}>
+        <div className="kp-split-vis" data-reveal="stage" style={at(160)}>
           <Stage w={460} h={640} label="Workout apps pour into Apple Health, which becomes a shared workout card: Running, 35 minutes, from adidas Running, 2 of 12 done." className="kp-stage-health">
-            <img className="kp-montage" src={asset('img/health-montage.webp')} alt="" />
-            <div className="kp-callout kp-co-work">
+            <img className="kp-montage kp-beat" style={at(120, { '--rise': '16px' })} src={asset('img/health-montage.webp')} alt="" />
+            {/* the card comes out of the Health icon, so it moves down */}
+            <div className="kp-callout kp-co-work kp-beat" style={at(560, { '--rise': '-18px' })}>
               <WorkoutCard who="You" date="Dec 4" count="2/12" source="adidas Running" duration="35 min" type="Running" caption="Second workout innnnn!" reactions={<><span className="kp-e">🔥</span> 2</>} />
             </div>
           </Stage>
@@ -744,9 +750,14 @@ const ROUNDS = [
   { n: 4, month: 'March', chip: 'In 3 months', done: 0, total: null },
 ];
 
+/* Rounds arrive in month order, each with the hop that leads to it; the gaps
+   shrink (180, 120, 80ms) so the line reads as one movement. */
+const ROUND_AT = [120, 300, 420, 500];
+const HOP_AT = ROUND_AT.slice(1).map((ms) => at(ms - 40, { '--rise': '0px', '--from': 1 }));
+
 function RoundCard({ r }) {
   return (
-    <div className={`kp-round r${r.n}`}>
+    <div className={`kp-round r${r.n} kp-beat`} style={at(ROUND_AT[r.n - 1], { '--rise': '18px' })}>
       <div className="kp-pace-top">
         <span className="kp-over">Round {r.n} · {r.month}</span>
         <span className="kp-chip">{r.chip}</span>
@@ -768,29 +779,29 @@ function Rounds() {
     <section className="kp-s5 kp-sheet" aria-labelledby="s5-h">
       <div className="kp-wrap kp-s5-copy">
         <h2 className="kp-h2" id="s5-h" data-reveal>Consistency is where all the gains are. It’s also where most people fall off.</h2>
-        <p className="kp-lede" data-reveal style={{ '--d': 1 }}>
+        <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>
           Life happens: busy months, colds, rainy days, bad days. Some months you need an extra push. Accountability keeps you on top of it, and a new round every month lets you fit your goal to your life without letting the habit fade.
         </p>
       </div>
-      <div className="kp-wrap" data-reveal style={{ '--d': 1 }}>
+      <div className="kp-wrap" data-reveal="stage" style={at(120)}>
         <Stage
           w={phone ? 360 : 1040}
           h={phone ? 720 : 470}
           className={`kp-stage-rounds ${phone ? 'is-phone' : 'is-wide'}`}
-          label="Monthly rounds: round 1 in December is today, 7 of 12 workouts done; January, February and March follow, each further away."
+          label="Monthly rounds: round 1 in December is this month, 7 of 12 workouts done; January, February and March follow, each further away."
         >
           <svg className="kp-hops" viewBox={phone ? '0 0 360 720' : '0 0 1040 470'} aria-hidden="true">
             {phone ? (
               <>
-                <path d="M300 250 C 360 300, 340 330, 290 345" />
-                <path d="M110 470 C 40 500, 50 540, 120 560" />
-                <path d="M290 615 C 340 640, 320 680, 250 690" className="is-fade" />
+                <path d="M300 250 C 360 300, 340 330, 290 345" className="kp-beat" style={HOP_AT[0]} />
+                <path d="M110 470 C 40 500, 50 540, 120 560" className="kp-beat" style={HOP_AT[1]} />
+                <path d="M290 615 C 340 640, 320 680, 250 690" className="kp-beat is-fade" style={HOP_AT[2]} />
               </>
             ) : (
               <>
-                <path d="M330 150 C 380 60, 420 70, 452 108" />
-                <path d="M700 85 C 740 10, 790 20, 812 52" />
-                <path d="M995 35 C 1020 0, 1040 0, 1050 10" className="is-fade" />
+                <path d="M330 150 C 380 60, 420 70, 452 108" className="kp-beat" style={HOP_AT[0]} />
+                <path d="M700 85 C 740 10, 790 20, 812 52" className="kp-beat" style={HOP_AT[1]} />
+                <path d="M995 35 C 1020 0, 1040 0, 1050 10" className="kp-beat is-fade" style={HOP_AT[2]} />
               </>
             )}
           </svg>
@@ -816,6 +827,10 @@ function Rounds() {
   );
 }
 
+/* Ease-out spread of delays over 420ms: the first chips are far apart, the
+   last ones arrive almost together. */
+const cloudAt = (i, n) => Math.round(420 * (1 - (1 - i / (n - 1)) ** 2));
+
 const BENEFITS = [
   ['😴', 'Better sleep'], ['🛡️', 'A stronger immune system'], ['⚡', 'More energy'], ['🧠', 'Slower brain aging'],
   ['🫀', 'A healthier heart'], ['😊', 'Better mood'], ['💪', 'More muscle'], ['🎯', 'Sharper focus'],
@@ -828,15 +843,15 @@ function Payoff() {
       <img className="kp-swirl" src={asset('img/swirl.webp')} alt="" aria-hidden="true" />
       <div className="kp-wrap kp-center">
         <h2 className="kp-h2" id="s6-h" data-reveal>Being consistently active is a miracle drug.</h2>
-        <ul className="kp-cloud">
+        <ul className="kp-cloud" data-reveal="group" style={at(100)}>
           {BENEFITS.map(([e, t], i) => (
-            <li key={t} data-reveal style={{ '--d': i }} className={e ? '' : 'is-plain'}>
+            <li key={t} style={at(cloudAt(i, BENEFITS.length), { '--rise': '8px', '--from': 1 })} className={`kp-beat ${e ? '' : 'is-plain'}`}>
               {e ? <span className="kp-e">{e}</span> : null}{t}
             </li>
           ))}
         </ul>
         <p className="kp-kicker" data-reveal>+ it keeps you looking good <span className="kp-e">🍑</span></p>
-        <div data-reveal style={{ '--d': 1 }}><AppStoreBadge className="is-light" /></div>
+        <div data-reveal="tile" style={at(120, { '--rise': '10px' })}><AppStoreBadge className="is-light" /></div>
       </div>
     </section>
   );
