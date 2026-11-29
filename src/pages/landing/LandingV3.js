@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './landing.css';
 
@@ -20,13 +20,13 @@ const APP_STORE_URL = 'https://apps.apple.com/app/id6471142186';
 /* Sender-name colours: the app's avatar palette (utils/userColorUtils). */
 const NAME = {
   bea: '#0B8A5E', tom: '#D94B2B', kim: '#2B7DB5', ria: '#16A085', sam: '#9B4DCA',
-  dev: '#E67E22', ana: '#2874A6', leo: '#C0392B', rui: '#1E8449', dad: '#6C3483',
+  dev: '#E67E22', ana: '#2874A6', leo: '#C0392B', rui: '#1E8449', dad: '#6C3483', mia: '#16A085',
 };
 
 const PACE = {
   g: { color: '#66EBB1', dot: '🟢', title: 'You’re on pace' },
   y: { color: '#FFD562', dot: '🟡', title: 'Getting tight on time' },
-  o: { color: '#FE6B00', dot: '🟠', title: 'No room for error' },
+  o: { color: '#FE6B00', dot: '🚨', title: 'No room for error' },
 };
 
 const prefersReducedMotion = () =>
@@ -92,7 +92,7 @@ function PaceDot({ pace = 'g' }) {
 }
 
 /* The chat screen: the purple frame (status bar, header) over the grey200 list. */
-function Phone({ title, sub, time = '9:41', children, composer = true, className = '', style }) {
+function Phone({ title, sub, time = '9:41', children, composer = true, headerWidget = null, widgetOpen = false, className = '', style }) {
   return (
     <div className={`kp-phone ${className}`} style={style}>
       <div className="kp-phone-screen">
@@ -107,6 +107,11 @@ function Phone({ title, sub, time = '9:41', children, composer = true, className
             </div>
             <span className="kp-chead-sp" />
           </div>
+          {headerWidget ? (
+            <div className={`kp-hwidget ${widgetOpen ? 'is-open' : ''}`}>
+              <div>{headerWidget}</div>
+            </div>
+          ) : null}
         </div>
         <div className="kp-cbody">{children}</div>
         {composer ? (
@@ -130,10 +135,6 @@ function Bub({ who, me, children, time, className = '', style }) {
       {time ? <span className="kp-time">{time}</span> : null}
     </div>
   );
-}
-
-function SysLine({ children }) {
-  return <p className="kp-sys">{children}</p>;
 }
 
 function Check() {
@@ -178,7 +179,8 @@ function WorkoutCard({ who = 'Kim', date = 'Dec 4', count = '8/12', source, dura
    plaque.html, verbatim. The tilt follows the pointer; with no pointer it
    drifts for a few seconds after coming into view, then settles flat, so
    nothing keeps moving on its own (WCAG 2.2.2). */
-const Plaque = React.forwardRef(function Plaque({ name = 'Alex', n = 12, by = '31 December', className = '', style }, ref) {
+/* With no name it reads "I commit to": on the site we don't know who's reading. */
+const Plaque = React.forwardRef(function Plaque({ name = null, n = 12, by = '31 December', className = '', style }, ref) {
   return (
     <div className={`kp-plq ${className}`} ref={ref} style={style}>
       <div className="kp-plq-bevel">
@@ -188,7 +190,7 @@ const Plaque = React.forwardRef(function Plaque({ name = 'Alex', n = 12, by = '3
           <span className="kp-plq-gl" />
           <div className="kp-plq-text">
             <p className="kp-plq-oath">
-              I, <b>{name}</b>, commit{' '}to
+              {name ? <>I, <b>{name}</b>, commit{' '}to</> : 'I commit to'}
             </p>
             <p className="kp-plq-num">{n}</p>
             <p className="kp-plq-unit">Total workouts</p>
@@ -202,7 +204,7 @@ const Plaque = React.forwardRef(function Plaque({ name = 'Alex', n = 12, by = '3
 
 const DRIFT_S = 4.5;
 
-function useHolo(plaqueRef, areaRef) {
+function useHolo(plaqueRef, areaRef, on = true) {
   useEffect(() => {
     const el = plaqueRef.current;
     const area = areaRef.current;
@@ -282,7 +284,7 @@ function useHolo(plaqueRef, areaRef) {
       area.removeEventListener('pointermove', onMove);
       area.removeEventListener('pointerleave', onLeave);
     };
-  }, [plaqueRef, areaRef]);
+  }, [plaqueRef, areaRef, on]);
 }
 
 /* Your round: the half circle, the count and the pace tip. */
@@ -390,8 +392,9 @@ function Nav() {
   return (
     <nav className={`kp-nav ${scrolled ? 'is-scrolled' : ''}`} aria-label="Main">
       <div className="kp-wrap kp-nav-in">
+        <span aria-hidden="true" />
         <a className="kp-logo" href="#top" aria-label="Keeep, back to top">
-          <img src={`${PUB}/images/LogoWhite.svg`} alt="Keeep" width="82" height="28" />
+          <img src={`${PUB}/images/LogoWhite.svg`} alt="Keeep" width="128" height="44" />
         </a>
         <a className="kp-nav-cta" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">Get the app</a>
       </div>
@@ -399,180 +402,405 @@ function Nav() {
   );
 }
 
-function Hero() {
+const E = ({ children }) => <span className="kp-e">{children}</span>;
+
+/* An auto-advancing index that pauses for reduced motion, when the user asks,
+   when the tab is hidden and while its element is off screen. */
+function useAutoplay(count, ms, ref) {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(prefersReducedMotion);
+  const [seen, setSeen] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  useEffect(() => {
+    if (paused || !seen || count < 2) return undefined;
+    let t;
+    // a hidden tab holds the current slide and checks back shortly
+    const tick = () => {
+      if (document.hidden) { t = setTimeout(tick, 500); return; }
+      setI((v) => (v + 1) % count);
+    };
+    t = setTimeout(tick, ms);
+    return () => clearTimeout(t);
+  }, [i, paused, seen, count, ms]);
+  return { i, setI, paused, setPaused, running: !paused && seen };
+}
+
+function PlayPause({ paused, onToggle, what }) {
   return (
-    <header className="kp-hero kp-field" id="top">
-      <div className="kp-wrap kp-hero-top">
+    <button type="button" className="kp-pp" onClick={onToggle} aria-label={paused ? `Play ${what}` : `Pause ${what}`}>
+      {paused ? (
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 2.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L4.4 1.7a.6.6 0 0 0-.9.5Z" fill="currentColor" /></svg>
+      ) : (
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="2" width="3" height="10" rx="1" fill="currentColor" /><rect x="8" y="2" width="3" height="10" rx="1" fill="currentColor" /></svg>
+      )}
+    </button>
+  );
+}
+
+/* Each photo carries its own short exchange, placed clear of the face:
+   a question, your reply, a reaction. l/t place it on desktop (% of the
+   hero); x is the subject's spot across the photo, kept in a tall crop. */
+const HERO_MS = 6000;
+const HERO = [
+  {
+    key: 'run', alt: 'A runner at speed along a city waterfront at dusk', l: 76, t: 50, x: 62,
+    alarm: { day: 'Monday', time: '6:00' },
+    q: { who: 'Bea', text: '6am loop. Who’s in?', time: '5:52' },
+    a: { text: <>Already up <E>🙋</E></>, time: '5:53' },
+    r: <E>🔥</E>,
+  },
+  {
+    key: 'yoga', alt: 'A man flowing through a yoga sequence on a rooftop at sunrise', l: 46, t: 58, x: 64,
+    q: { who: 'Mia', text: 'Sunday flow at 9?', time: '8:12' },
+    a: { text: <>Only if brunch after <E>🥞</E></>, time: '8:14' },
+    r: <><E>😂</E> 2</>,
+  },
+  {
+    key: 'climb', alt: 'A climber lunging for a hold on a bouldering wall, chalk in the air', l: 44, t: 60, x: 74,
+    q: { who: 'Tom', text: 'Bouldering after work?', time: '16:40' },
+    a: { text: 'V4 or bust', time: '16:41' },
+    r: <E>💪</E>,
+  },
+  {
+    key: 'cycle', alt: 'A cyclist riding fast through city lights at dusk', l: 54, t: 66, x: 60,
+    q: { who: 'Dev', text: 'Hill repeats, Saturday 7am', time: '21:05' },
+    a: { text: 'My legs say no. I say yes', time: '21:09' },
+    r: <><E>🔥</E> 3</>,
+  },
+  {
+    key: 'box', alt: 'A woman throwing a punch at a heavy bag in a boxing gym', l: 42, t: 60, x: 66,
+    q: { who: 'Ana', text: <>Boxing at 7. No flaking <E>👀</E></>, time: '17:30' },
+    a: { text: <>Gloves are already in the car <E>🥊</E></>, time: '17:31' },
+    r: <E>👊</E>,
+  },
+  {
+    key: 'swim', alt: 'A swimmer mid stroke in a lit pool at dusk', l: 40, t: 62, x: 80,
+    q: { who: 'Leo', text: 'Lap swim at noon?', time: '10:20' },
+    a: { text: 'Lane 3 is mine', time: '10:22' },
+    r: <E>😂</E>,
+  },
+];
+
+function HeroBub({ who, me, children, time, className = '', style }) {
+  return (
+    <div className={`kp-hb ${me ? 'is-me' : ''} ${className}`} style={style}>
+      {me ? null : <span className="kp-hb-who" style={{ color: NAME[who.toLowerCase()] }}>{who}</span>}
+      <p>{children}</p>
+      <span className="kp-hb-time">{time}{me ? <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 5.2 3.8 8 10 1.6M6.6 8 13.2 1.6" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg> : null}</span>
+    </div>
+  );
+}
+
+function Hero() {
+  const ref = useRef(null);
+  const { i, setI, paused, setPaused, running } = useAutoplay(HERO.length, HERO_MS, ref);
+  return (
+    <header className={`kp-hero ${running ? 'is-running' : ''}`} id="top" ref={ref}>
+      <div className="kp-hero-bg">
+        {HERO.map((s, k) => (
+          <img
+            key={s.key}
+            className={k === i ? 'is-on' : ''}
+            src={asset(`hero/${s.key}.webp`)}
+            style={{ objectPosition: `${s.x}% 50%` }}
+            srcSet={`${asset(`hero/${s.key}-sm.webp`)} 960w, ${asset(`hero/${s.key}.webp`)} 1536w`}
+            sizes="100vw"
+            alt={k === i ? s.alt : ''}
+            aria-hidden={k === i ? undefined : 'true'}
+            fetchPriority={k === 0 ? 'high' : undefined}
+            loading={k < 2 ? 'eager' : 'lazy'}
+          />
+        ))}
+        <div className="kp-hero-scrim" />
+      </div>
+
+      <div className="kp-wrap kp-hero-in">
         <div className="kp-hero-copy">
           <h1 className="kp-h1" data-reveal>
-            Get <em>10x better</em> at sticking to your workout goals.
+            Get <em>10x better</em> at sticking to your workout goals
           </h1>
-          <p className="kp-hero-sub" data-reveal style={at(120, { '--rise': '10px' })}>Whatever they are.</p>
-        </div>
-        <div className="kp-hero-cta" data-reveal style={at(200, { '--rise': '8px' })}>
-          <AppStoreBadge />
-          <p className="kp-note">For iPhone. Works with Apple Health.</p>
+          <p className="kp-hero-sub" data-reveal style={at(140, { '--rise': '10px' })}>Whatever they are</p>
+          <div className="kp-hero-cta" data-reveal style={at(240, { '--rise': '8px' })}>
+            <AppStoreBadge />
+          </div>
         </div>
       </div>
-      <div className="kp-wrap kp-bento">
-        <figure className="kp-tile kp-t-run" data-reveal="tile" style={at(260)}>
-          <img src={asset('photos/run-dawn.webp')} alt="A runner on a quiet road at sunrise" />
-          {/* its own trigger, so the messages arrive when the chat is actually seen */}
-          <div className="kp-tile-chat" aria-hidden="true" data-reveal="group">
-            <Bub who="Bea" className="kp-beat" style={at(450, { '--rise': '8px', '--from': 0.96 })}>6am loop. Who’s in?</Bub>
-            <Bub me className="kp-beat" style={at(1050, { '--rise': '8px', '--from': 0.96 })}>In <span className="kp-e">🙋</span></Bub>
+
+      <div className="kp-hero-chats" aria-hidden="true">
+        {HERO.map((s, k) => (
+          <div key={s.key} className={`kp-hc ${k === i ? 'is-on' : ''}`} style={{ '--l': `${s.l}%`, '--t': `${s.t}%` }}>
+            {s.alarm ? (
+              <div className="kp-alarm" style={at(150)}>
+                <span>{s.alarm.day}</span>
+                <b>{s.alarm.time}</b>
+                <span className="kp-alarm-l">Alarm <i className="kp-toggle" /></span>
+              </div>
+            ) : null}
+            <HeroBub who={s.q.who} time={s.q.time} style={at(s.alarm ? 500 : 450)}>{s.q.text}</HeroBub>
+            <div className="kp-hb-wrap" style={at(s.alarm ? 1100 : 1050)}>
+              <HeroBub me time={s.a.time}>{s.a.text}</HeroBub>
+              <span className="kp-hb-react" style={at(s.alarm ? 1550 : 1500)}>{s.r}</span>
+            </div>
           </div>
-        </figure>
-        <div className="kp-tile kp-t-alarm" data-reveal="tile" style={at(320)} aria-label="An alarm set for 6:00 on Monday" role="img">
-          <span className="kp-al-d">Monday</span>
-          <b className="kp-al-t">6:00</b>
-          <span className="kp-al-l">Alarm <i className="kp-toggle" /></span>
+        ))}
+      </div>
+
+      <div className="kp-hero-ctl">
+        <div className="kp-hero-dots">
+          {HERO.map((s, k) => (
+            <button
+              key={s.key}
+              type="button"
+              className={k === i ? 'is-on' : ''}
+              onClick={() => setI(k)}
+              aria-label={`Show photo ${k + 1} of ${HERO.length}`}
+              aria-current={k === i ? 'true' : undefined}
+            >
+              <i style={{ animationDuration: `${HERO_MS}ms` }} />
+            </button>
+          ))}
         </div>
-        <figure className="kp-tile kp-t-swim" data-reveal="tile" style={at(370)}>
-          <img src={asset('photos/swim.webp')} alt="A swimmer doing laps in an outdoor pool" />
-        </figure>
-        <figure className="kp-tile kp-t-climb" data-reveal="tile" style={at(410)}>
-          <img src={asset('photos/climb.webp')} alt="A climber reaching for a hold on a bouldering wall" />
-        </figure>
-        <figure className="kp-tile kp-t-group" data-reveal="tile" style={at(440)}>
-          <img src={asset('photos/group-run.webp')} alt="Four friends running together along a river at sunset" />
-        </figure>
+        <PlayPause paused={paused} onToggle={() => setPaused((v) => !v)} what="the photos" />
       </div>
     </header>
   );
 }
 
-function StepPlaque() {
-  const plq = useRef(null);
-  const area = useRef(null);
-  useHolo(plq, area);
+/* ------------------------------------------------------------------ section 2 */
+
+/* One chat thread, the wireframe's spine: it fills in as you read. Step 0 is
+   the group itself, 1 adds your goal, 2 opens the round's leaderboard in the
+   header, where it lives in the app. */
+function ThreadPhone({ step, plaqueRef, className = '' }) {
   return (
-    <Stage w={460} h={560} label="The goal plaque in a group chat: I, Alex, commit to 12 total workouts by 31 December." innerRef={area} className="kp-stage-plq">
-      <Phone title="No Flake Zone" sub={<>Round 1 · <PaceDot /> 9 days left</>} className="kp-ph-a" composer={false}>
-        <SysLine>Future you joined the chat</SysLine>
-        <Bub who="Bea">December round. Who’s in?</Bub>
-        <Bub who="Tom">In. 3 a week, for real this time</Bub>
-        <Bub me>Here’s my goal <span className="kp-e">👇</span></Bub>
-        <div className="kp-plq-ghost" />
-      </Phone>
-      <div className="kp-callout kp-co-plq kp-beat" style={at(220, { '--rise': '18px' })}>
-        <Plaque ref={plq} />
-        <span className="kp-xtag kp-x1 kp-beat" style={at(560, { '--rise': '4px', '--from': 1 })}><i />A number</span>
-        <span className="kp-xtag kp-x2 kp-beat" style={at(640, { '--rise': '4px', '--from': 1 })}><i />A deadline</span>
-        <span className="kp-xtag kp-x3 kp-beat" style={at(700, { '--rise': '4px', '--from': 1 })}><i />Where they can see it</span>
-      </div>
-      <span className="kp-sticker kp-st-eyes kp-beat kp-beat-fade" style={at(760)}>👀</span>
-    </Stage>
+    <Phone
+      title="No Flake Zone"
+      sub="Bea, Tom, Kim, Sam, Bo, You"
+      time="9:07"
+      className={`kp-tphone ${className}`}
+      headerWidget={<Leaderboard className="kp-lb-head" />}
+      widgetOpen={step >= 2}
+    >
+      <span className="kp-day">Yesterday</span>
+      <Bub who="Sam" time="20:14">November: 10 out of 10 <E>✅</E></Bub>
+      <Bub who="Bo" time="20:31">Show-off <E>😂</E></Bub>
+      <span className="kp-day">Today</span>
+      <Bub who="Bea" time="9:02">December round. Who’s in?</Bub>
+      <Bub who="Tom" time="9:04">In. 3 a week, for real this time</Bub>
+      {step >= 1 ? (
+        <>
+          <Bub me time="9:06" className="kp-in" style={at(0)}>Here’s my goal <E>👇</E></Bub>
+          <div className="kp-plq-msg kp-in" style={at(140)}>
+            <Plaque ref={plaqueRef} />
+            <span className="kp-react kp-plq-react"><E>👀</E> 2 <E>🔥</E> 1</span>
+          </div>
+          <Bub who="Kim" time="9:07" className="kp-in" style={at(520)}>LFG!</Bub>
+        </>
+      ) : null}
+    </Phone>
   );
 }
 
-function StepNotice() {
+/* The plaque's X-ray: labels to the left of the phone, each with a dashed
+   leader to the part it names. Measured, because the thread moves. */
+function useXray(on, wrapRef, phoneRef) {
+  const [tags, setTags] = useState(null);
+  useEffect(() => {
+    if (!on) { setTags(null); return undefined; }
+    const measure = () => {
+      const wrap = wrapRef.current;
+      const phone = phoneRef.current;
+      if (!wrap || !phone) return;
+      const num = phone.querySelector('.kp-plq-num');
+      const by = phone.querySelector('.kp-plq-by');
+      if (!num || !by) return;
+      const w = wrap.getBoundingClientRect();
+      const ph = phone.getBoundingClientRect();
+      const mk = (el) => {
+        const r = el.getBoundingClientRect();
+        return { y: r.top + r.height / 2 - w.top, right: w.right - ph.left + 18, line: r.left - ph.left + 18 };
+      };
+      setTags({ num: mk(num), by: mk(by) });
+    };
+    const t = setTimeout(measure, 760);
+    window.addEventListener('resize', measure);
+    return () => { clearTimeout(t); window.removeEventListener('resize', measure); };
+  }, [on, wrapRef, phoneRef]);
+  return tags;
+}
+
+const STEPS = [
+  {
+    key: 'goal',
+    h: 'Personal goals, made public',
+    p: 'Keep yourself accountable and at the top of your game',
+  },
+  {
+    key: 'board',
+    h: 'Everyone’s progress, or lack thereof, always on display',
+    p: 'The round’s leaderboard sits at the top of the chat, for the whole group to see',
+  },
+];
+
+function TenX() {
   return (
-    <Stage w={460} h={650} label="Friends reply to the goal: LFG, and Holding you to it. The pacer shows 8 of 12 workouts with 9 days left, on pace.">
-      <Phone title="No Flake Zone" sub={<>Round 1 · <PaceDot /> 9 days left</>} className="kp-ph-b" composer={false}>
-        <Plaque className="kp-plq-mini" />
-        <Bub who="Kim">LFG!</Bub>
-        <Bub who="Ria"><span className="kp-e">💪💪💪</span></Bub>
-        <Bub who="Bea">Holding you to it <span className="kp-e">👀</span></Bub>
-      </Phone>
-      <div className="kp-callout kp-co-react kp-beat" style={at(480, { '--rise': '0px', '--from': 0.92 })}><span className="kp-react kp-react-lg"><span className="kp-e">👀</span> 2 <span className="kp-e">🔥</span> 1</span></div>
-      <div className="kp-callout kp-co-bub kp-beat" style={at(220, { '--rise': '16px', '--from': 0.96 })}><Bub who="Bea" className="kp-bub-lg">Holding you to it <span className="kp-e">👀</span></Bub></div>
-      <div className="kp-callout kp-co-pace kp-beat" style={at(600, { '--rise': '16px' })}>
-        <PaceCard done={8} total={12} days="9 days left" tip="Aim for a workout every 2 days or so to stay on the green" />
-      </div>
-    </Stage>
+    <figure className="kp-10x">
+      <blockquote>
+        When there’s someone you don’t want to disappoint, you’re <em>10x better</em> at committing
+      </blockquote>
+      <figcaption>
+        <img src={asset('img/hms-shield.png')} alt="" width="30" height="35" />
+        {/* TODO: link to the article once we have the URL */}
+        <span><b>Harvard Health Publishing</b></span>
+      </figcaption>
+    </figure>
   );
 }
 
-function StepBoard() {
+function PacerStack() {
   return (
-    <Stage w={460} h={500} label="The round leaderboard: Sam 10 of 12, Ria 9, You 8, Kim 5, Bo 3.">
-      <Phone title="No Flake Zone" sub={<>Round 1 · <PaceDot /> 9 days left</>} className="kp-ph-c" composer={false}>
-        <div className="kp-blurred">
-          <Bub who="Bo">Rest day for me <span className="kp-e">😅</span></Bub>
-          <Bub me>Not too long, Bo <span className="kp-e">👀</span></Bub>
-          <Bub who="Sam">Leg day <span className="kp-e">✅</span></Bub>
-        </div>
-      </Phone>
-      <div className="kp-callout kp-co-lb kp-beat" style={at(220, { '--rise': '18px' })}><Leaderboard /></div>
+    <Stage w={520} h={600} className="kp-stage-pacer" label="The pacer in three states: on pace with 7 of 12 workouts and 12 days left, getting tight on time with 5 of 12 and 10 days left, and no room for error with 4 of 12 and 6 days left.">
+      <PaceCard className="kp-pc1 kp-beat" style={at(120, { '--rise': '18px' })} done={7} total={12} days="12 days left" pace="g" tip="Aim for a workout every 2 days or so to stay on the green" />
+      <PaceCard className="kp-pc2 kp-beat" style={at(300, { '--rise': '18px' })} done={5} total={12} days="10 days left" pace="y" tip="Plan for a few workouts in a row to get back on pace" />
+      <PaceCard className="kp-pc3 kp-beat" style={at(420, { '--rise': '18px' })} done={4} total={12} days="6 days left" pace="o" tip="Miss a day and your goal is out of reach" />
     </Stage>
   );
 }
 
 function FutureYou() {
-  const steps = [
-    {
-      key: 'plaque',
-      h: 'Put it out there.',
-      p: 'A number and a deadline, posted where your people can see it. Putting it off gets a lot harder.',
-      stage: <StepPlaque />,
-    },
-    {
-      key: 'notice',
-      h: 'Your people notice.',
-      p: 'They react, they reply, they hold you to it. And the pacer tells you, honestly, whether you’re on track.',
-      stage: <StepNotice />,
-    },
-    {
-      key: 'board',
-      h: 'Always visible.',
-      p: 'Your progress, or lack of it, is always there for the group to see.',
-      stage: <StepBoard />,
-    },
-  ];
+  const wide = useMedia('(min-width: 960px)');
+  const rows = useRef([]);
+  const wrap = useRef(null);
+  const phoneBox = useRef(null);
+  const plq = useRef(null);
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    if (!wide || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setStep(Number(e.target.dataset.step));
+        });
+      },
+      { rootMargin: '-48% 0px -48% 0px' },
+    );
+    rows.current.forEach((r) => r && io.observe(r));
+    return () => io.disconnect();
+  }, [wide]);
+
+  useHolo(plq, phoneBox, wide && step >= 1);
+  const tags = useXray(wide && step === 1, wrap, phoneBox);
+
+  const intro = (
+    <>
+      <h2 className="kp-h2" id="s2-h" data-reveal>
+        <span>In your head, it’s a plan.</span> <span>In a group chat, it’s a commitment</span>
+      </h2>
+      <div data-reveal style={at(160, { '--rise': '10px' })}><TenX /></div>
+    </>
+  );
+
   return (
     <section className="kp-s2 kp-field-deep" aria-labelledby="s2-h">
-      <div className="kp-wrap kp-s2-intro">
-        <p className="kp-sys kp-sys-dark" data-reveal="fade">Future you joined the chat</p>
-        <h2 className="kp-h2" id="s2-h" data-reveal>
-          <span className="kp-dim">In your head, it’s a plan.</span> In the group, it’s a commitment.
-        </h2>
-        <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>
-          When there’s someone you don’t want to disappoint, you get 10x better at committing.
-        </p>
-      </div>
-      <div className="kp-wrap kp-steps">
-        {steps.map((s, i) => (
-          <article className={`kp-step ${i % 2 ? 'is-flip' : ''}`} key={s.key}>
-            <div className="kp-step-copy" data-reveal style={at(0, { '--rise': '14px' })}>
-              <span className="kp-step-n">{String(i + 1).padStart(2, '0')}</span>
-              <h3 className="kp-h3">{s.h}</h3>
-              <p className="kp-lede">{s.p}</p>
+      {wide ? (
+        <div className="kp-wrap kp-thread">
+          <div className="kp-thread-copy">
+            <div className="kp-trow is-intro" data-step="0" ref={(el) => { rows.current[0] = el; }}>{intro}</div>
+            {STEPS.map((s, k) => (
+              <div className="kp-trow" data-step={k + 1} key={s.key} ref={(el) => { rows.current[k + 1] = el; }}>
+                <h3 className="kp-h3" data-reveal>{s.h}</h3>
+                <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>{s.p}</p>
+              </div>
+            ))}
+          </div>
+          <div className="kp-thread-vis">
+            <div className="kp-tsticky" ref={wrap} role="img" aria-label="A group chat called No Flake Zone. You post your goal, a plaque that reads I commit to 12 total workouts by 31 December, and the round's leaderboard opens at the top of the chat.">
+              <div ref={phoneBox} aria-hidden="true">
+                <ThreadPhone step={step} plaqueRef={plq} />
+              </div>
+              {tags ? (
+                <div aria-hidden="true">
+                  <span className="kp-xtag kp-xt" style={{ top: tags.num.y, right: tags.num.right, '--line': `${tags.num.line}px` }}><i />A number</span>
+                  <span className="kp-xtag kp-xt" style={{ top: tags.by.y, right: tags.by.right, '--line': `${tags.by.line}px`, '--at': '120ms' }}><i />A deadline</span>
+                </div>
+              ) : null}
             </div>
-            <div className="kp-step-vis" data-reveal="stage" style={at(80)}>{s.stage}</div>
-          </article>
-        ))}
+          </div>
+        </div>
+      ) : (
+        <div className="kp-wrap kp-thread-m">
+          <div className="kp-trow-m">{intro}</div>
+          <div className="kp-tphone-m" data-reveal="tile" role="img" aria-label="A group chat called No Flake Zone, with Bea asking who's in for the December round">
+            <div aria-hidden="true"><ThreadPhone step={0} /></div>
+          </div>
+          {STEPS.map((s, k) => (
+            <React.Fragment key={s.key}>
+              <div className="kp-trow-m">
+                <h3 className="kp-h3" data-reveal>{s.h}</h3>
+                <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>{s.p}</p>
+              </div>
+              <div className="kp-tphone-m" data-reveal="tile" role="img" aria-label={k === 0 ? 'You post your goal: I commit to 12 total workouts by 31 December' : 'The round leaderboard open at the top of the chat'}>
+                <div aria-hidden="true"><ThreadPhone step={k + 1} /></div>
+                {k === 0 ? (
+                  <p className="kp-xtags-m" aria-hidden="true"><span className="kp-xtag"><i />A number</span><span className="kp-xtag"><i />A deadline</span></p>
+                ) : null}
+              </div>
+            </React.Fragment>
+          ))}
+        </div>
+      )}
+
+      <div className="kp-wrap kp-pacer">
+        <div className="kp-pacer-copy">
+          <h3 className="kp-h3" data-reveal>Tools that keep you on track</h3>
+          <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>
+            A pacer tells you, honestly, whether you’re on pace for your goal and what it takes to stay there
+          </p>
+        </div>
+        <div className="kp-pacer-vis" data-reveal="stage" style={at(80)}><PacerStack /></div>
       </div>
     </section>
   );
 }
 
-const CHATS = [
+/* ------------------------------------------------------------------ section 3 */
+
+/* One kind of person at a time. Each scene cycles through group names from
+   the app's suggestion list that fit it ("skip" names left out), then slides
+   on to the next. */
+const SCENES = [
   {
     label: 'Family',
-    title: 'Dad Bod Exit Strategy',
+    names: ['Dad Bod Exit Strategy', 'The Dadbod Redemption', 'Dad Bods Anonymous'],
     members: 'Dad, Tom, You',
     time: '7:42',
     body: (
       <>
         <span className="kp-day">Today</span>
         <WorkoutCard who="Dad" date="Dec 4" count="9/12" source="Apple Watch" duration="45 min" type="Strength" map={false} compact caption="Dad strength era" />
-        <Bub who="Tom" time="7:31">Dad’s on 9. Not a drill <span className="kp-e">👀</span></Bub>
+        <Bub who="Tom" time="7:31">Dad’s on 9. Not a drill <E>👀</E></Bub>
         <Bub me time="7:38">Who taught him supersets</Bub>
-        <Bub who="Dad" time="7:42">YouTube <span className="kp-e">💪</span></Bub>
+        <Bub who="Dad" time="7:42">YouTube <E>💪</E></Bub>
       </>
     ),
   },
   {
     label: 'Your friend group',
-    title: 'Beach Butt Committee 🍑',
+    names: ['Beach Butt Committee 🍑', 'Netflix & Lift 🍿', 'Cardio & Chill', 'The Show Up Club'],
     members: 'Dev, Ana, Leo, You',
     time: '9:15',
     body: (
       <>
         <span className="kp-day">Today</span>
         <Bub who="Dev" time="9:02">Riverside loop, Saturday 8am. Who’s in?</Bub>
-        <Bub who="Ana" time="9:04">In <span className="kp-e">🙋</span></Bub>
+        <Bub who="Ana" time="9:04">In <E>🙋</E></Bub>
         <Bub who="Leo" time="9:10">In, if it’s not raining</Bub>
         <Bub me time="9:15">It’s never raining, Leo</Bub>
       </>
@@ -580,7 +808,7 @@ const CHATS = [
   },
   {
     label: 'Your significant other',
-    title: 'Sweathearts',
+    names: ['Sweathearts', 'Bae Watch', 'Boo Camp', 'Getting Hot Together'],
     members: 'Sam, You',
     time: '8:05',
     body: (
@@ -588,7 +816,7 @@ const CHATS = [
         <span className="kp-day">Today</span>
         <Bub who="Sam" time="6:41">Leg day at 7?</Bub>
         <Bub me time="6:43">Only if you spot me</Bub>
-        <Bub who="Sam" time="6:44">Deal. Don’t be late <span className="kp-e">😤</span></Bub>
+        <Bub who="Sam" time="6:44">Deal. Don’t be late <E>😤</E></Bub>
         <WorkoutCard who="Sam" date="Dec 4" count="7/10" source="Apple Watch" duration="52 min" type="Strength" map={false} compact />
         <Bub me time="8:05">Same time Thursday?</Bub>
       </>
@@ -596,145 +824,129 @@ const CHATS = [
   },
   {
     label: 'Someone you want to reach out to',
-    title: 'Long Time No Gym',
+    names: ['Long Time No Gym', 'An Excuse to Hang Out', 'Definitely Just Gym Friends'],
     members: 'Kim, You',
     time: '18:20',
     body: (
       <>
         <span className="kp-day">Today</span>
         <Bub me time="17:02">Been meaning to text you. Keep me honest this month?</Bub>
-        <Bub who="Kim" time="17:09">Only if you keep me honest too <span className="kp-e">😍</span></Bub>
+        <Bub who="Kim" time="17:09">Only if you keep me honest too <E>😍</E></Bub>
         <WorkoutCard who="Kim" date="Dec 4" count="1/8" source="Concept2" duration="40 min" type="Rowing" map={false} compact />
         <Bub me time="18:20">Saturday on the river?</Bub>
       </>
     ),
   },
   {
-    label: 'A friend',
-    title: 'Stride or Die 🏃',
+    label: 'The friend who moved away',
+    names: ['Stride or Die 🏃', 'Skin in the Game', 'In Our Fit Era'],
     members: 'Rui, You · Lisbon ↔ NYC',
     time: '12:11',
     body: (
       <>
         <span className="kp-day">Today</span>
         <WorkoutCard who="Rui" date="Dec 4" count="6/12" source="Strava" duration="41 min" type="Running" compact caption="NYC, 6:40am" />
-        <Bub who="Rui" time="11:52">Done before you’re even up <span className="kp-e">☀️</span></Bub>
+        <Bub who="Rui" time="11:52">Done before you’re even up <E>☀️</E></Bub>
         <Bub me time="12:10">Lunch run. Watch me</Bub>
-        <Bub who="Rui" time="12:11"><span className="kp-e">👀</span></Bub>
+        <Bub who="Rui" time="12:11"><E>👀</E></Bub>
       </>
     ),
   },
 ];
 
-/* From the app's group-name suggestions; the ones in the carousel and the
-   "skip" ones (landing copy rule) are left out. */
-const MORE_NAMES = [
-  'In Our Fit Era', 'Netflix & Lift 🍿', 'No Flake Zone', 'Cardio & Chill', 'Hot Girl Walk Club 🚶‍♀️',
-  'Cheaper Than Therapy 🛋️', 'Definitely Just Gym Friends', 'Bae Watch', 'An Excuse to Hang Out',
-  'The Show Up Club', 'Boo Camp', 'Skin in the Game', 'Sweat Equity', 'Dad Bods Anonymous',
-];
+const NAME_MS = 2200;
 
 function Social() {
-  const track = useRef(null);
-  const [active, setActive] = useState(0);
-  const [edges, setEdges] = useState({ start: true, end: false });
-
-  useEffect(() => {
-    const el = track.current;
-    if (!el) return undefined;
-    const update = () => {
-      const slides = [...el.querySelectorAll('.kp-slide')];
-      const left = el.scrollLeft;
-      let best = 0;
-      let bestD = Infinity;
-      slides.forEach((s, i) => {
-        const d = Math.abs(s.offsetLeft - el.offsetLeft - parseFloat(getComputedStyle(el).scrollPaddingLeft || 0) - left);
-        if (d < bestD) { bestD = d; best = i; }
-      });
-      setActive(best);
-      setEdges({ start: left <= 4, end: left + el.clientWidth >= el.scrollWidth - 4 });
-    };
-    update();
-    el.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      el.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, []);
-
-  const go = (i) => {
-    const el = track.current;
-    const slides = el ? el.querySelectorAll('.kp-slide') : [];
-    const target = slides[Math.max(0, Math.min(slides.length - 1, i))];
-    if (!target) return;
-    const pad = parseFloat(getComputedStyle(el).scrollPaddingLeft || 0);
-    const left = target.offsetLeft - el.offsetLeft - pad;
-    if (typeof el.scrollTo === 'function') {
-      el.scrollTo({ left, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-    } else {
-      el.scrollLeft = left;
-    }
-  };
+  const ref = useRef(null);
+  // one tick per name; the scene advances after its last name
+  const ticks = useMemo(() => SCENES.flatMap((s, si) => s.names.map((_, ni) => [si, ni])), []);
+  const { i, setI, paused, setPaused, running } = useAutoplay(ticks.length, NAME_MS, ref);
+  const [scene, nameIdx] = ticks[i];
+  const firstTick = (si) => ticks.findIndex(([s]) => s === si);
 
   return (
-    <section className="kp-s3 kp-sheet" aria-labelledby="s3-h">
+    <section className={`kp-s3 kp-sheet ${running ? 'is-running' : ''}`} aria-labelledby="s3-h" ref={ref}>
       <div className="kp-wrap kp-center">
-        <h2 className="kp-h2" id="s3-h" data-reveal>It’s all about who is in the chat with you.</h2>
-        <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>
-          Accountability works best with people you care about. Make your workouts a side quest you share with them.
-        </p>
+        <h2 className="kp-h2" id="s3-h" data-reveal>It’s all about who is in the chat with you</h2>
       </div>
-      <div className="kp-carousel">
-        <div className="kp-band" style={{ backgroundImage: `url(${asset('photos/stretch.webp')})` }} aria-hidden="true" />
-        <div className="kp-ctrack" ref={track} tabIndex={0} role="region" aria-roledescription="carousel" aria-label="Example group chats">
-          {CHATS.map((c, i) => (
-            <figure className="kp-slide" key={c.title} aria-label={`${i + 1} of ${CHATS.length}: ${c.label}`}>
-              <figcaption className="kp-slabel">{c.label}</figcaption>
-              <Phone title={c.title} sub={c.members} time={c.time}>{c.body}</Phone>
-            </figure>
+      <div className="kp-scenes" role="region" aria-roledescription="carousel" aria-label="Example group chats">
+        <div className="kp-scenes-track" style={{ transform: `translateX(${-scene * 100}%)` }}>
+          {SCENES.map((c, si) => {
+            const on = si === scene;
+            const name = c.names[on ? nameIdx : 0];
+            return (
+              <figure
+                className={`kp-scene ${on ? 'is-on' : ''}`}
+                key={c.label}
+                aria-hidden={on ? undefined : 'true'}
+                aria-label={`${si + 1} of ${SCENES.length}: ${c.label}`}
+              >
+                <figcaption className="kp-scene-copy">
+                  <span className="kp-slabel">{c.label}</span>
+                  <span className="kp-scene-name" aria-live={on && paused ? 'polite' : 'off'}>
+                    <span key={name} className="kp-swap">{name}</span>
+                  </span>
+                </figcaption>
+                <div className="kp-scene-phone" aria-hidden="true">
+                  <Phone title={<span key={name} className="kp-swap">{name}</span>} sub={c.members} time={c.time}>{c.body}</Phone>
+                </div>
+              </figure>
+            );
+          })}
+        </div>
+      </div>
+      <div className="kp-wrap kp-scene-ctl">
+        <div className="kp-scene-tabs">
+          {SCENES.map((c, si) => (
+            <button
+              key={c.label}
+              type="button"
+              className={si === scene ? 'is-on' : ''}
+              onClick={() => setI(firstTick(si))}
+              aria-label={`Show ${c.label}`}
+              aria-current={si === scene ? 'true' : undefined}
+            >
+              <i style={si === scene ? { '--n': c.names.length, '--k': nameIdx, animationDuration: `${NAME_MS}ms` } : undefined} />
+            </button>
           ))}
         </div>
-        <div className="kp-wrap kp-cnav">
-          <button type="button" className="kp-cbtn" onClick={() => go(active - 1)} disabled={edges.start} aria-label="Previous chat">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
-          <div className="kp-dots">
-            {CHATS.map((c, i) => (
-              <button key={c.title} type="button" className={i === active ? 'is-on' : ''} onClick={() => go(i)} aria-label={`Show ${c.label}`} aria-current={i === active ? 'true' : undefined} />
-            ))}
-          </div>
-          <button type="button" className="kp-cbtn" onClick={() => go(active + 1)} disabled={edges.end} aria-label="Next chat">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
-        </div>
-      </div>
-      <div className="kp-names">
-        <p className="kp-wrap kp-names-h" id="s3-names" data-reveal>Give yours a name. Need one? The app has ideas.</p>
-        <ul className="kp-name-list" aria-labelledby="s3-names" data-reveal="tile" style={at(100, { '--rise': '10px' })}>
-          {MORE_NAMES.map((n) => <li key={n}>{n}</li>)}
-        </ul>
+        <PlayPause paused={paused} onToggle={() => setPaused((v) => !v)} what="the chats" />
       </div>
     </section>
   );
 }
+
+/* ------------------------------------------------------------------ section 4 */
 
 function Health() {
   return (
     <section className="kp-s4 kp-field" aria-labelledby="s4-h">
       <div className="kp-wrap kp-split">
         <div className="kp-split-copy">
-          <h2 className="kp-h2" id="s4-h" data-reveal>Your workouts, in the chat. Automatically.</h2>
+          <h2 className="kp-h2" id="s4-h" data-reveal>Your workouts, in the chat. Automatically</h2>
           <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>
-            Connect Apple Health and your workouts come in on their own, from whatever app or watch you use. Share your proof with the group.
+            Proof of your workouts, by default
           </p>
         </div>
         <div className="kp-split-vis" data-reveal="stage" style={at(160)}>
-          <Stage w={460} h={640} label="Workout apps pour into Apple Health, which becomes a shared workout card: Running, 35 minutes, from adidas Running, 2 of 12 done." className="kp-stage-health">
-            <img className="kp-montage kp-beat" style={at(120, { '--rise': '16px' })} src={asset('img/health-montage.webp')} alt="" />
-            {/* the card comes out of the Health icon, so it moves down */}
-            <div className="kp-callout kp-co-work kp-beat" style={at(560, { '--rise': '-18px' })}>
-              <WorkoutCard who="You" date="Dec 4" count="2/12" source="adidas Running" duration="35 min" type="Running" caption="Second workout innnnn!" reactions={<><span className="kp-e">🔥</span> 2</>} />
+          <Stage w={560} h={1042} label="Workout apps pour into Apple Health. Your run lands in the group chat as a workout card: Running, 35 minutes, from adidas Running, 2 of 12 done, with two fire reactions." className="kp-stage-health">
+            <div className="kp-wf kp-beat" style={at(80, { '--rise': '16px' })}>
+              <img src={asset('img/waterfall.webp')} alt="" />
+            </div>
+            <div className="kp-ghost" data-reveal="group">
+              <div className="kp-ghost-head">
+                <span className="kp-island" />
+                <b>In Our Fit Era</b>
+                <span>Ana, Leo, You</span>
+              </div>
+              <div className="kp-ghost-body">
+                <Bub who="Ana" time="7:58" className="kp-beat" style={at(360, { '--rise': '10px' })}>Who’s moving today?</Bub>
+                <Bub who="Leo" time="8:03" className="kp-beat" style={at(460, { '--rise': '10px' })}>Spin at 6 tonight</Bub>
+                <div className="kp-beat kp-ghost-card" style={at(700, { '--rise': '-22px', '--from': 0.96 })}>
+                  <WorkoutCard who="You" date="Dec 4" count="2/12" source="adidas Running" duration="35 min" type="Running" caption="Second workout innnnn!" reactions={<><E>🔥</E> 2</>} />
+                </div>
+                <Bub who="Ana" time="8:41" className="kp-beat" style={at(1100, { '--rise': '10px' })}>Look at you go <E>🔥</E></Bub>
+              </div>
             </div>
           </Stage>
         </div>
@@ -778,9 +990,9 @@ function Rounds() {
   return (
     <section className="kp-s5 kp-sheet" aria-labelledby="s5-h">
       <div className="kp-wrap kp-s5-copy">
-        <h2 className="kp-h2" id="s5-h" data-reveal>Consistency is where all the gains are. It’s also where most people fall off.</h2>
+        <h2 className="kp-h2" id="s5-h" data-reveal>Consistency is where all the gains are. It’s also where most people fall off</h2>
         <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>
-          Life happens: busy months, colds, rainy days, bad days. Some months you need an extra push. Accountability keeps you on top of it, and a new round every month lets you fit your goal to your life without letting the habit fade.
+          Life happens: busy months, colds, rainy days, bad days. Some months you need an extra push. Accountability keeps you on top of it, and a new round every month lets you fit your goal to your life without letting the habit fade
         </p>
       </div>
       <div className="kp-wrap" data-reveal="stage" style={at(120)}>
@@ -842,7 +1054,7 @@ function Payoff() {
     <section className="kp-s6 kp-field" aria-labelledby="s6-h">
       <img className="kp-swirl" src={asset('img/swirl.webp')} alt="" aria-hidden="true" />
       <div className="kp-wrap kp-center">
-        <h2 className="kp-h2" id="s6-h" data-reveal>Being consistently active is a miracle drug.</h2>
+        <h2 className="kp-h2" id="s6-h" data-reveal>Being consistently active is a miracle drug</h2>
         <ul className="kp-cloud" data-reveal="group" style={at(100)}>
           {BENEFITS.map(([e, t], i) => (
             <li key={t} style={at(cloudAt(i, BENEFITS.length), { '--rise': '8px', '--from': 1 })} className={`kp-beat ${e ? '' : 'is-plain'}`}>
@@ -894,6 +1106,9 @@ export default function LandingV3() {
       items.forEach((n) => n.classList.add('is-in'));
       return undefined;
     }
+    const watch = (n) => {
+      if (!n.classList.contains('is-in')) io.observe(n);
+    };
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -905,8 +1120,20 @@ export default function LandingV3() {
       },
       { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
     );
-    items.forEach((n) => io.observe(n));
-    return () => io.disconnect();
+    items.forEach(watch);
+    // Section 2 swaps its layout at 960px; pick up whatever it mounts.
+    const mo = typeof MutationObserver === 'undefined' ? null : new MutationObserver((muts) => {
+      muts.forEach((m) => m.addedNodes.forEach((n) => {
+        if (n.nodeType !== 1) return;
+        if (n.matches('[data-reveal]')) watch(n);
+        n.querySelectorAll('[data-reveal]').forEach(watch);
+      }));
+    });
+    if (mo) mo.observe(el, { childList: true, subtree: true });
+    return () => {
+      io.disconnect();
+      if (mo) mo.disconnect();
+    };
   }, []);
 
   return (
