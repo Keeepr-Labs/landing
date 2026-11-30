@@ -1287,24 +1287,24 @@ function FutureYou() {
 
 /* ------------------------------------------------------------------ section 3 */
 
-/* Who you start a chat with, and the names people give those chats, from the
-   app's suggestion list ("skip" names left out). Each one's chat opens with
+/* Who you start a chat with, and the names people give those chats (Fernando's
+   list, Nov 30, partly from the app's suggestions). Each one's chat opens with
    the kind of thing they'd say about each other's workouts: the chat is for
    showing up, never for planning. */
 const CIRCLES = [
   {
     who: 'Your partner',
-    names: [['Sweathearts'], ['Boo Camp'], ['Netflix & Lift', '🍿'], ['Getting Hot Together']],
+    names: [['Boo Camp'], ['Netflix & Gym', '🍿'], ['Mission: Hot Couple'], ['The Joneses Get Beach Bods'], ['Getting Hot Together']],
     chat: [['Sam', <>Two workouts ahead of you this week <E>😘</E></>], [null, <>Not for long <E>😤</E></>]],
   },
   {
-    who: 'Someone you’ve been meaning to reach out to',
-    names: [['Long Time No Gym'], ['An Excuse to Hang Out'], ['Cheaper Than Therapy', '🛋️']],
+    who: 'Someone you’ve been meaning to text',
+    names: [['Long Time No Gym'], ['Cheaper Than Therapy', '🛋️']],
     chat: [['Ria', <>Three runs this week? Who are you <E>😂</E></>], [null, 'Someone with a goal now']],
   },
   {
-    who: 'Your friend group',
-    names: [['Hot Girl Walk Club', '🚶‍♀️'], ['Stride or Die', '🏃'], ['In Our Fit Era'], ['Beach Butt Committee', '🍑']],
+    who: 'The girls',
+    names: [['Hot Girl Walk Club', '🚶‍♀️'], ['Bae Watch'], ['Beach Butt Committee', '🍑']],
     chat: [['Kim', <>Bea, you’re last on the board <E>👀</E></>], ['Bea', <>Not after tonight <E>😤</E></>]],
   },
   {
@@ -1313,13 +1313,13 @@ const CIRCLES = [
     chat: [['Tom', <>Spin at lunch, logged <E>✅</E></>], [null, <>Fine, I’m taking the stairs <E>😂</E></>]],
   },
   {
-    who: 'Fellow dads',
-    names: [['Dad Bod Exit Strategy'], ['Dad Bods Anonymous'], ['The Dadbod Redemption']],
-    chat: [['Leo', <>Ran before the kids woke up <E>🌅</E></>], [null, <>Legend <E>🙌</E></>]],
+    who: 'The boys',
+    names: [['Dad Bod Exit Strategy'], ['Morning Runs'], ['Never Skip Leg Day']],
+    chat: [['Leo', <>New squat PR this morning <E>🏋️</E></>], [null, <>Animal <E>🦍</E></>]],
   },
   {
     who: 'Your gym crush',
-    names: [['Definitely Just Gym Friends'], ['Cardio & Chill'], ['Bae Watch']],
+    names: [['Definitely Just Gym Friends'], ['Cardio & Chill']],
     chat: [['Mia', <>Saw your PR <E>👀</E></>], [null, <>Saw yours too <E>😏</E></>]],
   },
 ];

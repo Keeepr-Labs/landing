@@ -79,15 +79,15 @@ test('section 3 is a real phone, close up: who the chat is with, then the names 
   const name = s3.querySelector('.kp-scr-head b');
   const who = s3.querySelector('.kp-big-who');
   expect(who).toHaveTextContent('Your partner');
-  expect(name).toHaveTextContent('Sweathearts');
+  expect(name).toHaveTextContent('Boo Camp');
   expect(within(s3).getByText('Round 1 · 9 days left')).toBeInTheDocument();
   act(() => { jest.advanceTimersByTime(2100); });
-  expect(name).toHaveTextContent('Boo Camp');
+  expect(name).toHaveTextContent('Netflix & Gym');
   expect(who).toHaveTextContent('Your partner');
   // after the partner's names, the next kind of person and their names
   // (one name per tick: each timer is set after the name it follows renders)
-  [3, 4, 5].forEach(() => act(() => { jest.advanceTimersByTime(2000); }));
-  expect(who).toHaveTextContent('Someone you’ve been meaning to reach out to');
+  [3, 4, 5, 6].forEach(() => act(() => { jest.advanceTimersByTime(2000); }));
+  expect(who).toHaveTextContent('Someone you’ve been meaning to text');
   expect(name).toHaveTextContent('Long Time No Gym');
   // it cycles on its own: no pause button
   expect(within(s3).queryByRole('button')).toBeNull();
@@ -144,7 +144,7 @@ test('with reduced motion nothing advances on its own', () => {
   expect(screen.getByRole('button', { name: 'Play the photos' })).toBeInTheDocument();
   act(() => { jest.advanceTimersByTime(20000); });
   expect(screen.getByRole('button', { name: 'Show photo 1 of 6' })).toHaveAttribute('aria-current', 'true');
-  expect(container.querySelector('.kp-s3 .kp-scr-head b')).toHaveTextContent('Sweathearts');
+  expect(container.querySelector('.kp-s3 .kp-scr-head b')).toHaveTextContent('Boo Camp');
   expect(container.querySelector('.kp-s3 .kp-big-who')).toHaveTextContent('Your partner');
 });
 
@@ -352,10 +352,11 @@ test('consistency shows a goal plaque per month, labelled by when, not a pacer',
   expect(s5.querySelector('.kp-pace, .kp-arc')).toBeNull();
 });
 
-test('group names come from the app list and leave out the "skip" ones', () => {
-  renderPage();
-  expect(screen.getAllByText('Sweathearts').length).toBeGreaterThan(0);
-  expect(screen.queryByText(/never skip/i)).not.toBeInTheDocument();
+test('the groups and their names are the ones Fernando picked: the girls, the boys, no cringe', () => {
+  const { container } = renderPage();
+  const sr = container.querySelector('.kp-s3 .kp-sr');
+  ['The girls: Hot Girl Walk Club', 'Bae Watch', 'The boys: Dad Bod Exit Strategy', 'Never Skip Leg Day', 'Netflix & Gym', 'Mission: Hot Couple', 'Your gym crush: Definitely Just Gym Friends, Cardio & Chill'].forEach((n) => expect(sr).toHaveTextContent(n));
+  ['Sweathearts', 'Netflix & Lift', 'An Excuse to Hang Out', 'Fellow dads', 'Your friend group', 'Dad Bods Anonymous'].forEach((n) => expect(sr).not.toHaveTextContent(n));
 });
 
 test('every group name is in the page for screen readers, with no visible list or marquee', () => {
