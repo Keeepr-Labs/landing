@@ -1,7 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import LandingV3 from './LandingV3';
-import HERO_REF_PHOTOS from './heroRefPhotos';
 
 const renderPage = () =>
   render(
@@ -233,29 +232,4 @@ test('with reduced motion the goal holds still and the thread jumps instead of s
   expect(msgs.style.translate).toBe('0 0.0px');
   expect(plaque).toHaveTextContent('I commit to');
   expect(plaque.style.getPropertyValue('--rx')).toBe('0deg');
-});
-
-test('the comparison page swaps only the hero photos and stays out of search', () => {
-  const { container, unmount } = render(
-    <MemoryRouter>
-      <LandingV3 heroPhotos={HERO_REF_PHOTOS} noindex />
-    </MemoryRouter>,
-  );
-  const imgs = [...container.querySelectorAll('.kp-hero-card img')];
-  expect(imgs.map((i) => i.getAttribute('src'))).toEqual(HERO_REF_PHOTOS.map((p) => p.src));
-  imgs.forEach((i) => expect(i).not.toHaveAttribute('srcset'));
-  expect(imgs[0]).toHaveAttribute('alt', HERO_REF_PHOTOS[0].alt);
-  // the chats are the same ones /new shows
-  expect(within(container.querySelector('.kp-hero-chats')).getByText('Same loop next Saturday?')).toBeInTheDocument();
-  expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
-  unmount();
-  expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
-});
-
-test('the real page keeps its own photos and no robots tag', () => {
-  const { container } = renderPage();
-  const img = container.querySelector('.kp-hero-card img');
-  expect(img.getAttribute('src')).toMatch(/\/home\/hero\/run\.webp$/);
-  expect(img).toHaveAttribute('srcset');
-  expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
 });
