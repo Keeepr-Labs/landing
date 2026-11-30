@@ -692,9 +692,14 @@ html.kp-doc {
     font-size: 44px;
   }
 }
+/* tablets: the same tall frame as desktop and phone, centred */
 @media (min-width: 600px) and (max-width: 999px) {
+  .kp-hero-media {
+    justify-self: center;
+    width: min(100%, 580px);
+  }
   .kp-hero-card {
-    aspect-ratio: 4 / 3;
+    max-height: none;
   }
 }
 /* on a phone the overlay stays small enough to leave the faces visible */

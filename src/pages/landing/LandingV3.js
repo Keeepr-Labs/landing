@@ -460,35 +460,35 @@ function PlayPause({ paused, onToggle, what }) {
 }
 
 /* Each photo carries its own short exchange: a question, your reply, a
-   reaction. The photos are ours, shot in the manner of Nike's and Strava's
-   campaigns (daylight, telephoto, friends caught mid-laugh) and spread across
-   sports so the page doesn't read as a running app. They sit in a frame like
-   the photos on whatsapp.com, with the chat breaking out over the side the
-   people leave empty. x is the people's spot across the photo, kept in
-   narrower crops. */
+   reaction. The photos are ours, made in the manner of Nike's and Strava's
+   campaigns (a bold grade, low wide angles, hard sun, backlight and haze,
+   friends caught mid-laugh) and spread across sports so the page doesn't read
+   as a running app. They are tall frames like the photos on whatsapp.com, with
+   the chat breaking out over the bottom left. x/y is the focus point kept in
+   tighter crops. */
 const HERO_MS = 6000;
 const HERO = [
   {
-    key: 'tennis', alt: 'Two friends laughing at the net of a public tennis court on a sunny morning', x: 94,
+    key: 'tennis', alt: 'A woman lunging for a forehand on a public tennis court under a deep blue sky while her doubles partner laughs behind her', x: 50, y: 30,
     alarm: { day: 'Saturday', time: '7:30' },
     q: { who: 'Ana', text: 'Doubles at 8 on Saturday?', time: '21:12' },
     a: { text: <>Loser buys coffee <E>☕</E></>, time: '21:13' },
     r: <E>😂</E>,
   },
   {
-    key: 'lift', alt: 'A woman finishing a deadlift in a garage gym while her friend cheers her on', x: 92,
+    key: 'lift', alt: 'A woman locking out a deadlift in a sunlit garage gym while her friend crouches beside the plates, cheering', x: 50, y: 10,
     q: { who: 'Tom', text: 'Leg day at 6?', time: '16:40' },
     a: { text: 'Only if you spot me', time: '16:41' },
     r: <E>💪</E>,
   },
   {
-    key: 'yoga', alt: 'Two friends laughing on their mats after an outdoor yoga class in the park', x: 92,
+    key: 'yoga', alt: 'Three friends laughing as they roll up their yoga mats on a hilltop at sunrise', x: 50, y: 40,
     q: { who: 'Mia', text: 'Sunday flow at 9?', time: '8:12' },
     a: { text: <>Only if brunch after <E>🥞</E></>, time: '8:14' },
     r: <><E>😂</E> 2</>,
   },
   {
-    key: 'pilates', alt: 'Two friends on reformer machines in a bright Pilates studio, one laughing at the other', x: 92,
+    key: 'pilates', alt: 'Two friends laughing at each other mid-exercise on reformers in a bright Pilates studio', x: 50, y: 30,
     q: { who: 'Kim', text: 'Reformer at 7 tomorrow?', time: '20:05' },
     a: { text: 'Booked us both in', time: '20:07' },
     r: <E>🔥</E>,
@@ -528,11 +528,11 @@ function Hero() {
                 key={s.key}
                 className={k === i ? 'is-on' : ''}
                 src={asset(`hero/${s.key}.webp`)}
-                style={{ objectPosition: `${s.x}% 50%` }}
-                srcSet={`${asset(`hero/${s.key}-sm.webp`)} 960w, ${asset(`hero/${s.key}.webp`)} 1536w`}
-                sizes="(min-width: 1000px) 56vw, 100vw"
-                width="1536"
-                height="1024"
+                style={{ objectPosition: `${s.x}% ${s.y}%` }}
+                srcSet={`${asset(`hero/${s.key}-sm.webp`)} 640w, ${asset(`hero/${s.key}.webp`)} 1024w`}
+                sizes="(min-width: 600px) 580px, 100vw"
+                width="1024"
+                height="1536"
                 alt={k === i ? s.alt : ''}
                 aria-hidden={k === i ? undefined : 'true'}
                 fetchPriority={k === 0 ? 'high' : undefined}
