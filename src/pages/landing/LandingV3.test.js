@@ -1,11 +1,11 @@
 import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import LandingV3 from './LandingV3';
+import LandingV3, { HERO_SCENES } from './LandingV3';
 
-const renderPage = () =>
+const renderPage = (props = {}) =>
   render(
     <MemoryRouter>
-      <LandingV3 />
+      <LandingV3 {...props} />
     </MemoryRouter>,
   );
 
@@ -245,4 +245,13 @@ test('the hero photos span several sports, not just running', () => {
   }
   [/tennis/i, /deadlift/i, /yoga/i, /pilates/i].forEach((sport) => expect(alts.some((a) => sport.test(a))).toBe(true));
   expect(alts.filter((a) => /run/i.test(a))).toHaveLength(0);
+});
+
+test('the /new-b twin swaps only the hero photos and their chats', () => {
+  jest.useFakeTimers(); seeEverything(); const { container } = renderPage({ hero: HERO_SCENES });
+  const imgs = [...container.querySelectorAll('.kp-hero-card img')];
+  expect(imgs.map((im) => im.getAttribute('src'))).toEqual(HERO_SCENES.map((sl) => expect.stringContaining(`hero/${sl.key}.webp`)));
+  expect(container.querySelector('.kp-hero-card img.is-on').getAttribute('alt')).toMatch(/coastal road/i);
+  expect(screen.getAllByRole('button', { name: /Show photo \d of 4/ })).toHaveLength(4);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Get 10x better at sticking to your workout goals');
 });

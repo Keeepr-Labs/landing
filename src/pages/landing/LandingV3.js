@@ -495,6 +495,38 @@ const HERO = [
   },
 ];
 
+/* Review twin at /new-b: the four running scenes picked from Nike's and
+   Strava's sites, remade as our own photos. Same scene, camera angle, light
+   and grade; new people, faces and clothes, all generated from text, so
+   nothing of theirs is on the page. */
+export const HERO_SCENES = [
+  {
+    key: 'run-coast', alt: 'Two friends laughing as they run toward the camera on a wet coastal road in the rain', x: 50, y: 28,
+    alarm: { day: 'Saturday', time: '7:30' },
+    q: { who: 'Bea', text: 'Coast loop on Saturday?', time: '21:12' },
+    a: { text: <>Even if it rains <E>🌧️</E></>, time: '21:13' },
+    r: <E>😂</E>,
+  },
+  {
+    key: 'run-club', alt: 'A woman in a backwards cap leading a laughing city run club between brick warehouses', x: 60, y: 25,
+    q: { who: 'Dev', text: 'Run club at 7 tonight?', time: '16:40' },
+    a: { text: 'Saving you a spot up front', time: '16:41' },
+    r: <><E>🔥</E> 3</>,
+  },
+  {
+    key: 'run-forest', alt: 'Two friends chatting as they run away from the camera down a curving forest road', x: 50, y: 45,
+    q: { who: 'Ria', text: 'Long run in the woods Sunday?', time: '8:12' },
+    a: { text: 'Only if we keep it chatty', time: '8:14' },
+    r: <E>🙌</E>,
+  },
+  {
+    key: 'run-seawall', alt: 'A woman in a tangerine tracksuit running along a stone seawall under a cobalt sky', x: 50, y: 25,
+    q: { who: 'Sam', text: 'Did you get your run in?', time: '7:05' },
+    a: { text: <>Seawall 5k before work <E>☀️</E></>, time: '7:06' },
+    r: <E>👏</E>,
+  },
+];
+
 function HeroBub({ who, me, children, time, className = '', style }) {
   return (
     <div className={`kp-hb ${me ? 'is-me' : ''} ${className}`} style={style}>
@@ -505,9 +537,9 @@ function HeroBub({ who, me, children, time, className = '', style }) {
   );
 }
 
-function Hero() {
+function Hero({ slides = HERO }) {
   const ref = useRef(null);
-  const { i, setI, paused, setPaused, running } = useAutoplay(HERO.length, HERO_MS, ref);
+  const { i, setI, paused, setPaused, running } = useAutoplay(slides.length, HERO_MS, ref);
   return (
     <header className={`kp-hero ${running ? 'is-running' : ''}`} id="top" ref={ref}>
       <div className="kp-wrap kp-hero-in">
@@ -523,7 +555,7 @@ function Hero() {
 
         <div className="kp-hero-media" data-reveal="tile" style={at(160)}>
           <div className="kp-hero-card">
-            {HERO.map((s, k) => (
+            {slides.map((s, k) => (
               <img
                 key={s.key}
                 className={k === i ? 'is-on' : ''}
@@ -542,7 +574,7 @@ function Hero() {
           </div>
 
           <div className="kp-hero-chats" aria-hidden="true">
-            {HERO.map((s, k) => (
+            {slides.map((s, k) => (
               <div key={s.key} className={`kp-hc ${k === i ? 'is-on' : ''}`}>
                 {s.alarm ? (
                   <div className="kp-alarm" style={at(150)}>
@@ -562,13 +594,13 @@ function Hero() {
 
           <div className="kp-hero-ctl">
             <div className="kp-hero-dots">
-              {HERO.map((s, k) => (
+              {slides.map((s, k) => (
                 <button
                   key={s.key}
                   type="button"
                   className={k === i ? 'is-on' : ''}
                   onClick={() => setI(k)}
-                  aria-label={`Show photo ${k + 1} of ${HERO.length}`}
+                  aria-label={`Show photo ${k + 1} of ${slides.length}`}
                   aria-current={k === i ? 'true' : undefined}
                 >
                   <i style={{ animationDuration: `${HERO_MS}ms` }} />
@@ -1026,7 +1058,7 @@ function Footer() {
   );
 }
 
-export default function LandingV3() {
+export default function LandingV3({ hero = HERO }) {
   const root = useRef(null);
 
   useEffect(() => {
@@ -1081,7 +1113,7 @@ export default function LandingV3() {
     <div className="kp" ref={root}>
       <Nav />
       <main>
-        <Hero />
+        <Hero slides={hero} />
         <FutureYou />
         <Social />
         <Health />

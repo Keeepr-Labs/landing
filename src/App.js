@@ -8,7 +8,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsAndConditions from './pages/TermsAndConditions';
 import Feedback from './pages/Feedback';
 import WaitlistAndroid from './pages/WaitlistAndroid';
-import LandingV3 from './pages/landing/LandingV3';
+import LandingV3, { HERO_SCENES } from './pages/landing/LandingV3';
 
 // Lazy-load the admin support app so its ~200KB chat SDK chunk only
 // downloads when someone actually visits /admin/support — landing page
@@ -109,6 +109,8 @@ function App() {
         <Route path="/" element={<Home />} />
         {/* The new landing, in review. Moves to "/" once approved. */}
         <Route path="/new" element={<LandingV3 />} />
+        {/* Same page with the running-scene hero photos, to compare. */}
+        <Route path="/new-b" element={<LandingV3 hero={HERO_SCENES} />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms-of-service" element={<TermsAndConditions />} />
         <Route path="/feedback" element={<Feedback />} />
