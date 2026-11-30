@@ -312,7 +312,7 @@ test('the hero photos span six sports, with a single run', () => {
     act(() => { screen.getByRole('button', { name: `Show photo ${k} of 6` }).click(); });
     alts.push(container.querySelector('.kp-hero-card img.is-on').getAttribute('alt'));
   }
-  [/bench/i, /gravel bikes/i, /run/i, /back extension/i, /pilates/i, /bouldering/i].forEach((sport) => expect(alts.some((a) => sport.test(a))).toBe(true));
+  [/bench/i, /bikes/i, /run/i, /back extension/i, /pilates/i, /bouldering/i].forEach((sport) => expect(alts.some((a) => sport.test(a))).toBe(true));
   expect(alts.filter((a) => /\brun/i.test(a))).toHaveLength(1);
 });
 

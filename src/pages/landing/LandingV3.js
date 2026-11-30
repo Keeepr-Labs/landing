@@ -460,14 +460,12 @@ function PlayPause({ paused, onToggle, what }) {
 }
 
 /* Each photo carries its own short exchange: a question, your reply, a
-   reaction. Four photos are the ones Fernando picked on Nov 30 (the bench from
-   your point of view, the back extensions, the Pilates ring, the bouldering
-   wall), with the gym banner and the logos on the climber's clothes painted
-   out. The run and the ride are our own photos of the same kind of scene: his
-   picks for those two were edits of Strava's photo and a cycling reference,
-   so their people and scenes stay off the page. They are tall frames like the
-   photos on whatsapp.com, with the chat breaking out over the bottom left. x/y
-   is the focus point kept in tighter crops. */
+   reaction. The six photos are the ones Fernando picked on Nov 30, in his
+   order, with every brand painted out (the gym's wall banner, the patch on the
+   runner's cap, the label on the rider's helmet, the print and logo on the
+   climber's clothes). They are tall frames like the photos on whatsapp.com,
+   with the chat breaking out over the bottom left. x/y is the focus point kept
+   in tighter crops. */
 const HERO_MS = 6000;
 const HERO = [
   {
@@ -477,15 +475,15 @@ const HERO = [
     r: <E>💪</E>,
   },
   {
-    key: 'cycle', alt: 'Four friends on gravel bikes riding toward the camera down a mountain valley road, two of them laughing', x: 50, y: 30,
-    q: { who: 'Leo', text: 'Gravel ride Sunday at 8?', time: '19:02' },
-    a: { text: 'Bringing the whole crew', time: '19:04' },
-    r: <><E>🙌</E> 3</>,
+    key: 'ride-forest', alt: 'Two friends riding road bikes side by side down a sunny forest road, seen from behind', x: 50, y: 35,
+    q: { who: 'Leo', text: 'Long ride Sunday at 8?', time: '19:02' },
+    a: { text: 'Tyres already pumped', time: '19:04' },
+    r: <E>🙌</E>,
   },
   {
-    key: 'run-coast', alt: 'A man and a woman laughing as they run toward the camera on a wet coastal road in the rain', x: 50, y: 27,
+    key: 'run-rain', alt: 'A woman and a man laughing as they run in the rain on a hilltop road', x: 50, y: 30,
     alarm: { day: 'Saturday', time: '7:30' },
-    q: { who: 'Bea', text: 'Coast loop on Saturday?', time: '21:12' },
+    q: { who: 'Bea', text: 'Hill loop on Saturday?', time: '21:12' },
     a: { text: <>Even if it rains <E>🌧️</E></>, time: '21:13' },
     r: <E>😂</E>,
   },
@@ -493,7 +491,7 @@ const HERO = [
     key: 'core', alt: 'Two women mid back extension side by side on a gym floor, a dumbbell in front of them', x: 50, y: 50,
     q: { who: 'Mia', text: 'Core class at 7 tomorrow?', time: '20:31' },
     a: { text: 'Saving you a mat', time: '20:33' },
-    r: <E>🙌</E>,
+    r: <E>👏</E>,
   },
   {
     key: 'ring', alt: 'Close up of hands squeezing a Pilates ring, sitting on a reformer by a bright window', x: 50, y: 50,
