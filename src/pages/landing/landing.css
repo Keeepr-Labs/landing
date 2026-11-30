@@ -2685,21 +2685,21 @@ html.kp-doc {
   align-items: center;
   margin-top: clamp(28px, 3.6vw, 44px);
 }
-/* who the chat is with: a frosted glass card as large as the title,
-   changing every few names; the bubbles and the phone's top show through
-   it, blurred. It sits on the top of the phone, just above the chat's name,
-   and grows upwards, into room kept for its longest label, so the phone
-   under it never moves. */
+/* who the chat is with: a frosted glass bar as wide as the phone's screen,
+   in type nearly as large as the title, changing every few names. Its bottom
+   edge sits on the status bar, covering it, with the bottom of the notch
+   peeking out; it grows upwards into room kept for the longest label (the
+   hidden copy in the same grid cell), so the phone under it never moves. */
 .kp-big-who {
   position: relative;
   z-index: 2;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  display: grid;
+  justify-items: center;
+  align-items: end;
   width: 100%;
-  min-height: 2.5em;
-  margin-bottom: -0.7em;
-  font-size: clamp(2.25rem, 5vw, 4.25rem);
+  /* the screen's top (3.8u) plus 38pt of it, at the device's scale */
+  margin-bottom: calc(var(--pw, 340) * -0.1273px);
+  font-size: clamp(2rem, 5vw, 4.25rem);
   line-height: 1.02;
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -2707,9 +2707,12 @@ html.kp-doc {
   text-wrap: balance;
 }
 .kp-big-who > span {
-  max-width: min(100%, 15ch);
-  padding: 0.14em 0.42em 0.2em;
-  border-radius: 0.34em;
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: calc(var(--pw, 340) * 0.869px);
+  max-width: 100%;
+  padding: 0.62em 0.4em 0.66em;
+  border-radius: 0.42em;
   border: 1px solid rgba(255, 255, 255, 0.8);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.52));
   -webkit-backdrop-filter: blur(22px) saturate(1.8);
@@ -2718,6 +2721,19 @@ html.kp-doc {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     0 20px 44px -18px rgba(69, 36, 204, 0.45);
+}
+.kp-big-who > .kp-big-who-room {
+  visibility: hidden;
+}
+/* phones: as wide as the phone itself, so the longest label takes two
+   lines, not three */
+@media (max-width: 599px) {
+  .kp-big-who {
+    font-size: clamp(1.875rem, 8.3vw, 2rem);
+  }
+  .kp-big-who > span {
+    width: calc(var(--pw, 340) * 1px);
+  }
 }
 /* the app's device at its own proportions, close up: cropped under the first
    messages and faded out, so the header carries the moment */
@@ -2737,17 +2753,6 @@ html.kp-doc {
 }
 .kp-big-dev .kp-scr-head b {
   overflow: visible;
-}
-@media (min-width: 900px) {
-  /* wide enough that the longest label still takes two lines */
-  .kp-big-who > span {
-    max-width: min(100%, 21ch);
-  }
-}
-@media (max-width: 899px) {
-  .kp-big-who {
-    min-height: 3.6em;
-  }
 }
 
 /* ------------------------------------------------------------------ section 5 */

@@ -1323,6 +1323,8 @@ const CIRCLES = [
     chat: [['Mia', <>Saw your PR <E>👀</E></>], [null, <>Saw yours too <E>😏</E></>]],
   },
 ];
+// the bar keeps room for the longest label, so the phone never moves
+const LONGEST_WHO = CIRCLES.reduce((a, c) => (c.who.length > a.length ? c.who : a), '');
 const NAMES = CIRCLES.flatMap((c, k) => c.names.map(([n, e]) => ({ k, n, e })));
 const NAME_MS = 2000;
 
@@ -1413,7 +1415,8 @@ function Social() {
     const ro = new ResizeObserver(([entry]) => {
       // close up, but never so big that the header and the label above it
       // can't share a short screen
-      el.style.setProperty('--pw', Math.min(900, entry.contentRect.width, window.innerHeight * 0.95).toFixed(1));
+      // set on the wrapper, so the label's glass bar can match the screen
+      el.parentElement.style.setProperty('--pw', Math.min(900, entry.contentRect.width, window.innerHeight * 0.95).toFixed(1));
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -1426,7 +1429,10 @@ function Social() {
         <h2 className="kp-h2" id="s3-h" data-reveal>It’s all about who’s in the chat with you</h2>
       </div>
       <div className="kp-wrap kp-big" data-reveal="tile" style={at(120)} aria-hidden="true">
-        <p className="kp-big-who"><span key={c.who} className="kp-swap">{c.who}</span></p>
+        <p className="kp-big-who">
+          <span className="kp-big-who-room">{LONGEST_WHO}</span>
+          <span key={c.who} className="kp-swap">{c.who}</span>
+        </p>
         <div className="kp-big-dev" ref={box}>
           <Device>
             <ChatScreen title={<span key={n} className="kp-swap">{n}{e ? <> <E>{e}</E></> : null}</span>}>

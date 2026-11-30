@@ -77,17 +77,19 @@ test('section 3 is a real phone, close up: who the chat is with, then the names 
   // the same device as section 2, with the app's header: the name over the round
   expect(s3.querySelector('.kp-dev .kp-scr-head')).not.toBeNull();
   const name = s3.querySelector('.kp-scr-head b');
-  const who = s3.querySelector('.kp-big-who');
-  expect(who).toHaveTextContent('Your partner');
+  // the label shown (the bar also holds a hidden copy of the longest one, to keep its room)
+  const who = () => s3.querySelector('.kp-big-who .kp-swap');
+  expect(who()).toHaveTextContent('Your partner');
+  expect(s3.querySelector('.kp-big-who-room')).toHaveTextContent('Someone you’ve been meaning to text');
   expect(name).toHaveTextContent('Boo Camp');
   expect(within(s3).getByText('Round 1 · 9 days left')).toBeInTheDocument();
   act(() => { jest.advanceTimersByTime(2100); });
   expect(name).toHaveTextContent('Netflix & Gym');
-  expect(who).toHaveTextContent('Your partner');
+  expect(who()).toHaveTextContent('Your partner');
   // after the partner's names, the next kind of person and their names
   // (one name per tick: each timer is set after the name it follows renders)
   [3, 4, 5, 6].forEach(() => act(() => { jest.advanceTimersByTime(2000); }));
-  expect(who).toHaveTextContent('Someone you’ve been meaning to text');
+  expect(who()).toHaveTextContent('Someone you’ve been meaning to text');
   expect(name).toHaveTextContent('Long Time No Gym');
   // it cycles on its own: no pause button
   expect(within(s3).queryByRole('button')).toBeNull();
@@ -145,7 +147,7 @@ test('with reduced motion nothing advances on its own', () => {
   act(() => { jest.advanceTimersByTime(20000); });
   expect(screen.getByRole('button', { name: 'Show photo 1 of 6' })).toHaveAttribute('aria-current', 'true');
   expect(container.querySelector('.kp-s3 .kp-scr-head b')).toHaveTextContent('Boo Camp');
-  expect(container.querySelector('.kp-s3 .kp-big-who')).toHaveTextContent('Your partner');
+  expect(container.querySelector('.kp-s3 .kp-big-who .kp-swap')).toHaveTextContent('Your partner');
 });
 
 test('no headline, subtitle or body line ends with a full stop', () => {
