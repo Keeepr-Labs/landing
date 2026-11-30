@@ -97,7 +97,7 @@ test('the photos and chats advance on their own, and the pause buttons stop them
   jest.useFakeTimers();
   seeEverything();
   renderPage();
-  const dot = (k) => screen.getByRole('button', { name: `Show photo ${k} of 5` });
+  const dot = (k) => screen.getByRole('button', { name: `Show photo ${k} of 6` });
   expect(dot(1)).toHaveAttribute('aria-current', 'true');
   act(() => { jest.advanceTimersByTime(6100); });
   expect(dot(2)).toHaveAttribute('aria-current', 'true');
@@ -115,7 +115,7 @@ test('with reduced motion nothing advances on its own', () => {
   const { container } = renderPage();
   expect(screen.getByRole('button', { name: 'Play the photos' })).toBeInTheDocument();
   act(() => { jest.advanceTimersByTime(20000); });
-  expect(screen.getByRole('button', { name: 'Show photo 1 of 5' })).toHaveAttribute('aria-current', 'true');
+  expect(screen.getByRole('button', { name: 'Show photo 1 of 6' })).toHaveAttribute('aria-current', 'true');
   expect(container.querySelector('.kp-s3 .kp-scr-head b')).toHaveTextContent('Sweathearts');
   expect(container.querySelector('.kp-s3 .kp-big-who')).toHaveTextContent('Your partner');
 });
@@ -303,17 +303,17 @@ test('with reduced motion the goal holds still and the thread jumps instead of s
   expect(plaque.style.getPropertyValue('--rx')).toBe('0deg');
 });
 
-test('the hero photos span several sports, not just running', () => {
+test('the hero photos span six sports, with a single run', () => {
   jest.useFakeTimers();
   seeEverything();
   const { container } = renderPage();
   const alts = [];
-  for (let k = 1; k <= 5; k++) {
-    act(() => { screen.getByRole('button', { name: `Show photo ${k} of 5` }).click(); });
+  for (let k = 1; k <= 6; k++) {
+    act(() => { screen.getByRole('button', { name: `Show photo ${k} of 6` }).click(); });
     alts.push(container.querySelector('.kp-hero-card img.is-on').getAttribute('alt'));
   }
-  [/tennis/i, /gravel bikes/i, /bench/i, /yoga/i, /pilates/i].forEach((sport) => expect(alts.some((a) => sport.test(a))).toBe(true));
-  expect(alts.filter((a) => /run/i.test(a))).toHaveLength(0);
+  [/bench/i, /gravel bikes/i, /run/i, /back extension/i, /pilates/i, /bouldering/i].forEach((sport) => expect(alts.some((a) => sport.test(a))).toBe(true));
+  expect(alts.filter((a) => /\brun/i.test(a))).toHaveLength(1);
 });
 
 test('the /new-b twin swaps only the hero photos and their chats', () => {

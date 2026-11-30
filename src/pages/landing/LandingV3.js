@@ -460,22 +460,21 @@ function PlayPause({ paused, onToggle, what }) {
 }
 
 /* Each photo carries its own short exchange: a question, your reply, a
-   reaction. The photos are ours, made in the manner of Nike's and Strava's
-   campaigns (a bold grade, low wide angles, hard sun, backlight and haze,
-   friends caught mid-laugh) and spread across sports so the page doesn't read
-   as a running app. The people are visibly fit and athletic, like theirs, about
-   as many men as women, each photo in its own colours; tennis and the gym are
-   your own point of view. They are tall frames like the photos on whatsapp.com, with
-   the chat breaking out over the bottom left. x/y is the focus point kept in
-   tighter crops. */
+   reaction. Four photos are the ones Fernando picked on Nov 30 (the bench from
+   your point of view, the back extensions, the Pilates ring, the bouldering
+   wall), with the gym banner and the logos on the climber's clothes painted
+   out. The run and the ride are our own photos of the same kind of scene: his
+   picks for those two were edits of Strava's photo and a cycling reference,
+   so their people and scenes stay off the page. They are tall frames like the
+   photos on whatsapp.com, with the chat breaking out over the bottom left. x/y
+   is the focus point kept in tighter crops. */
 const HERO_MS = 6000;
 const HERO = [
   {
-    key: 'tennis', alt: 'Your view on a public tennis court: racket up, the ball coming over the net and your friend waiting at the baseline', x: 50, y: 40,
-    alarm: { day: 'Saturday', time: '7:30' },
-    q: { who: 'Rui', text: 'Singles at 8 on Saturday?', time: '21:12' },
-    a: { text: <>Loser buys coffee <E>☕</E></>, time: '21:13' },
-    r: <E>😂</E>,
+    key: 'bench', alt: 'Your view from the bench after a set: a chalky hand on the pad, a towel over it and the barbell racked above, in a busy gym', x: 50, y: 50,
+    q: { who: 'Tom', text: 'Gym at 6?', time: '16:40' },
+    a: { text: 'Already done, your turn', time: '16:41' },
+    r: <E>💪</E>,
   },
   {
     key: 'cycle', alt: 'Four friends on gravel bikes riding toward the camera down a mountain valley road, two of them laughing', x: 50, y: 30,
@@ -484,22 +483,29 @@ const HERO = [
     r: <><E>🙌</E> 3</>,
   },
   {
-    key: 'lift', alt: 'Your view sitting up on a bench after a set: chalky hands, and the barbell racked with a sweaty towel over it', x: 50, y: 50,
-    q: { who: 'Tom', text: 'Gym at 6?', time: '16:40' },
-    a: { text: 'Already done, your turn', time: '16:41' },
-    r: <E>💪</E>,
+    key: 'run-coast', alt: 'A man and a woman laughing as they run toward the camera on a wet coastal road in the rain', x: 50, y: 27,
+    alarm: { day: 'Saturday', time: '7:30' },
+    q: { who: 'Bea', text: 'Coast loop on Saturday?', time: '21:12' },
+    a: { text: <>Even if it rains <E>🌧️</E></>, time: '21:13' },
+    r: <E>😂</E>,
   },
   {
-    key: 'yoga', alt: 'Three friends laughing as they roll up their yoga mats on a hilltop at sunrise', x: 50, y: 30,
-    q: { who: 'Mia', text: 'Sunday flow at 9?', time: '8:12' },
-    a: { text: <>Only if brunch after <E>🥞</E></>, time: '8:14' },
-    r: <><E>😂</E> 2</>,
+    key: 'core', alt: 'Two women mid back extension side by side on a gym floor, a dumbbell in front of them', x: 50, y: 50,
+    q: { who: 'Mia', text: 'Core class at 7 tomorrow?', time: '20:31' },
+    a: { text: 'Saving you a mat', time: '20:33' },
+    r: <E>🙌</E>,
   },
   {
-    key: 'pilates', alt: 'Two friends laughing at each other mid-exercise on reformers in a bright Pilates studio', x: 50, y: 25,
+    key: 'ring', alt: 'Close up of hands squeezing a Pilates ring, sitting on a reformer by a bright window', x: 50, y: 50,
     q: { who: 'Kim', text: 'Reformer at 7 tomorrow?', time: '20:05' },
     a: { text: 'Booked us both in', time: '20:07' },
     r: <E>🔥</E>,
+  },
+  {
+    key: 'climb', alt: 'A woman smiling as she hangs off the holds of an indoor bouldering wall', x: 50, y: 50,
+    q: { who: 'Ria', text: 'Bouldering after work?', time: '15:20' },
+    a: { text: 'Chalk’s already in my bag', time: '15:22' },
+    r: <E>💪</E>,
   },
 ];
 
