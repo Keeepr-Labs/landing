@@ -1446,6 +1446,77 @@ html.kp-doc {
   font-weight: 500;
   color: rgba(255, 255, 255, 0.74);
 }
+/* the reverse: the round's rules, drawn in the front's box (the app's
+   C6RulesRows); only the face showing is visible */
+.kp-plq-back {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 20px 17px;
+  color: #fff;
+  opacity: 0;
+}
+.kp-plq.is-back .kp-plq-back {
+  opacity: 1;
+}
+.kp-plq.is-back .kp-plq-text {
+  opacity: 0;
+}
+.kp-rules-round {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+.kp-rules-head {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.62);
+  text-align: center;
+}
+.kp-rules-line {
+  display: block;
+  height: 1px;
+  margin: 8px 0 9px;
+  background: rgba(233, 229, 246, 0.26);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.34);
+}
+.kp-rules {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kp-rules li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 19px;
+}
+.kp-rules-e {
+  flex: none;
+  width: 58px;
+  letter-spacing: -1px;
+}
+.kp-rules-l {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+.kp-rules b {
+  margin-left: auto;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
 /* ------------------------------------------------------------------ Your round, leaderboard */
 
 .kp-pace {
@@ -1647,8 +1718,9 @@ html.kp-doc {
 
 /* The headline on top, then a runway the page scrolls through while one
    group chat holds still: the thread scrolls to your goal, the goal steps
-   out over a blurred background, then your workout does, then the board
-   opens over a blurred chat. The ground starts and ends on the hero's
+   out over a blurred background and turns over, falls back into the chat
+   under everyone's 👀, then your workout steps out, then the board opens
+   over a blurred chat. The ground starts and ends on the hero's
    bottom colour, so the edges between sections don't show. */
 .kp-s2 {
   position: relative;
@@ -1684,7 +1756,7 @@ html.kp-doc {
 }
 .kp-s2-run {
   position: relative;
-  height: 380vh;
+  height: 560vh;
 }
 .kp-s2-pin {
   position: sticky;
@@ -1761,12 +1833,59 @@ html.kp-doc {
 .kp-s2-step .kp-h3 {
   max-width: 15ch;
 }
-.kp-s2-step .kp-h3 > span {
+/* headings set line by line, so the quiet aside gets a line of its own */
+.kp-s2-step .kp-h3.is-lines {
+  max-width: 21ch;
+}
+.kp-h3.is-lines > span {
   display: block;
 }
-.kp-s2-step .kp-lede {
+/* the goal's two subtitles share one place; only the phase's own shows */
+.kp-s2-sub {
+  display: grid;
   margin-top: 18px;
-  max-width: 24em;
+}
+.kp-s2-sub > .kp-lede {
+  grid-area: 1 / 1;
+  max-width: 20em;
+  transition: opacity 0.35s var(--ease-out) 0.1s;
+}
+.kp-s2-sub > .kp-lede:not(.is-on) {
+  opacity: 0;
+  transition-duration: 0.2s;
+  transition-delay: 0s;
+}
+/* "with proof" lights up green and underlines itself once the step is in */
+.kp-em {
+  position: relative;
+  font-style: normal;
+  white-space: nowrap;
+  transition: color 0.4s ease;
+}
+.kp-em::after {
+  content: '';
+  position: absolute;
+  left: 0.02em;
+  right: 0.02em;
+  bottom: -0.04em;
+  height: 0.08em;
+  border-radius: 99px;
+  background: currentColor;
+  transform-origin: left center;
+  scale: 0 1;
+  transition: scale 0.6s var(--ease-out);
+}
+.kp-s2-step.is-on .kp-em {
+  color: var(--green);
+  transition-delay: 0.3s;
+}
+.kp-s2-step.is-on .kp-em::after {
+  scale: 1 1;
+  transition-delay: 0.45s;
+}
+/* the aside in the board's headline, a step quieter */
+.kp-soft {
+  color: rgba(255, 255, 255, 0.55);
 }
 .kp-s2-vis > div {
   position: relative;
@@ -1783,12 +1902,30 @@ html.kp-doc {
   transition: filter 0.5s var(--ease-out);
 }
 .kp-s2.is-p1 .kp-dev-screen,
-.kp-s2.is-p2 .kp-dev-screen {
+.kp-s2.is-p2 .kp-dev-screen,
+.kp-s2.is-p4 .kp-dev-screen {
   filter: blur(6px) brightness(0.55);
 }
 /* the app blurs the chat under an open board */
-.kp-s2.is-p3 .kp-scr-list {
+.kp-s2.is-p5 .kp-scr-list {
   filter: blur(3px);
+}
+/* your goal, back in the chat: the rest of the thread steps back */
+.kp-s2 .kp-scr-msgs > * {
+  transition: opacity 0.45s var(--ease-out);
+}
+.kp-s2.is-p3 .kp-scr-msgs > :not(.kp-plq-msg) {
+  opacity: 0.4;
+}
+/* while the goal is out of the chat its place there is empty; it comes
+   back as the plaque lands on it */
+.kp-s2.is-p1 .kp-scr-msgs > .kp-plq-msg,
+.kp-s2.is-p2 .kp-scr-msgs > .kp-plq-msg {
+  opacity: 0;
+  transition-duration: 0.2s;
+}
+.kp-s2.is-p3 .kp-scr-msgs > .kp-plq-msg {
+  transition: opacity 0.25s ease 0.5s;
 }
 /* your workout as a message in the thread, its reactions hanging below it */
 .kp-s2 .kp-scr-msgs .kp-wcard {
@@ -1810,26 +1947,93 @@ html.kp-doc {
   transition:
     opacity 0.3s ease,
     translate 0.5s var(--ease-out),
-    scale 0.5s var(--ease-out);
+    scale 0.5s var(--ease-out),
+    rotate 0.5s var(--ease-out);
 }
 .kp-s2.is-p1 .kp-bo.is-goal,
-.kp-s2.is-p2 .kp-bo.is-proof {
+.kp-s2.is-p2 .kp-bo.is-goal,
+.kp-s2.is-p4 .kp-bo.is-proof {
   translate: -50% -50%;
   scale: 1;
   opacity: 1;
   transition-delay: 0.1s;
 }
+/* the goal turns over on its own layer (perspective here, the turn in JS),
+   so the turn never fights the tilt */
+.kp-bo.is-goal {
+  perspective: calc(900px * var(--z, 1));
+}
+.kp-turn {
+  transform-origin: 50% 50%;
+}
+/* then falls back into the chat, onto its own message, and hands over */
+.kp-s2.is-p3 .kp-bo.is-goal {
+  translate: calc(-50% + var(--lx, 0px)) calc(-50% + var(--ly, 0px));
+  scale: var(--ls, 0.7);
+  rotate: 0deg;
+  opacity: 0;
+  transition:
+    translate 0.7s cubic-bezier(0.45, 0, 0.2, 1),
+    scale 0.7s cubic-bezier(0.45, 0, 0.2, 1),
+    rotate 0.7s ease,
+    opacity 0.2s ease 0.56s;
+}
+.kp-s2.is-p3 .kp-bo.is-goal::before {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+/* the 👀, gathered around your goal in the chat (--ex..--eh, set by the
+   scroll), breaking out of the phone */
+.kp-eyes {
+  position: absolute;
+  z-index: 4;
+  left: var(--ex, 0px);
+  top: var(--ey, 0px);
+  width: var(--ew, 0px);
+  height: var(--eh, 0px);
+  pointer-events: none;
+}
+.kp-eyes > i {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  font-size: calc(var(--s) * 1px);
+  font-style: normal;
+  line-height: 1.2;
+  translate: -50% -50%;
+  rotate: calc(var(--r) * 1deg);
+  scale: 0.2;
+  opacity: 0;
+  filter: drop-shadow(0 8px 12px rgba(8, 2, 30, 0.45));
+  transition:
+    scale 0.2s ease,
+    opacity 0.15s ease;
+}
+.kp-s2.is-p3 .kp-eyes > i {
+  scale: 1;
+  opacity: 1;
+  transition:
+    scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.68s + var(--at)),
+    opacity 0.2s ease calc(0.68s + var(--at));
+}
 .kp-bo .kp-plq {
   zoom: var(--z, 1.1);
   filter: drop-shadow(0 24px 40px rgba(8, 2, 30, 0.6));
 }
-/* the workout, the plaque's width and enlarged the same way */
+/* the workout, a little smaller than the plaque (--cz) and a little lower
+   (--dy), to leave room for the apps pouring in above it */
 .kp-bo.is-proof {
+  --cz: 0.86;
+  --dy: calc(var(--bw) * 0.18);
   rotate: 2deg;
+  translate: -50% calc(-40% + var(--dy));
+}
+.kp-s2.is-p4 .kp-bo.is-proof {
+  translate: -50% calc(-50% + var(--dy));
 }
 .kp-bo .kp-wcard {
   width: 336px;
-  zoom: var(--z, 1.1);
+  zoom: calc(var(--z, 1.1) * var(--cz, 1));
   box-shadow: 0 24px 50px -10px rgba(8, 2, 30, 0.7);
 }
 /* a pool of light under the goal */
@@ -1899,14 +2103,71 @@ html.kp-doc {
   rotate: -2deg;
   --line: calc(22px + var(--bw) * 0.06);
 }
-.kp-s2.is-p1 .kp-bo.is-goal .kp-xtag,
-.kp-s2.is-p2 .kp-bo.is-proof .kp-xtag {
+/* on the back: the round's title, and the rows of what counts */
+.kp-bo .kp-xtag.is-round {
+  top: 18%;
+  --line: calc(22px + var(--bw) * 0.4);
+}
+.kp-bo .kp-xtag.is-rows {
+  top: 66%;
+  --line: calc(22px + var(--bw) * 0.05);
+}
+.kp-s2.is-p1 .kp-bo-tags.is-front .kp-xtag,
+.kp-s2.is-p4 .kp-bo.is-proof .kp-xtag {
   opacity: 1;
   transition-delay: 0.45s;
 }
 .kp-s2.is-p1 .kp-bo .kp-xtag.is-by,
-.kp-s2.is-p2 .kp-bo .kp-xtag.is-src {
+.kp-s2.is-p4 .kp-bo .kp-xtag.is-src {
   transition-delay: 0.58s;
+}
+/* the back's tags wait for the turn to land */
+.kp-s2.is-p2 .kp-bo-tags.is-back .kp-xtag {
+  opacity: 1;
+  transition-delay: 0.55s;
+}
+.kp-s2.is-p2 .kp-bo-tags.is-back .kp-xtag.is-rows {
+  transition-delay: 0.68s;
+}
+
+/* the apps people track with, pouring through Apple Health onto your
+   workout: revealed from the top down, the Health icon landing last */
+.kp-bo-pour {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: calc(100% - 6px);
+  width: calc(var(--bw) * var(--cz, 1) * 1.08);
+  max-width: none;
+  height: auto;
+  translate: -50% -28px;
+  rotate: -2deg;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 44%, transparent 56%);
+  mask-image: linear-gradient(180deg, #000 44%, transparent 56%);
+  -webkit-mask-size: 100% 230%;
+  mask-size: 100% 230%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 100%;
+  mask-position: 0 100%;
+  transition:
+    opacity 0.25s ease,
+    translate 0.3s ease,
+    -webkit-mask-position 0.3s ease,
+    mask-position 0.3s ease;
+}
+.kp-s2.is-p4 .kp-bo-pour {
+  opacity: 1;
+  translate: -50% 0;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  transition:
+    opacity 0.3s ease 0.15s,
+    translate 1s var(--ease-out) 0.15s,
+    -webkit-mask-position 1.1s cubic-bezier(0.3, 0, 0.2, 1) 0.15s,
+    mask-position 1.1s cubic-bezier(0.3, 0, 0.2, 1) 0.15s;
 }
 
 /* the goal as a message in the thread */
@@ -2064,14 +2325,25 @@ html.kp-doc {
   .kp-bo {
     top: calc((100svh - 248px - 76px) / 2);
   }
+  /* your workout sits low, just above the copy, so the apps can pour in
+     from the top; the copy says where it comes from */
+  .kp-bo.is-proof {
+    --cz: 0.76;
+    --dy: 0px;
+    top: calc(100svh - 248px - 76px - var(--bw) * var(--cz) * 0.5 - 6px);
+  }
+  .kp-bo.is-proof .kp-bo-tags {
+    display: none;
+  }
   .kp-bo-tags {
     position: absolute;
-    left: 0;
-    right: 0;
+    left: -8px;
+    right: -8px;
     top: calc(100% + 18px);
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 10px;
+    gap: 8px 10px;
     rotate: 3deg;
   }
   .kp .kp-bo .kp-xtag {
@@ -2170,20 +2442,40 @@ html.kp-doc {
   align-items: center;
   margin-top: clamp(28px, 3.6vw, 44px);
 }
-/* who the chat is with: changes every few names */
+/* who the chat is with, on a purple tag that points down at the chat:
+   changes every few names. The line keeps room for a tag of two lines, so
+   the phone under it never jumps. */
 .kp-big-who {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 1.3em;
-  max-width: 28ch;
-  font-size: clamp(1.25rem, 2.4vw, 1.875rem);
+  min-height: 2.1em;
+  font-size: clamp(1.375rem, 2.6vw, 2rem);
   line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--p);
+  font-weight: 800;
+  letter-spacing: -0.015em;
   text-align: center;
   text-wrap: balance;
+}
+.kp-big-who > span {
+  position: relative;
+  max-width: 30ch;
+  padding: 0.4em 0.95em;
+  border-radius: 0.8em;
+  background: var(--p);
+  color: #fff;
+  box-shadow: 0 14px 28px -12px rgba(69, 36, 204, 0.6);
+}
+.kp-big-who > span::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 1px);
+  width: 0.7em;
+  height: 0.42em;
+  translate: -50% 0;
+  background: var(--p);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 /* the app's device at its own proportions, close up: cropped under the first
    messages and faded out, so the header carries the moment */
@@ -2205,9 +2497,9 @@ html.kp-doc {
 .kp-big-dev .kp-scr-head b {
   overflow: visible;
 }
-@media (max-width: 719px) {
+@media (max-width: 899px) {
   .kp-big-who {
-    min-height: 2.6em;
+    min-height: 3.4em;
   }
 }
 
@@ -2598,11 +2890,37 @@ html.kp-doc {
   .kp-s2-step:not(.is-on),
   .kp-bo,
   .kp-s2.is-p1 .kp-bo.is-goal,
-  .kp-s2.is-p2 .kp-bo.is-proof {
+  .kp-s2.is-p2 .kp-bo.is-goal,
+  .kp-s2.is-p3 .kp-bo.is-goal,
+  .kp-s2.is-p4 .kp-bo.is-proof {
     translate: -50% -50%;
     scale: none;
     transition: opacity 0.3s ease;
     transition-delay: 0ms;
+  }
+  .kp-bo.is-proof,
+  .kp-s2.is-p4 .kp-bo.is-proof {
+    translate: -50% calc(-50% + var(--dy));
+  }
+  .kp-s2.is-p3 .kp-scr-msgs > .kp-plq-msg {
+    transition: opacity 0.3s ease;
+  }
+  .kp-em::after,
+  .kp-s2-step.is-on .kp-em::after {
+    scale: 1 1;
+    transition: none;
+  }
+  .kp-eyes > i,
+  .kp-s2.is-p3 .kp-eyes > i {
+    scale: none;
+    transition: opacity 0.3s ease;
+  }
+  .kp-bo-pour,
+  .kp-s2.is-p4 .kp-bo-pour {
+    translate: -50% 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+    transition: opacity 0.3s ease;
   }
   .kp-s2-step,
   .kp-s2-step:not(.is-on) {

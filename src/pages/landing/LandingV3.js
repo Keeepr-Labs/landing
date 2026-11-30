@@ -196,14 +196,18 @@ function WorkoutCard({ who = 'Kim', date = 'Dec 4', count = '8/12', source, dura
    drifts for a few seconds after coming into view, then settles flat, so
    nothing keeps moving on its own (WCAG 2.2.2). */
 /* With no name it reads "I commit to": on the site we don't know who's reading. */
-const Plaque = React.forwardRef(function Plaque({ name = null, n = 12, by = '31 December', className = '', style }, ref) {
+/* `back` gives it a reverse, drawn inside the same frame and foil; the front
+   keeps its space while hidden, so the plaque never changes size when it
+   turns (the app's GoalPlaque). The turn itself is the caller's. */
+const Plaque = React.forwardRef(function Plaque({ name = null, n = 12, by = '31 December', back = null, showBack = false, className = '', style }, ref) {
   return (
-    <div className={`kp-plq ${className}`} ref={ref} style={style}>
+    <div className={`kp-plq ${back && showBack ? 'is-back' : ''} ${className}`} ref={ref} style={style}>
       <div className="kp-plq-bevel">
         <div className="kp-plq-frame">
           <span className="kp-plq-f1" />
           <span className="kp-plq-f2" />
           <span className="kp-plq-gl" />
+          {back ? <div className="kp-plq-back">{back}</div> : null}
           <div className="kp-plq-text">
             <p className="kp-plq-oath">
               {name ? <>I, <b>{name}</b>, commit{' '}to</> : 'I commit to'}
@@ -217,6 +221,81 @@ const Plaque = React.forwardRef(function Plaque({ name = null, n = 12, by = '31 
     </div>
   );
 });
+
+/* The back of the plaque: the round's rules, as the app's C6RulesRows draws
+   them, with the "balanced" picks from What counts. */
+const RULES = [
+  { e: '🔥🔥🔥', label: 'High intensity', v: '35+ min' },
+  { e: '🔥', label: 'Mid to low intensity', v: '60+ min' },
+  { e: '👟', label: 'Daily step count', v: '10,000+' },
+];
+function PlaqueRules() {
+  return (
+    <>
+      <p className="kp-rules-round">Round 1</p>
+      <p className="kp-rules-head">What counts for me</p>
+      <i className="kp-rules-line" />
+      <ul className="kp-rules">
+        {RULES.map((r) => (
+          <li key={r.label}>
+            <span className="kp-rules-e"><E>{r.e}</E></span>
+            <span className="kp-rules-l">{r.label}</span>
+            <b>{r.v}</b>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/* Turns a plaque over the way the app's plan reveal does: two half-turns
+   rather than a two-faced card. Out accelerates to edge-on, the faces swap
+   there (a frame nobody can see), in decelerates onto square. A change of
+   mind mid-turn waits for the turn to land. With reduced motion the face
+   just changes. Returns the face to draw. */
+const TURN_HALF_MS = 260;
+function useTurn(ref, want) {
+  const [face, setFace] = useState(want);
+  const st = useRef({ showing: want, want, busy: false, timers: [] });
+  const go = useRef(null);
+  go.current = () => {
+    const s = st.current;
+    const el = ref.current;
+    if (s.busy || s.want === s.showing) return;
+    const to = s.want;
+    if (!el || prefersReducedMotion()) {
+      s.showing = to;
+      setFace(to);
+      return;
+    }
+    s.busy = true;
+    el.style.transition = `transform ${TURN_HALF_MS}ms cubic-bezier(0.55, 0, 0.85, 0.5)`;
+    el.style.transform = 'rotateY(-90deg)';
+    s.timers.push(setTimeout(() => {
+      s.showing = to;
+      setFace(to);
+      // from the far edge-on pose back to square; the jump from -90 to 90 is invisible
+      el.style.transition = 'none';
+      el.style.transform = 'rotateY(90deg)';
+      void el.offsetWidth;
+      el.style.transition = `transform ${TURN_HALF_MS}ms cubic-bezier(0.16, 0.84, 0.34, 1)`;
+      el.style.transform = 'rotateY(0deg)';
+      s.timers.push(setTimeout(() => {
+        s.busy = false;
+        go.current();
+      }, TURN_HALF_MS));
+    }, TURN_HALF_MS));
+  };
+  useEffect(() => {
+    st.current.want = want;
+    go.current();
+  }, [want]);
+  useEffect(() => {
+    const s = st.current;
+    return () => s.timers.forEach(clearTimeout);
+  }, []);
+  return face;
+}
 
 const DRIFT_S = 4.5;
 
@@ -742,15 +821,16 @@ function Hero({ hero = HERO }) {
 
 /* Where the page scroll hands over inside section 2's runway: the thread
    scrolls up to your goal while the phone comes into view, then the goal
-   steps out of the chat, then your workout does, then the round's board
+   steps out of the chat, turns over to what counts, falls back into the chat
+   for everyone to see, then your workout steps out, then the round's board
    opens. */
-const S2_AT = [0.06, 0.38, 0.68];
+const S2_AT = [0.05, 0.24, 0.42, 0.6, 0.79];
 const clamp = (lo, v, hi) => Math.min(hi, Math.max(lo, v));
 
 /* No Flake Zone, oldest first: last month ends, the new round starts, you
    post your goal, and three weeks later your workout lands on its own. The
    page scroll scrolls it the way a thumb would. */
-function Thread({ listRef, msgsRef, boardOpen }) {
+function Thread({ listRef, msgsRef, boardOpen, seen }) {
   return (
     <ChatScreen
       title="No Flake Zone"
@@ -770,7 +850,7 @@ function Thread({ listRef, msgsRef, boardOpen }) {
       <Bub me>Here’s my goal <E>👇</E></Bub>
       <div className="kp-plq-msg">
         <Plaque />
-        <span className="kp-react kp-plq-react"><E>👀</E> 2 <E>🔥</E> 1</span>
+        <span className="kp-react kp-plq-react"><E>👀</E> {seen} <E>🔥</E> 1</span>
       </div>
       <Bub who="Kim" className="kp-goal-end">LFG!</Bub>
       <Sep>Today</Sep>
@@ -782,43 +862,75 @@ function Thread({ listRef, msgsRef, boardOpen }) {
 
 const MY_RUN = { who: 'You', date: 'Dec 22', count: '8/12', source: 'Apple Watch', duration: '42 min', type: 'Running' };
 
+/* Each step's heading, with a subtitle for each phase it covers: the goal's
+   heading holds while the plaque turns over, and only its subtitle changes. */
 const STEPS = [
   {
     key: 'goal',
-    h: 'Personal goals, made public',
-    p: 'Keep yourself accountable and at the top of your game',
+    on: [1, 2],
+    h: 'A specific goal by a specific deadline',
+    p: [
+      'No vague someday to put off, just a number and a date to hold yourself to',
+      'You set your own standards, but you commit to them',
+    ],
+  },
+  {
+    key: 'public',
+    on: [3],
+    h: 'Post it in the chat for all to see',
+    p: ['It’s all about accountability'],
   },
   {
     key: 'proof',
-    h: <><span>Your workouts, in the chat.</span> <span>Automatically</span></>,
-    p: 'Proof of your workouts, by default',
+    on: [4],
+    lines: true,
+    h: <><span>Everybody’s workouts</span> <span>come <em className="kp-em">with proof</em></span></>,
+    p: ['Synced from Apple Health and posted to the chat for you'],
   },
   {
     key: 'board',
-    h: 'Everyone’s progress, or lack thereof, always on display',
-    p: 'The round’s leaderboard sits at the top of the chat, for the whole group to see',
+    on: [5],
+    lines: true,
+    h: <><span>Everybody’s progress,</span> <span className="kp-soft">or lack thereof,</span> <span>always on display</span></>,
+    p: ['The round’s leaderboard sits at the top of the chat, for the whole group to see'],
   },
+];
+
+/* The 👀 around your goal once it's in the chat: where (as a share of the
+   plaque's width and height), how big, how tilted. */
+const EYES = [
+  { x: -12, y: -12, s: 46, r: -12 },
+  { x: 104, y: 14, s: 40, r: 10 },
+  { x: -24, y: 62, s: 34, r: 8 },
+  { x: 96, y: 128, s: 46, r: -6 },
+  { x: 34, y: 118, s: 32, r: 14 },
 ];
 
 /* The headline on top, then one group chat held in place while the page
    scroll drives it: the thread scrolls up to your goal, the goal steps out of
-   the chat over a blurred background with what makes it a goal, your workout
-   does the same with where it comes from, then the round's board opens over
-   a blurred chat, as it does in the app. The swirl behind it all belongs to
-   the whole section and fades in and out at its edges. */
+   the chat over a blurred background with what makes it specific, turns over
+   to the standards you set, then falls back into the chat where everyone
+   sees it. Your workout steps out with where it comes from, then the round's
+   board opens over a blurred chat, as it does in the app. The swirl behind it
+   all belongs to the whole section and fades in and out at its edges. */
 function FutureYou() {
   const sec = useRef(null);
   const run = useRef(null);
   const pin = useRef(null);
+  const vis = useRef(null);
   const dev = useRef(null);
   const copy = useRef(null);
   const list = useRef(null);
   const msgs = useRef(null);
   const tex = useRef(null);
   const plq = useRef(null);
+  const turner = useRef(null);
+  const goal = useRef(null);
+  const eyes = useRef(null);
   const [phase, setPhase] = useState(0);
+  const face = useTurn(turner, phase === 2 ? 'back' : 'front');
 
-  useHolo(plq, pin, phase === 1);
+  useHolo(plq, pin, phase === 1 || phase === 2);
 
   useEffect(() => {
     const secEl = sec.current;
@@ -828,6 +940,7 @@ function FutureYou() {
     const rm = prefersReducedMotion();
     let raf = 0;
     let last = -1;
+    let z = 1;
     // The device keeps its proportions; only its size follows the window.
     const fit = () => {
       const vw = window.innerWidth;
@@ -835,8 +948,9 @@ function FutureYou() {
       const wide = vw >= 960;
       const pw = wide ? clamp(280, (vh - 128) / 2.0792, 380) : clamp(240, vw - 56, 330);
       const plaque = wide ? Math.min(pw * 1.16, 440) : Math.min(pw * 1.04, vw - 40);
+      z = plaque / 336;
       pinEl.style.setProperty('--pw', pw.toFixed(1));
-      pinEl.style.setProperty('--z', (plaque / 336).toFixed(4));
+      pinEl.style.setProperty('--z', z.toFixed(4));
       // On phones the copy covers the bottom of the device: end the thread above it.
       let pb = 34;
       if (!wide && dev.current && copy.current) {
@@ -851,7 +965,7 @@ function FutureYou() {
       const r = runEl.getBoundingClientRect();
       const span = Math.max(1, r.height - vh);
       const p = clamp(0, -r.top / span, 1);
-      const ph = p < S2_AT[0] ? 0 : p < S2_AT[1] ? 1 : p < S2_AT[2] ? 2 : 3;
+      const ph = S2_AT.reduce((n, at) => (p >= at ? n + 1 : n), 0);
       if (ph !== last) {
         last = ph;
         setPhase(ph);
@@ -870,10 +984,31 @@ function FutureYou() {
         const start = Math.max(hidden, atGoal);
         // to the goal while the phone rises into view, done just after it pins
         const a = rm ? (ph ? 1 : 0) : clamp(0, (vh * 0.5 - r.top) / (vh * 0.5 + S2_AT[0] * 0.7 * span), 1);
-        // on to the workout around the hand-over, while the screen is blurred
-        const b = rm ? (ph >= 2 ? 1 : 0) : clamp(0, (p - S2_AT[1] + 0.04) / 0.08, 1);
+        // on to your workout once it steps out, while the screen blurs
+        const b = rm ? (ph >= 4 ? 1 : 0) : clamp(0, (p - S2_AT[3]) / 0.07, 1);
         const y = start + (atGoal - start) * a - atGoal * b;
         m.style.translate = `0 ${y.toFixed(1)}px`;
+        // Where your goal sits in the chat right now: the plaque out of the
+        // chat lands there, and the 👀 gather around it.
+        const v = vis.current;
+        const g = goal.current;
+        const inChat = m.querySelector('.kp-plq-msg .kp-plq');
+        if (v && g && inChat) {
+          const vr = v.getBoundingClientRect();
+          const cr = inChat.getBoundingClientRect();
+          if (cr.width) {
+            g.style.setProperty('--lx', `${(cr.left + cr.width / 2 - vr.left - g.offsetLeft).toFixed(1)}px`);
+            g.style.setProperty('--ly', `${(cr.top + cr.height / 2 - vr.top - g.offsetTop).toFixed(1)}px`);
+            g.style.setProperty('--ls', (cr.width / (336 * z)).toFixed(4));
+            const e = eyes.current;
+            if (e) {
+              e.style.setProperty('--ex', `${(cr.left - vr.left).toFixed(1)}px`);
+              e.style.setProperty('--ey', `${(cr.top - vr.top).toFixed(1)}px`);
+              e.style.setProperty('--ew', `${cr.width.toFixed(1)}px`);
+              e.style.setProperty('--eh', `${cr.height.toFixed(1)}px`);
+            }
+          }
+        }
       }
       // The swirl fades in where the section meets the hero and out where it
       // meets the next one, so neither edge shows.
@@ -920,32 +1055,48 @@ function FutureYou() {
         <div className="kp-s2-pin" ref={pin}>
           <div className="kp-wrap kp-s2-stage">
             <div className="kp-s2-copy" ref={copy}>
-              {STEPS.map((s, k) => (
-                <div className={`kp-s2-step ${phase === k + 1 ? 'is-on' : ''}`} key={s.key}>
-                  <h3 className="kp-h3">{s.h}</h3>
-                  <p className="kp-lede">{s.p}</p>
+              {STEPS.map((s) => (
+                <div className={`kp-s2-step ${s.on.includes(phase) ? 'is-on' : ''}`} key={s.key}>
+                  <h3 className={`kp-h3 ${s.lines ? 'is-lines' : ''}`}>{s.h}</h3>
+                  <div className="kp-s2-sub">
+                    {s.p.map((t, j) => (
+                      <p className={`kp-lede ${s.p.length < 2 || phase === s.on[j] ? 'is-on' : ''}`} key={t}>{t}</p>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
             <div
               className="kp-s2-vis"
               role="img"
-              aria-label="A group chat called No Flake Zone. You post your goal, a plaque that reads I commit to 12 total workouts by 31 December. Three weeks later your run arrives in the chat on its own, from Apple Health: 42 minutes, 8 of 12 done. Then the round's leaderboard opens at the top of the chat."
+              aria-label="A group chat called No Flake Zone. You post your goal, a plaque that reads I commit to 12 total workouts by 31 December. On its back, what counts for you in round 1: high intensity for 35 minutes or more, mid to low intensity for 60 minutes or more, or 10,000 daily steps. The group sees it and reacts with 👀. Three weeks later your run arrives in the chat on its own, from Apple Health: 42 minutes, 8 of 12 done. Then the round's leaderboard opens at the top of the chat."
             >
-              <div aria-hidden="true">
+              <div aria-hidden="true" ref={vis}>
                 <div ref={dev}>
                   <Device className="kp-s2-dev">
-                    <Thread listRef={list} msgsRef={msgs} boardOpen={phase === 3} />
+                    <Thread listRef={list} msgsRef={msgs} boardOpen={phase === 5} seen={phase >= 3 ? 7 : 2} />
                   </Device>
                 </div>
-                <div className="kp-bo is-goal">
-                  <Plaque ref={plq} />
-                  <div className="kp-bo-tags">
+                <div className="kp-bo is-goal" ref={goal}>
+                  <div className="kp-turn" ref={turner}>
+                    <Plaque ref={plq} back={<PlaqueRules />} showBack={face === 'back'} />
+                  </div>
+                  <div className="kp-bo-tags is-front">
                     <span className="kp-xtag is-num"><i />A number</span>
                     <span className="kp-xtag is-by"><i />A deadline</span>
                   </div>
+                  <div className="kp-bo-tags is-back">
+                    <span className="kp-xtag is-round"><i />Set by you, each round</span>
+                    <span className="kp-xtag is-rows"><i />What counts as a workout</span>
+                  </div>
+                </div>
+                <div className="kp-eyes" ref={eyes}>
+                  {EYES.map((e, k) => (
+                    <i key={k} style={{ '--x': e.x, '--y': e.y, '--s': e.s, '--r': e.r, '--at': `${[0, 90, 160, 220, 270][k]}ms` }}><E>👀</E></i>
+                  ))}
                 </div>
                 <div className="kp-bo is-proof">
+                  <img className="kp-bo-pour" src={asset('img/pour-card.webp')} alt="" width="1000" height="1062" loading="lazy" />
                   <WorkoutCard {...MY_RUN} />
                   <div className="kp-bo-tags">
                     <span className="kp-xtag is-auto"><i />Posted for you</span>
@@ -965,37 +1116,38 @@ function FutureYou() {
 
 /* Who you start a chat with, and the names people give those chats, from the
    app's suggestion list ("skip" names left out). Each one's chat opens with
-   the kind of thing they'd say. */
+   the kind of thing they'd say about each other's workouts: the chat is for
+   showing up, never for planning. */
 const CIRCLES = [
   {
     who: 'Your partner',
     names: [['Sweathearts'], ['Boo Camp'], ['Netflix & Lift', '🍿'], ['Getting Hot Together']],
-    chat: [['Sam', 'Gym after work, then dinner?'], [null, <>Deal <E>❤️</E></>]],
+    chat: [['Sam', <>Two workouts ahead of you this week <E>😘</E></>], [null, <>Not for long <E>😤</E></>]],
   },
   {
     who: 'Someone you’ve been meaning to reach out to',
     names: [['Long Time No Gym'], ['An Excuse to Hang Out'], ['Cheaper Than Therapy', '🛋️']],
-    chat: [['Ria', 'It’s been way too long. Run on Saturday?'], [null, <>Yes! Coffee after <E>☕</E></>]],
+    chat: [['Ria', <>Three runs this week? Who are you <E>😂</E></>], [null, 'Someone with a goal now']],
   },
   {
     who: 'Your friend group',
     names: [['Hot Girl Walk Club', '🚶‍♀️'], ['Stride or Die', '🏃'], ['In Our Fit Era'], ['Beach Butt Committee', '🍑']],
-    chat: [['Kim', 'Who’s in for a 7am run tomorrow?'], ['Bea', 'Me. Even if it’s raining']],
+    chat: [['Kim', <>Bea, you’re last on the board <E>👀</E></>], ['Bea', <>Not after tonight <E>😤</E></>]],
   },
   {
     who: 'Your coworkers',
     names: [['Sweat Equity'], ['Skin in the Game'], ['The Show Up Club']],
-    chat: [['Tom', 'Spin class at lunch?'], [null, 'Booked us two bikes']],
+    chat: [['Tom', <>Spin at lunch, logged <E>✅</E></>], [null, <>Fine, I’m taking the stairs <E>😂</E></>]],
   },
   {
     who: 'Fellow dads',
     names: [['Dad Bod Exit Strategy'], ['Dad Bods Anonymous'], ['The Dadbod Redemption']],
-    chat: [['Leo', 'School run, then gym?'], [null, <>Already parked <E>💪</E></>]],
+    chat: [['Leo', <>Ran before the kids woke up <E>🌅</E></>], [null, <>Legend <E>🙌</E></>]],
   },
   {
     who: 'Your gym crush',
     names: [['Definitely Just Gym Friends'], ['Cardio & Chill'], ['Bae Watch']],
-    chat: [['Mia', 'Same time tomorrow?'], [null, <>Wouldn’t miss it <E>👀</E></>]],
+    chat: [['Mia', <>Saw your PR <E>👀</E></>], [null, <>Saw yours too <E>😏</E></>]],
   },
 ];
 const NAMES = CIRCLES.flatMap((c, k) => c.names.map(([n, e]) => ({ k, n, e })));

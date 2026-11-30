@@ -158,11 +158,15 @@ test('your workout is part of the chat scroll, and the separate Health section i
   setMatchMedia(wideOnly);
   const { container } = renderPage();
   const s2 = container.querySelector('.kp-s2');
-  expect(within(s2).getByRole('heading', { level: 3, name: /your workouts, in the chat\. automatically/i })).toBeInTheDocument();
+  expect(within(s2).getByRole('heading', { level: 3, name: /everybody’s workouts come with proof/i })).toBeInTheDocument();
+  // "with proof" is the emphasis
+  expect(s2.querySelector('.kp-em')).toHaveTextContent(/^with proof$/);
   expect(s2.querySelectorAll('.kp-scr-msgs .kp-wcard')).toHaveLength(1);
   expect(s2.querySelector('.kp-bo.is-proof .kp-wcard')).toHaveTextContent(/apple watch/i);
   expect(within(s2).getByText('From Apple Health')).toBeInTheDocument();
   expect(screen.queryByRole('heading', { level: 2, name: /your workouts/i })).toBeNull();
+  // the apps pour onto the workout itself, not into a section of their own
+  expect(s2.querySelector('.kp-bo.is-proof .kp-bo-pour')).not.toBeNull();
   expect(container.querySelector('.kp-pour, .kp-hcard')).toBeNull();
 });
 
@@ -180,7 +184,7 @@ const sizeThread = (container) => {
 };
 const shift = (msgs) => parseFloat(msgs.style.translate.split(' ')[1]);
 
-test('scrolling section 2: the thread reaches your goal as the phone pins, then the goal, your workout and the board take turns', () => {
+test('scrolling section 2: the thread reaches your goal as the phone pins, then the goal, its standards, the goal in the chat, your workout and the board take turns', () => {
   jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
   setMatchMedia(wideOnly);
   const { container } = renderPage();
@@ -202,15 +206,81 @@ test('scrolling section 2: the thread reaches your goal as the phone pins, then 
   expect(shift(msgs)).toBe(460);
   expect(s2.querySelector('.kp-hwidget')).not.toHaveClass('is-open');
 
-  // the workout steps out, and the thread has scrolled to it
-  scrollS2To(container, 0.5);
+  // the goal turns over to what counts; the thread holds still
+  scrollS2To(container, 0.3);
   expect(s2).toHaveClass('is-p2');
+  expect(shift(msgs)).toBe(460);
+
+  // the goal is back in the chat, for all to see
+  scrollS2To(container, 0.5);
+  expect(s2).toHaveClass('is-p3');
+  expect(shift(msgs)).toBe(460);
+  expect(s2.querySelector('.kp-hwidget')).not.toHaveClass('is-open');
+
+  // the workout steps out, and the thread has scrolled to it
+  scrollS2To(container, 0.7);
+  expect(s2).toHaveClass('is-p4');
   expect(shift(msgs)).toBe(0);
   expect(s2.querySelector('.kp-hwidget')).not.toHaveClass('is-open');
 
   scrollS2To(container, 0.9);
-  expect(s2).toHaveClass('is-p3');
+  expect(s2).toHaveClass('is-p5');
   expect(s2.querySelector('.kp-hwidget')).toHaveClass('is-open');
+});
+
+const stepOn = (s2) => s2.querySelector('.kp-s2-step.is-on');
+
+test('section 2 says what each phase shows: a specific goal, your standards, posted for all to see, with proof, on display', () => {
+  jest.useFakeTimers();
+  jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
+  setMatchMedia(wideOnly);
+  const { container } = renderPage();
+  const s2 = container.querySelector('.kp-s2');
+  const plaque = s2.querySelector('.kp-bo.is-goal .kp-plq');
+
+  scrollS2To(container, 0.2);
+  const goalStep = stepOn(s2);
+  expect(goalStep.querySelector('h3')).toHaveTextContent('A specific goal by a specific deadline');
+  expect(goalStep.querySelector('.kp-lede.is-on')).toHaveTextContent(/put off/);
+  expect(plaque).not.toHaveClass('is-back');
+  expect(within(s2.querySelector('.kp-bo.is-goal')).getByText('A deadline')).toBeInTheDocument();
+
+  // the plaque turns over to what counts, under the same heading
+  scrollS2To(container, 0.3);
+  expect(stepOn(s2)).toBe(goalStep);
+  expect(goalStep.querySelector('.kp-lede.is-on')).toHaveTextContent('You set your own standards, but you commit to them');
+  act(() => { jest.advanceTimersByTime(600); });
+  expect(plaque).toHaveClass('is-back');
+  expect(plaque).toHaveTextContent(/Round 1.*What counts for me.*High intensity.*35\+ min.*Mid to low intensity.*60\+ min.*Daily step count.*10,000\+/);
+  expect(within(s2.querySelector('.kp-bo.is-goal')).getByText('What counts as a workout')).toBeInTheDocument();
+
+  // back in the chat, face up, and the group has seen it
+  scrollS2To(container, 0.5);
+  act(() => { jest.advanceTimersByTime(600); });
+  expect(plaque).not.toHaveClass('is-back');
+  expect(stepOn(s2).querySelector('h3')).toHaveTextContent('Post it in the chat for all to see');
+  expect(stepOn(s2).querySelector('.kp-lede')).toHaveTextContent('It’s all about accountability');
+  expect(s2.querySelector('.kp-plq-react')).toHaveTextContent('👀 7');
+  expect(s2.querySelectorAll('.kp-eyes > i').length).toBeGreaterThan(2);
+
+  scrollS2To(container, 0.7);
+  expect(stepOn(s2).querySelector('h3')).toHaveTextContent('Everybody’s workouts come with proof');
+
+  // the aside is set apart for rhythm
+  scrollS2To(container, 0.9);
+  const board = stepOn(s2).querySelector('h3');
+  expect(board).toHaveTextContent('Everybody’s progress, or lack thereof, always on display');
+  expect(board.querySelector('.kp-soft')).toHaveTextContent(/^or lack thereof,$/);
+});
+
+test('with reduced motion the plaque shows its back at once, with no turn', () => {
+  jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
+  setMatchMedia(true);
+  const { container } = renderPage();
+  const plaque = container.querySelector('.kp-bo.is-goal .kp-plq');
+  scrollS2To(container, 0.3);
+  expect(plaque).toHaveClass('is-back');
+  expect(container.querySelector('.kp-turn').style.transform).toBe('');
 });
 
 test('a thread shorter than the screen hangs from the bottom of the list and does not scroll to the goal', () => {
@@ -224,6 +294,19 @@ test('a thread shorter than the screen hangs from the bottom of the list and doe
   expect(shift(msgs)).toBe(400);
   scrollS2To(container, 0.2);
   expect(shift(msgs)).toBe(160);
+});
+
+test('the chats in section 3 are about workouts people did, never about planning one', () => {
+  jest.useFakeTimers();
+  seeEverything();
+  const { container } = renderPage();
+  const lines = new Set();
+  for (let k = 0; k < 24; k += 1) {
+    container.querySelectorAll('.kp-s3 .kp-bub p').forEach((p) => lines.add(p.textContent));
+    act(() => { jest.advanceTimersByTime(2000); });
+  }
+  expect(lines.size).toBe(12);
+  lines.forEach((l) => expect(l).not.toMatch(/tomorrow|tonight\?|lunch\?|same time|saturday|7am|booked|after work|then gym|who’s in/i));
 });
 
 test('consistency shows a goal plaque per month, labelled by when, not a pacer', () => {
@@ -298,6 +381,8 @@ test('with reduced motion the goal holds still and the thread jumps instead of s
   scrollS2To(container, 0.2);
   expect(shift(msgs)).toBe(460);
   scrollS2To(container, 0.5);
+  expect(shift(msgs)).toBe(460);
+  scrollS2To(container, 0.7);
   expect(shift(msgs)).toBe(0);
   expect(plaque).toHaveTextContent('I commit to');
   expect(plaque.style.getPropertyValue('--rx')).toBe('0deg');
