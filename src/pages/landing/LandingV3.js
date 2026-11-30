@@ -463,32 +463,32 @@ function PlayPause({ paused, onToggle, what }) {
    reaction. The photos are ours, made in the manner of Nike's and Strava's
    campaigns (a bold grade, low wide angles, hard sun, backlight and haze,
    friends caught mid-laugh) and spread across sports so the page doesn't read
-   as a running app. They are tall frames like the photos on whatsapp.com, with
+   as a running app. The people are visibly fit and athletic, like theirs. They are tall frames like the photos on whatsapp.com, with
    the chat breaking out over the bottom left. x/y is the focus point kept in
    tighter crops. */
 const HERO_MS = 6000;
 const HERO = [
   {
-    key: 'tennis', alt: 'A woman lunging for a forehand on a public tennis court under a deep blue sky while her doubles partner laughs behind her', x: 50, y: 30,
+    key: 'tennis', alt: 'A woman lunging for a forehand on a public tennis court under a deep blue sky while her doubles partner laughs behind her', x: 50, y: 20,
     alarm: { day: 'Saturday', time: '7:30' },
     q: { who: 'Ana', text: 'Doubles at 8 on Saturday?', time: '21:12' },
     a: { text: <>Loser buys coffee <E>☕</E></>, time: '21:13' },
     r: <E>😂</E>,
   },
   {
-    key: 'lift', alt: 'A woman locking out a deadlift in a sunlit garage gym while her friend crouches beside the plates, cheering', x: 50, y: 10,
+    key: 'lift', alt: 'A woman locking out a deadlift in a sunlit garage gym while her friend crouches beside the plates, cheering', x: 50, y: 8,
     q: { who: 'Tom', text: 'Leg day at 6?', time: '16:40' },
     a: { text: 'Only if you spot me', time: '16:41' },
     r: <E>💪</E>,
   },
   {
-    key: 'yoga', alt: 'Three friends laughing as they roll up their yoga mats on a hilltop at sunrise', x: 50, y: 40,
+    key: 'yoga', alt: 'Three friends laughing as they roll up their yoga mats on a hilltop at sunrise', x: 50, y: 30,
     q: { who: 'Mia', text: 'Sunday flow at 9?', time: '8:12' },
     a: { text: <>Only if brunch after <E>🥞</E></>, time: '8:14' },
     r: <><E>😂</E> 2</>,
   },
   {
-    key: 'pilates', alt: 'Two friends laughing at each other mid-exercise on reformers in a bright Pilates studio', x: 50, y: 30,
+    key: 'pilates', alt: 'Two friends laughing at each other mid-exercise on reformers in a bright Pilates studio', x: 50, y: 25,
     q: { who: 'Kim', text: 'Reformer at 7 tomorrow?', time: '20:05' },
     a: { text: 'Booked us both in', time: '20:07' },
     r: <E>🔥</E>,
@@ -501,14 +501,14 @@ const HERO = [
    nothing of theirs is on the page. */
 export const HERO_SCENES = [
   {
-    key: 'run-coast', alt: 'Two friends laughing as they run toward the camera on a wet coastal road in the rain', x: 50, y: 28,
+    key: 'run-coast', alt: 'Two friends laughing as they run toward the camera on a wet coastal road in the rain', x: 50, y: 25,
     alarm: { day: 'Saturday', time: '7:30' },
     q: { who: 'Bea', text: 'Coast loop on Saturday?', time: '21:12' },
     a: { text: <>Even if it rains <E>🌧️</E></>, time: '21:13' },
     r: <E>😂</E>,
   },
   {
-    key: 'run-club', alt: 'A woman in a backwards cap leading a laughing city run club between brick warehouses', x: 60, y: 25,
+    key: 'run-club', alt: 'A woman in a backwards cap leading a laughing city run club between brick warehouses', x: 65, y: 22,
     q: { who: 'Dev', text: 'Run club at 7 tonight?', time: '16:40' },
     a: { text: 'Saving you a spot up front', time: '16:41' },
     r: <><E>🔥</E> 3</>,
@@ -520,7 +520,7 @@ export const HERO_SCENES = [
     r: <E>🙌</E>,
   },
   {
-    key: 'run-seawall', alt: 'A woman in a tangerine tracksuit running along a stone seawall under a cobalt sky', x: 50, y: 25,
+    key: 'run-seawall', alt: 'A woman in tangerine running kit sprinting along a stone seawall under a cobalt sky', x: 50, y: 25,
     q: { who: 'Sam', text: 'Did you get your run in?', time: '7:05' },
     a: { text: <>Seawall 5k before work <E>☀️</E></>, time: '7:06' },
     r: <E>👏</E>,
