@@ -88,7 +88,7 @@ test('the photos and chats advance on their own, and the pause buttons stop them
   jest.useFakeTimers();
   seeEverything();
   renderPage();
-  const dot = (k) => screen.getByRole('button', { name: `Show photo ${k} of 4` });
+  const dot = (k) => screen.getByRole('button', { name: `Show photo ${k} of 5` });
   expect(dot(1)).toHaveAttribute('aria-current', 'true');
   act(() => { jest.advanceTimersByTime(6100); });
   expect(dot(2)).toHaveAttribute('aria-current', 'true');
@@ -107,7 +107,7 @@ test('with reduced motion nothing advances on its own', () => {
   expect(screen.getByRole('button', { name: 'Play the photos' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Play the group names' })).toBeInTheDocument();
   act(() => { jest.advanceTimersByTime(20000); });
-  expect(screen.getByRole('button', { name: 'Show photo 1 of 4' })).toHaveAttribute('aria-current', 'true');
+  expect(screen.getByRole('button', { name: 'Show photo 1 of 5' })).toHaveAttribute('aria-current', 'true');
 });
 
 test('no headline, subtitle or body line ends with a full stop', () => {
@@ -239,11 +239,11 @@ test('the hero photos span several sports, not just running', () => {
   seeEverything();
   const { container } = renderPage();
   const alts = [];
-  for (let k = 1; k <= 4; k++) {
-    act(() => { screen.getByRole('button', { name: `Show photo ${k} of 4` }).click(); });
+  for (let k = 1; k <= 5; k++) {
+    act(() => { screen.getByRole('button', { name: `Show photo ${k} of 5` }).click(); });
     alts.push(container.querySelector('.kp-hero-card img.is-on').getAttribute('alt'));
   }
-  [/tennis/i, /deadlift/i, /yoga/i, /pilates/i].forEach((sport) => expect(alts.some((a) => sport.test(a))).toBe(true));
+  [/tennis/i, /gravel bikes/i, /deadlift/i, /yoga/i, /pilates/i].forEach((sport) => expect(alts.some((a) => sport.test(a))).toBe(true));
   expect(alts.filter((a) => /run/i.test(a))).toHaveLength(0);
 });
 

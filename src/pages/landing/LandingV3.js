@@ -476,6 +476,12 @@ const HERO = [
     r: <E>😂</E>,
   },
   {
+    key: 'cycle', alt: 'Four friends on gravel bikes riding toward the camera down a mountain valley road, two of them laughing', x: 50, y: 30,
+    q: { who: 'Leo', text: 'Gravel ride Sunday at 8?', time: '19:02' },
+    a: { text: 'Bringing the whole crew', time: '19:04' },
+    r: <><E>🙌</E> 3</>,
+  },
+  {
     key: 'lift', alt: 'A woman locking out a deadlift in a sunlit garage gym while her friend crouches beside the plates, cheering', x: 50, y: 8,
     q: { who: 'Tom', text: 'Leg day at 6?', time: '16:40' },
     a: { text: 'Only if you spot me', time: '16:41' },
