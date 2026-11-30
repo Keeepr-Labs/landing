@@ -608,8 +608,41 @@ html.kp-doc {
   line-height: 19px;
   font-weight: 600;
 }
+/* reactions come in one at a time: the first brings the pill, a new kind
+   pops in beside the others and the total ticks up */
+/* a workout shared with its app's screenshot is laid out as the app lays it
+   out: who on top, the data at the bottom, and the screenshot showing
+   between them, darker where the text sits */
+.kp-wcard.is-hero.is-shot .kp-wcard-in {
+  min-height: 222px;
+}
+.kp-wcard.is-shot .kp-devdata {
+  margin-top: auto;
+}
+.kp-wcard.is-shot .kp-wcard-shade {
+  background: linear-gradient(180deg, rgba(10, 8, 20, 0.8) 0%, rgba(10, 8, 20, 0.62) 24%, rgba(10, 8, 20, 0.16) 40%, rgba(10, 8, 20, 0.16) 52%, rgba(10, 8, 20, 0.72) 68%, rgba(10, 8, 20, 0.84) 100%);
+}
+.kp-wcard.is-shot.is-light .kp-wcard-shade {
+  background: linear-gradient(180deg, rgba(10, 8, 20, 0.84) 0%, rgba(10, 8, 20, 0.7) 24%, rgba(10, 8, 20, 0.3) 40%, rgba(10, 8, 20, 0.3) 52%, rgba(10, 8, 20, 0.78) 68%, rgba(10, 8, 20, 0.88) 100%);
+}
 .kp-ht-w .kp-react {
-  animation: kp-pop 0.35s var(--ease-out) 0.42s both;
+  animation: kp-pop 0.35s var(--ease-out) both;
+}
+.kp-ht-w .kp-react b {
+  font-variant-numeric: tabular-nums;
+}
+.kp-ht-w .kp-react .is-new {
+  display: inline-block;
+  animation: kp-tick 0.3s var(--ease-out) both;
+}
+.kp-ht-w .kp-react .kp-e.is-new {
+  animation-name: kp-pop;
+}
+@keyframes kp-tick {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
 }
 @keyframes kp-pop {
   from {
@@ -796,6 +829,24 @@ html.kp-doc {
     gap: 8px;
     font-size: 13px;
   }
+  /* and the screenshot stays behind the text, as on phones, so who posted
+     lands in view */
+  .kp-hero-thread {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48px);
+    mask-image: linear-gradient(to bottom, transparent, #000 48px);
+  }
+  .kp-wcard.is-hero.is-shot .kp-wcard-in {
+    min-height: 0;
+  }
+  .kp-wcard.is-hero.is-shot .kp-devdata {
+    margin-top: 8px;
+  }
+  .kp-wcard.is-hero.is-shot .kp-wcard-shade {
+    background: linear-gradient(180deg, rgba(10, 8, 20, 0.74) 0%, rgba(10, 8, 20, 0.6) 50%, rgba(10, 8, 20, 0.78) 100%);
+  }
+  .kp-wcard.is-hero.is-shot.is-light .kp-wcard-shade {
+    background: rgba(10, 8, 20, 0.84);
+  }
 }
 /* tablets: the same tall frame as desktop and phone, centred */
 @media (min-width: 600px) and (max-width: 999px) {
@@ -842,6 +893,8 @@ html.kp-doc {
     width: min(266px, 82%);
     height: 52%;
     bottom: 12px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 44px);
+    mask-image: linear-gradient(to bottom, transparent, #000 44px);
   }
   .kp-ht {
     gap: 8px;
@@ -854,6 +907,20 @@ html.kp-doc {
   }
   .kp-wcard.is-hero .kp-wcard-in {
     padding: 9px 11px 10px;
+  }
+  /* no room for the screenshot to show on its own here: it stays behind
+     the text, darker */
+  .kp-wcard.is-hero.is-shot .kp-wcard-in {
+    min-height: 0;
+  }
+  .kp-wcard.is-hero.is-shot .kp-devdata {
+    margin-top: 6px;
+  }
+  .kp-wcard.is-hero.is-shot .kp-wcard-shade {
+    background: linear-gradient(180deg, rgba(10, 8, 20, 0.74) 0%, rgba(10, 8, 20, 0.6) 50%, rgba(10, 8, 20, 0.78) 100%);
+  }
+  .kp-wcard.is-hero.is-shot.is-light .kp-wcard-shade {
+    background: rgba(10, 8, 20, 0.84);
   }
   .kp-wcard.is-hero .kp-wcard-over {
     font-size: 9px;
@@ -3052,6 +3119,7 @@ html.kp-doc {
   /* messages and names still change, by fading */
   .kp .kp-ht-m,
   .kp .kp-ht-w .kp-react,
+  .kp .kp-ht-w .kp-react .is-new,
   .kp-swap {
     animation: kp-fade 0.3s ease both;
   }

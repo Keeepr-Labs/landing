@@ -159,12 +159,14 @@ function Check() {
   );
 }
 
-/* NewWorkoutMessage: a square card of proof. The map is a run; other
-   workouts sit on the app's background2 pattern. */
-function WorkoutCard({ who = 'Kim', date = 'Dec 4', count = '8/12', source, duration, type, caption, reactions, map = true, compact = false, className = '' }) {
+/* NewWorkoutMessage: a square card of proof. `shot` is the screenshot shared
+   with it, from the workout app; the map is a run; other workouts sit on the
+   app's background2 pattern. */
+function WorkoutCard({ who = 'Kim', date = 'Dec 4', count = '8/12', source, duration, type, caption, reactions, map = true, shot, light = false, compact = false, className = '' }) {
+  const bg = shot || (map ? 'img/run-map.webp' : 'img/pattern.webp');
   return (
-    <div className={`kp-wcard ${compact ? 'is-compact' : ''} ${map ? 'is-map' : 'is-pattern'} ${className}`}>
-      <img className="kp-wcard-bg" src={asset(map ? 'img/run-map.webp' : 'img/pattern.webp')} alt="" loading="lazy" />
+    <div className={`kp-wcard ${compact ? 'is-compact' : ''} ${shot || map ? 'is-map' : 'is-pattern'} ${shot ? 'is-shot' : ''} ${light ? 'is-light' : ''} ${className}`}>
+      <img className="kp-wcard-bg" src={asset(bg)} alt="" loading={shot ? undefined : 'lazy'} />
       <div className="kp-wcard-shade" />
       <div className="kp-wcard-in">
         <div className="kp-wcard-top">
@@ -503,6 +505,8 @@ const E = ({ children }) => <span className="kp-e">{children}</span>;
    when the tab is hidden and while its element is off screen. */
 function useAutoplay(count, ms, ref) {
   const [i, setI] = useState(0);
+  // how long this slide stays: a number, or one per slide
+  const wait = typeof ms === 'function' ? ms(i) : ms;
   const [paused, setPaused] = useState(prefersReducedMotion);
   const [seen, setSeen] = useState(true);
   useEffect(() => {
@@ -520,9 +524,9 @@ function useAutoplay(count, ms, ref) {
       if (document.hidden) { t = setTimeout(tick, 500); return; }
       setI((v) => (v + 1) % count);
     };
-    t = setTimeout(tick, ms);
+    t = setTimeout(tick, wait);
     return () => clearTimeout(t);
-  }, [i, paused, seen, count, ms]);
+  }, [i, paused, seen, count, wait]);
   return { i, setI, paused, setPaused, running: !paused && seen };
 }
 
@@ -539,57 +543,99 @@ function PlayPause({ paused, onToggle, what }) {
 }
 
 /* The hero is one group chat over the photos. Each photo is a workout
-   someone just shared: their workout card lands in the thread, the group
-   reacts, and the leaderboard above it updates, the poster's count going up
-   and their row moving up a place. Nobody plans a session here; they post
-   what they did. The board ranks the way the app's does (GroupProgress): pace
-   first (everyone's round is 12 workouts with 9 days left), then workouts
-   done, and on a tie the latest post goes first. The six photos are the ones
-   Fernando picked on Nov 30, in his order, with every brand painted out (the
-   gym's wall banner, the patch on the runner's cap, the label on the rider's
-   helmet, the print and logo on the climber's clothes). x/y is the focus
-   point kept in tighter crops. */
-const HERO_MS = 6000;
+   someone just shared: their workout card lands in the thread, the
+   leaderboard above it updates (the poster's count goes up, and their row
+   climbs when it passes someone), and then the group talks about it: the
+   reactions on the card tick up one at a time, between replies. Nobody plans
+   a session here; they talk about what someone did. The board ranks the way
+   the app's does (GroupProgress): pace first (everyone's round is 12 workouts
+   with 9 days left), then workouts done, and on a tie the latest post goes
+   first. It leans on pace: you and two others in the green, two in the
+   yellow, one in the red, and the red one posts too. Reactions are the app's
+   five (REACTION_TYPES), shown in its order with their total. The six photos
+   are the ones Fernando picked on Nov 30, ride first (Nov 30, 19:22), with
+   every brand painted out (the gym's wall banner, the patch on the runner's
+   cap, the label on the rider's helmet, the print and logo on the climber's
+   clothes). The ride and the run carry their workout app's screenshot, from
+   the demo accounts' images (Keeepr-Labs/demo-assets), cropped clear of names;
+   their duration is the screenshot's. x/y is the focus point kept in tighter
+   crops; `light` marks a white screenshot, which needs a darker shade; `ms` is how long the photo stays; each chat entry lands `at` ms
+   after the photo comes in. */
 const HERO_GOAL = 12;
 const HERO_DAYS = 9;
-/* when, after a photo comes in, its workout lands, the board moves and a
-   friend replies */
-const HERO_AT = { card: 300, board: 1500, reply: 2300, firstBoard: 900 };
+/* when, after a photo comes in, its workout lands and the board moves; the
+   first photo waits a little longer for the page to come in */
+const HERO_AT = { card: 300, board: 1500, first: 900 };
+const REACT = { fire: '🔥', fist: '👊', clap: '👏', muscle: '💪', like: '👍' };
 
 export const HERO = {
-  // the board before the first post, top first
+  // the board before the first post
   board: [
-    { n: 'Ria', d: 7 }, { n: 'You', d: 7 }, { n: 'Mia', d: 5 },
-    { n: 'Bea', d: 5 }, { n: 'Kim', d: 4 }, { n: 'Leo', d: 3 },
+    { n: 'Ria', d: 9 }, { n: 'You', d: 8 }, { n: 'Mia', d: 8 },
+    { n: 'Leo', d: 7 }, { n: 'Bea', d: 6 }, { n: 'Kim', d: 4 },
   ],
   slides: [
     {
-      key: 'bench', alt: 'Your view from the bench after a set: a chalky hand on the pad, a towel over it and the barbell racked above, in a busy gym', x: 50, y: 50,
-      post: { who: 'You', date: 'Dec 6', duration: '52 min', type: 'Strength', caption: <>Morning lift done <E>💪</E></>, reactions: <><E>🔥</E><E>👊</E> 4</> },
-      reply: { who: 'Ria', text: <>Enjoy the top spot while it lasts <E>😂</E></>, time: '8:14' },
+      key: 'ride-forest', alt: 'Two friends riding road bikes side by side down a sunny forest road, seen from behind', x: 50, y: 35, ms: 8600,
+      post: { who: 'Leo', date: 'Dec 6', duration: '1h 15m', type: 'Cycling', shot: 'img/wk-ride.webp', caption: 'Early Sunday ride' },
+      chat: [
+        { at: 900, react: 'fire' },
+        { at: 2300, me: true, text: <>Huge ride <E>🔥</E></>, time: '11:02' },
+        { at: 2700, react: 'fist' },
+        { at: 3500, react: 'fire' },
+        { at: 4200, who: 'Ria', text: 'Where did you go? I’m joining the next one', time: '11:04' },
+        { at: 5700, who: 'Leo', text: <>Out to the coast and back <E>🌊</E></>, time: '11:06' },
+        { at: 6400, react: 'clap' },
+      ],
     },
     {
-      key: 'ride-forest', alt: 'Two friends riding road bikes side by side down a sunny forest road, seen from behind', x: 50, y: 35,
-      post: { who: 'Leo', date: 'Dec 6', duration: '2h 05m', type: 'Cycling', map: true, caption: 'Early Sunday ride', reactions: <><E>👊</E><E>🙌</E> 3</> },
-      reply: { me: true, text: <>Huge ride <E>🔥</E></>, time: '11:02' },
+      key: 'bench', alt: 'Your view from the bench after a set: a chalky hand on the pad, a towel over it and the barbell racked above, in a busy gym', x: 50, y: 50, ms: 6600,
+      post: { who: 'You', date: 'Dec 7', duration: '48 min', type: 'Strength', caption: <>Morning lift done <E>💪</E></> },
+      chat: [
+        { at: 900, react: 'muscle' },
+        { at: 2300, who: 'Ria', text: <>Enjoy the top spot while it lasts <E>😂</E></>, time: '8:14' },
+        { at: 2800, react: 'fire' },
+        { at: 3900, me: true, text: <>Come and get it <E>😏</E></>, time: '8:15' },
+      ],
     },
     {
-      key: 'run-rain', alt: 'A woman and a man laughing as they run in the rain on a hilltop road', x: 50, y: 30,
-      post: { who: 'Bea', date: 'Dec 6', duration: '41 min', type: 'Running', map: true, caption: <>Sunday run in the rain <E>🌧️</E></>, reactions: <><E>🔥</E><E>👊</E> 5</> },
+      key: 'run-rain', alt: 'A woman and a man laughing as they run in the rain on a hilltop road', x: 50, y: 30, ms: 6600,
+      post: { who: 'Bea', date: 'Dec 7', duration: '41 min', type: 'Running', shot: 'img/wk-run.webp', light: true, caption: <>Run in the rain <E>🌧️</E></> },
+      chat: [
+        { at: 900, react: 'fire' },
+        { at: 2000, react: 'clap' },
+        { at: 2600, who: 'Leo', text: <>In this weather? Respect <E>👏</E></>, time: '18:52' },
+        { at: 3900, who: 'Bea', text: 'Best one this week, honestly', time: '18:53' },
+      ],
     },
     {
-      key: 'core', alt: 'Two women mid back extension side by side on a gym floor, a dumbbell in front of them', x: 50, y: 50,
-      post: { who: 'Mia', date: 'Dec 7', duration: '30 min', type: 'Core Training', caption: 'Core class, done', reactions: <><E>💪</E><E>🔥</E> 3</> },
-      reply: { who: 'Bea', text: <>Strong start to the week <E>🙌</E></>, time: '7:48' },
+      key: 'core', alt: 'Two women mid back extension side by side on a gym floor, a dumbbell in front of them', x: 50, y: 50, ms: 5600,
+      post: { who: 'Mia', date: 'Dec 8', duration: '30 min', type: 'Core Training', caption: 'Core class, done' },
+      chat: [
+        { at: 900, react: 'muscle' },
+        { at: 2300, who: 'Bea', text: <>Strong start to the day <E>🙌</E></>, time: '7:48' },
+        { at: 2900, react: 'fire' },
+      ],
     },
     {
-      key: 'ring', alt: 'Close up of hands squeezing a Pilates ring, sitting on a reformer by a bright window', x: 50, y: 50,
-      post: { who: 'Kim', date: 'Dec 7', duration: '50 min', type: 'Pilates', caption: 'Reformer this morning', reactions: <><E>🔥</E> 4</> },
+      key: 'ring', alt: 'Close up of hands squeezing a Pilates ring, sitting on a reformer by a bright window', x: 50, y: 50, ms: 6400,
+      post: { who: 'Kim', date: 'Dec 8', duration: '50 min', type: 'Pilates', caption: 'Reformer this morning' },
+      chat: [
+        { at: 900, react: 'clap' },
+        { at: 2300, who: 'Mia', text: <>Let’s go Kim <E>🙌</E></>, time: '10:21' },
+        { at: 2800, react: 'fire' },
+        { at: 3800, who: 'Kim', text: <>Catching up <E>😤</E></>, time: '10:24' },
+      ],
     },
     {
-      key: 'climb', alt: 'A woman smiling as she hangs off the holds of an indoor bouldering wall', x: 50, y: 50,
-      post: { who: 'Ria', date: 'Dec 7', duration: '1h 10m', type: 'Climbing', caption: <>Back on the green <E>🟢</E></>, reactions: <><E>👊</E><E>🔥</E> 5</> },
-      reply: { me: true, text: <>Fine, it’s yours <E>😤</E></>, time: '18:31' },
+      key: 'climb', alt: 'A woman smiling as she hangs off the holds of an indoor bouldering wall', x: 50, y: 50, ms: 6400,
+      post: { who: 'Ria', date: 'Dec 8', duration: '1h 10m', type: 'Climbing', caption: <>Back on the green <E>🟢</E></> },
+      chat: [
+        { at: 900, react: 'fist' },
+        { at: 2300, me: true, text: <>Fine, it’s yours <E>😤</E></>, time: '18:31' },
+        { at: 2800, react: 'fire' },
+        { at: 3900, who: 'Ria', text: <>For now <E>😂</E></>, time: '18:32' },
+      ],
     },
   ],
 };
@@ -600,27 +646,47 @@ export const HERO = {
    nothing of theirs is on the page. */
 export const HERO_SCENES = {
   board: [
-    { n: 'You', d: 9 }, { n: 'Ria', d: 7 }, { n: 'Bea', d: 7 },
-    { n: 'Sam', d: 5 }, { n: 'Dev', d: 5 },
+    { n: 'You', d: 9 }, { n: 'Ria', d: 8 }, { n: 'Bea', d: 7 },
+    { n: 'Sam', d: 6 }, { n: 'Dev', d: 4 },
   ],
   slides: [
     {
-      key: 'run-coast', alt: 'A man and a woman laughing as they run toward the camera on a wet coastal road in the rain', x: 50, y: 27,
-      post: { who: 'Bea', date: 'Dec 6', duration: '48 min', type: 'Running', map: true, caption: <>Coast loop, even in the rain <E>🌧️</E></>, reactions: <><E>🔥</E><E>👊</E> 3</> },
-      reply: { me: true, text: <>Respect <E>🙌</E></>, time: '9:12' },
+      key: 'run-coast', alt: 'A man and a woman laughing as they run toward the camera on a wet coastal road in the rain', x: 50, y: 27, ms: 6600,
+      post: { who: 'Bea', date: 'Dec 6', duration: '41 min', type: 'Running', shot: 'img/wk-run.webp', light: true, caption: <>Coast loop, even in the rain <E>🌧️</E></> },
+      chat: [
+        { at: 900, react: 'fire' },
+        { at: 2300, me: true, text: <>Respect <E>🙌</E></>, time: '9:12' },
+        { at: 2800, react: 'fist' },
+        { at: 3900, who: 'Bea', text: <>Worth every puddle <E>😂</E></>, time: '9:14' },
+      ],
     },
     {
-      key: 'run-club', alt: 'A woman in a backwards cap leading a laughing city run club between brick warehouses', x: 65, y: 22,
-      post: { who: 'Dev', date: 'Dec 6', duration: '35 min', type: 'Running', map: true, caption: 'Run club, done', reactions: <><E>🔥</E> 2</> },
+      key: 'run-club', alt: 'A woman in a backwards cap leading a laughing city run club between brick warehouses', x: 65, y: 22, ms: 5600,
+      post: { who: 'Dev', date: 'Dec 6', duration: '37 min', type: 'Running', shot: 'img/wk-run2.webp', light: true, caption: 'Run club, done' },
+      chat: [
+        { at: 900, react: 'clap' },
+        { at: 2300, who: 'Ria', text: <>Look at you go, Dev <E>🙌</E></>, time: '19:40' },
+        { at: 2800, react: 'fire' },
+      ],
     },
     {
-      key: 'run-forest', alt: 'A man and a woman chatting as they run away from the camera down a curving forest road', x: 50, y: 45,
-      post: { who: 'Ria', date: 'Dec 7', duration: '1h 32m', type: 'Running', map: true, caption: 'Long one in the woods', reactions: <><E>👊</E><E>🔥</E> 4</> },
-      reply: { who: 'Sam', text: <>Show off <E>😂</E></>, time: '10:40' },
+      key: 'run-forest', alt: 'A man and a woman chatting as they run away from the camera down a curving forest road', x: 50, y: 45, ms: 6600,
+      post: { who: 'Ria', date: 'Dec 7', duration: '1h 32m', type: 'Running', map: true, caption: 'Long one in the woods' },
+      chat: [
+        { at: 900, react: 'fist' },
+        { at: 2300, who: 'Sam', text: <>Show off <E>😂</E></>, time: '10:40' },
+        { at: 2800, react: 'fire' },
+        { at: 3900, who: 'Ria', text: <>Jealous? <E>😏</E></>, time: '10:41' },
+      ],
     },
     {
-      key: 'run-seawall', alt: 'A man in a white singlet sprinting along a stone seawall under a cobalt sky', x: 50, y: 25,
-      post: { who: 'Sam', date: 'Dec 7', duration: '26 min', type: 'Running', map: true, caption: <>Seawall 5k before work <E>☀️</E></>, reactions: <><E>👏</E> 3</> },
+      key: 'run-seawall', alt: 'A man in a white singlet sprinting along a stone seawall under a cobalt sky', x: 50, y: 25, ms: 5600,
+      post: { who: 'Sam', date: 'Dec 7', duration: '26 min', type: 'Running', caption: <>Seawall 5k before work <E>☀️</E></> },
+      chat: [
+        { at: 900, react: 'clap' },
+        { at: 2300, who: 'Bea', text: <>Early bird <E>🐦</E></>, time: '7:31' },
+        { at: 2800, react: 'fire' },
+      ],
     },
   ],
 };
@@ -713,30 +779,62 @@ function useThreadScroll(listRef, lastId) {
   useEffect(() => () => anim.current && anim.current.cancel(), []);
 }
 
+/* A photo's moment, in order: its workout lands, the board moves, then the
+   chat (reactions and replies) as written. The first photo's waits for the
+   page to come in. */
+function heroEvents(sl, first) {
+  const off = first ? HERO_AT.first : 0;
+  return [
+    { at: HERO_AT.card, kind: 'card' },
+    { at: HERO_AT.board + off, kind: 'board' },
+    ...sl.chat.map((e, j) => ({ ...e, j, at: e.at + off, kind: e.react ? 'react' : 'msg' })),
+  ].sort((a, b) => a.at - b.at);
+}
+const heroMs = (sl, first) => sl.ms + (first ? HERO_AT.first : 0);
+
+/* The card's reactions, as the app shows them: each kind used, in its order,
+   then the total. A new kind pops in and the total ticks; the first one
+   arrives with the pill itself. */
+function HeroReacts({ list }) {
+  const used = Object.keys(REACT).filter((t) => list.includes(t));
+  const more = list.length > 1;
+  return (
+    <>
+      {used.map((t) => <span key={t} className={`kp-e ${more ? 'is-new' : ''}`}>{REACT[t]}</span>)}
+      <b key={list.length} className={more ? 'is-new' : ''}>{list.length}</b>
+    </>
+  );
+}
+
 function Hero({ hero = HERO }) {
   const { slides } = hero;
   const ref = useRef(null);
   const listRef = useRef(null);
-  const { i, setI, paused, setPaused, running } = useAutoplay(slides.length, HERO_MS, ref);
-  // how far the current photo's moment has got: 0 photo only, 1 workout
-  // posted, 2 board updated, 3 a friend replied. Kept with the photo it
-  // belongs to, so a new photo never shows the last one's moment for a frame.
+  const { i, setI, paused, setPaused, running } = useAutoplay(slides.length, (k) => heroMs(slides[k], k === 0), ref);
+  // how far the current photo's moment has got: the number of its events
+  // (heroEvents) that have happened. Kept with the photo it belongs to, so a
+  // new photo never shows the last one's moment for a frame.
   const rm = prefersReducedMotion();
-  const [moment, setMoment] = useState({ i, beat: rm ? 3 : 0 });
-  const beat = moment.i === i ? moment.beat : rm ? 3 : 0;
+  const evs = heroEvents(slides[i], i === 0);
+  const [moment, setMoment] = useState({ i, n: rm ? evs.length : 0 });
+  const n = moment.i === i ? moment.n : rm ? evs.length : 0;
   useEffect(() => {
-    if (prefersReducedMotion()) { setMoment({ i, beat: 3 }); return undefined; }
-    const first = i === 0;
-    const ts = [
-      setTimeout(() => setMoment({ i, beat: 1 }), HERO_AT.card),
-      setTimeout(() => setMoment({ i, beat: 2 }), HERO_AT.board + (first ? HERO_AT.firstBoard : 0)),
-      setTimeout(() => setMoment({ i, beat: 3 }), HERO_AT.reply + (first ? HERO_AT.firstBoard : 0)),
-    ];
+    const list = heroEvents(slides[i], i === 0);
+    if (prefersReducedMotion()) { setMoment({ i, n: list.length }); return undefined; }
+    const ts = list.map((e, k) => setTimeout(() => setMoment({ i, n: k + 1 }), e.at));
     return () => ts.forEach(clearTimeout);
-  }, [i]);
+  }, [i, slides]);
+
+  // the screenshots on the cards load with the photos, so no card lands bare
+  useEffect(() => {
+    slides.forEach((sl) => { if (sl.post.shot && typeof Image !== 'undefined') new Image().src = asset(sl.post.shot); });
+  }, [slides]);
 
   const cur = slides[i];
-  const { rows } = heroStanding(hero, beat >= 2 ? i + 1 : i);
+  const fired = evs.slice(0, n);
+  const posted = fired.some((e) => e.kind === 'card');
+  const boarded = fired.some((e) => e.kind === 'board');
+  const { rows } = heroStanding(hero, boarded ? i + 1 : i);
   const after = heroStanding(hero, i + 1).d;
 
   // The thread keeps going when the photos loop: the photos so far, oldest
@@ -746,10 +844,10 @@ function Hero({ hero = HERO }) {
   if (!hist.current || hist.current.i !== i) {
     const h = hist.current;
     if (h && (h.i + 1) % slides.length === i) {
-      hist.current = { i, n: h.n + 1, seq: [...h.seq, { v: h.n, k: i }].slice(-4) };
+      hist.current = { i, n: h.n + 1, seq: [...h.seq, { v: h.n, k: i }].slice(-3) };
     } else {
       const base = h ? h.n : 0;
-      hist.current = { i, n: base + i + 1, seq: slides.slice(0, i + 1).map((_, k) => ({ v: base + k, k })).slice(-4) };
+      hist.current = { i, n: base + i + 1, seq: slides.slice(0, i + 1).map((_, k) => ({ v: base + k, k })).slice(-3) };
     }
   }
   const { seq } = hist.current;
@@ -757,12 +855,14 @@ function Hero({ hero = HERO }) {
   const msgs = [];
   seq.forEach(({ v, k }) => {
     const sl = slides[k];
-    if (v === curV && beat < 1) return;
-    msgs.push({ id: `${v}-w`, k, v, kind: 'w', sl });
-    if (sl.reply && (v < curV || beat >= 3)) msgs.push({ id: `${v}-r`, k, v, kind: 'r', sl });
+    const live = v === curV;
+    if (live && !posted) return;
+    const chat = live ? fired.filter((e) => e.kind === 'react' || e.kind === 'msg') : sl.chat.map((e, j) => ({ ...e, j }));
+    msgs.push({ id: `${v}-w`, k, v, kind: 'w', sl, reacts: chat.filter((e) => e.react).map((e) => e.react) });
+    chat.forEach((e) => { if (!e.react) msgs.push({ id: `${v}-c${e.j}`, k, v, kind: 'r', e }); });
   });
   // a few more than fit, so the oldest leaves out of sight above the fade
-  const shown = msgs.slice(-6);
+  const shown = msgs.slice(-8);
   useThreadScroll(listRef, msgs.length ? msgs[msgs.length - 1].id : null);
 
   return (
@@ -799,7 +899,7 @@ function Hero({ hero = HERO }) {
           </div>
 
           <div className="kp-hero-chat" aria-hidden="true">
-            <HeroBoard rows={rows} poster={beat >= 2 ? cur.post.who : null} on={i > 0 || beat >= 1} />
+            <HeroBoard rows={rows} poster={boarded ? cur.post.who : null} on={i > 0 || posted} />
             <div className="kp-hero-thread">
               <div className="kp-ht" ref={listRef}>
                 {shown.map((m) => (m.kind === 'w' ? (
@@ -808,12 +908,13 @@ function Hero({ hero = HERO }) {
                       {...m.sl.post}
                       map={!!m.sl.post.map}
                       count={`${m.v === curV ? after[m.sl.post.who] : heroStanding(hero, m.k + 1).d[m.sl.post.who]}/${HERO_GOAL}`}
+                      reactions={m.reacts.length ? <HeroReacts list={m.reacts} /> : null}
                       className="is-hero"
                     />
                   </div>
                 ) : (
-                  <div key={m.id} className={`kp-ht-m ${m.sl.reply.me ? 'is-me' : ''}`}>
-                    <HeroBub who={m.sl.reply.who} me={m.sl.reply.me} time={m.sl.reply.time}>{m.sl.reply.text}</HeroBub>
+                  <div key={m.id} className={`kp-ht-m ${m.e.me ? 'is-me' : ''}`}>
+                    <HeroBub who={m.e.who} me={m.e.me} time={m.e.time}>{m.e.text}</HeroBub>
                   </div>
                 )))}
               </div>
@@ -832,7 +933,7 @@ function Hero({ hero = HERO }) {
                   aria-label={`Show photo ${k + 1} of ${slides.length}`}
                   aria-current={k === i ? 'true' : undefined}
                 >
-                  <i style={{ animationDuration: `${HERO_MS}ms` }} />
+                  <i style={{ animationDuration: `${heroMs(s, k === 0)}ms` }} />
                 </button>
               ))}
             </div>
