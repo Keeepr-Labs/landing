@@ -503,7 +503,9 @@ function HeroBub({ who, me, children, time, className = '', style }) {
   );
 }
 
-function Hero() {
+/* photos: optional per-slide swaps ({ src, alt, x, w, h }) for comparing
+   other photography in the same hero; everything else stays as it is. */
+function Hero({ photos }) {
   const ref = useRef(null);
   const { i, setI, paused, setPaused, running } = useAutoplay(HERO.length, HERO_MS, ref);
   return (
@@ -521,22 +523,25 @@ function Hero() {
 
         <div className="kp-hero-media" data-reveal="tile" style={at(160)}>
           <div className="kp-hero-card">
-            {HERO.map((s, k) => (
-              <img
-                key={s.key}
-                className={k === i ? 'is-on' : ''}
-                src={asset(`hero/${s.key}.webp`)}
-                style={{ objectPosition: `${s.x}% 50%` }}
-                srcSet={`${asset(`hero/${s.key}-sm.webp`)} 960w, ${asset(`hero/${s.key}.webp`)} 1536w`}
-                sizes="(min-width: 1000px) 56vw, 100vw"
-                width="1536"
-                height="1024"
-                alt={k === i ? s.alt : ''}
-                aria-hidden={k === i ? undefined : 'true'}
-                fetchPriority={k === 0 ? 'high' : undefined}
-                loading={k < 2 ? 'eager' : 'lazy'}
-              />
-            ))}
+            {HERO.map((s, k) => {
+              const ph = photos && photos[k];
+              return (
+                <img
+                  key={s.key}
+                  className={k === i ? 'is-on' : ''}
+                  src={ph ? ph.src : asset(`hero/${s.key}.webp`)}
+                  style={{ objectPosition: `${ph ? ph.x : s.x}% ${ph && ph.y != null ? ph.y : 50}%` }}
+                  srcSet={ph ? undefined : `${asset(`hero/${s.key}-sm.webp`)} 960w, ${asset(`hero/${s.key}.webp`)} 1536w`}
+                  sizes={ph ? undefined : '(min-width: 1000px) 56vw, 100vw'}
+                  width={ph ? ph.w : 1536}
+                  height={ph ? ph.h : 1024}
+                  alt={k === i ? (ph ? ph.alt : s.alt) : ''}
+                  aria-hidden={k === i ? undefined : 'true'}
+                  fetchPriority={k === 0 ? 'high' : undefined}
+                  loading={k < 2 ? 'eager' : 'lazy'}
+                />
+              );
+            })}
           </div>
 
           <div className="kp-hero-chats" aria-hidden="true">
@@ -1024,8 +1029,18 @@ function Footer() {
   );
 }
 
-export default function LandingV3() {
+export default function LandingV3({ heroPhotos, noindex = false } = {}) {
   const root = useRef(null);
+
+  // review-only variants stay out of search results
+  useEffect(() => {
+    if (!noindex) return undefined;
+    const m = document.createElement('meta');
+    m.name = 'robots';
+    m.content = 'noindex, nofollow';
+    document.head.appendChild(m);
+    return () => m.remove();
+  }, [noindex]);
 
   useEffect(() => {
     document.documentElement.classList.add('kp-doc');
@@ -1079,7 +1094,7 @@ export default function LandingV3() {
     <div className="kp" ref={root}>
       <Nav />
       <main>
-        <Hero />
+        <Hero photos={heroPhotos} />
         <FutureYou />
         <Social />
         <Health />
