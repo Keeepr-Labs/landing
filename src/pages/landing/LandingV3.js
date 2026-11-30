@@ -953,6 +953,8 @@ function Hero({ hero = HERO }) {
    for everyone to see, then your workout steps out, then the round's board
    opens. */
 const S2_AT = [0.05, 0.24, 0.42, 0.6, 0.79];
+/* the pour image's height over its width (pour-card.webp, 1120 x 1190) */
+const POUR_RATIO = 1190 / 1120;
 
 /* No Flake Zone, oldest first: last month ends, the new round starts, you
    post your goal, and three weeks later your workout lands on its own. The
@@ -1085,6 +1087,41 @@ function FutureYou() {
         pb = Math.max(34, hidden / ((pw * 0.924) / 393) + 16);
       }
       pinEl.style.setProperty('--chat-pb', `${Math.round(pb)}px`);
+      // On phones your workout sits low, half under the copy when it has to,
+      // so the apps pouring in through Apple Health fit above it in full and
+      // larger than the card. The pour's faded top may tuck under the
+      // header's edge.
+      const proof = pinEl.querySelector('.kp-bo.is-proof');
+      if (!wide && copy.current && proof && proof.offsetParent) {
+        const cb = proof.offsetParent.getBoundingClientRect().top - pinEl.getBoundingClientRect().top;
+        const top0 = 60;
+        const copyTop = vh - copy.current.offsetHeight;
+        const room = copyTop - top0;
+        const cw = clamp(190, room * 0.58, 270);
+        const pourFor = (vis) => (room - cw * vis + 6) / POUR_RATIO;
+        let vis = 0.85;
+        if (pourFor(vis) < cw * 1.25) vis = clamp(0.5, (room + 6 - POUR_RATIO * 1.25 * cw) / cw, 0.85);
+        pinEl.style.setProperty('--pcz', (cw / (336 * z)).toFixed(4));
+        pinEl.style.setProperty('--ptop', `${Math.round(copyTop - cw * vis + cw / 2 - cb)}px`);
+        pinEl.style.setProperty('--ppw', `${Math.round(Math.min(cw * 1.3, pourFor(vis)))}px`);
+      }
+      // On wide screens your workout sits low in the phone, a little smaller
+      // than the plaque, so the pour fits between it and the header in full.
+      if (wide && dev.current && proof && proof.offsetParent) {
+        const pinTop = pinEl.getBoundingClientRect().top;
+        const cb = proof.offsetParent.getBoundingClientRect().top - pinTop;
+        const devBottom = dev.current.getBoundingClientRect().bottom - pinTop;
+        const card = proof.querySelector('.kp-wcard');
+        const ratio = card && card.offsetWidth ? card.offsetHeight / card.offsetWidth : 1;
+        const cz = 0.78;
+        const cw = 336 * z * cz;
+        const ch = cw * ratio;
+        const cardTop = Math.min(devBottom - 18, vh - 24) - ch;
+        pinEl.style.setProperty('--pcz', String(cz));
+        pinEl.style.setProperty('--ptop', `${Math.round(cardTop + ch / 2 - cb)}px`);
+        pinEl.style.setProperty('--pdy', '0px');
+        pinEl.style.setProperty('--ppw', `${Math.round(Math.min(cw * 1.3, (cardTop + 6 - 84) / POUR_RATIO))}px`);
+      }
     };
     const update = () => {
       raf = 0;
@@ -1174,7 +1211,7 @@ function FutureYou() {
       </div>
       <div className="kp-wrap kp-s2-head">
         <h2 className="kp-h2" id="s2-h" data-reveal>
-          <span>In your head, it’s a plan.</span> <span>In a group chat, it’s a commitment</span>
+          <span>In your head, it’s a plan.</span> <span>In the group chat, it’s a commitment</span>
         </h2>
       </div>
 
@@ -1289,6 +1326,77 @@ const CIRCLES = [
 const NAMES = CIRCLES.flatMap((c, k) => c.names.map(([n, e]) => ({ k, n, e })));
 const NAME_MS = 2000;
 
+/* The field of 💬 behind section 3: the depth field from the onboarding's
+   "You only need one person" screen (design lab APX8, the one v10 picked: the
+   💬 emoji, 40% facing the other way). Bubbles drift up; one depth per bubble
+   sets its size, blur, opacity, speed and sway, so the far ones are small,
+   soft and slow and the near ones large, sharp and quick, and blur comes in
+   four steps with the nearest left sharp. Here each one is a pair facing each
+   other (the 💬💬 of the paywall's "shared side quest" row), two people
+   talking. Same seed as the lab. With reduced motion they hold still. */
+function mulberry32(a) {
+  let s = a;
+  return () => {
+    s = (s + 0x6D2B79F5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const FIELD_PLANES = [{ blur: 6, zmax: 0.25 }, { blur: 3.2, zmax: 0.5 }, { blur: 1.4, zmax: 0.75 }, { blur: 0, zmax: 1.01 }];
+const FIELD = (() => {
+  const rnd = mulberry32(20260825);
+  return Array.from({ length: 30 }, () => {
+    const r = rnd();
+    const z = r * r; // more far than near, so it reads as a space receding
+    const swd = 17 + rnd() * 16;
+    const x = 8 + rnd() * 84; // never cut by the edge
+    const flip = rnd() < 0.4;
+    const phase = rnd();
+    const swPhase = rnd();
+    return {
+      z, x, flip, phase, swd, swPhase,
+      s: 0.34 + 0.66 * z,
+      op: 0.16 + 0.4 * z,
+      dur: 58 - 40 * z,
+      sway: 5 + 20 * z,
+      blur: FIELD_PLANES.find((pl) => z < pl.zmax).blur,
+    };
+  });
+})();
+
+function BubbleField() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(([e]) => el.style.setProperty('--travel', `${Math.round(e.contentRect.height + 180)}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div className="kp-dfz" ref={ref} aria-hidden="true">
+      {FIELD.map((b, k) => (
+        <div
+          key={k}
+          className="kp-dfz-b"
+          style={{ left: `${b.x.toFixed(2)}%`, '--sy': b.phase.toFixed(3), animationDuration: `${b.dur.toFixed(1)}s`, animationDelay: `${(-b.phase * b.dur).toFixed(1)}s`, zIndex: Math.round(b.z * 100) }}
+        >
+          <div className="kp-dfz-s" style={{ '--sw': `${b.sway.toFixed(1)}px`, animationDuration: `${b.swd.toFixed(1)}s`, animationDelay: `${(-b.swPhase * b.swd).toFixed(1)}s` }}>
+            <div
+              className="kp-dfz-a"
+              style={{ transform: `scale(${(b.flip ? -b.s : b.s).toFixed(3)}, ${b.s.toFixed(3)})`, opacity: b.op.toFixed(3), filter: b.blur ? `blur(${b.blur}px)` : undefined }}
+            >
+              <span className="kp-e">💬</span>
+              <span className="kp-e">💬</span>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /* A real phone, close up and cropped under its first messages: who the chat
    is with, then the names people give it. Both change on their own; with
    reduced motion they hold still. */
@@ -1313,7 +1421,7 @@ function Social() {
 
   return (
     <section className={`kp-s3 kp-sheet ${running ? 'is-running' : ''}`} aria-labelledby="s3-h" ref={ref}>
-      <div className="kp-s3-grid" aria-hidden="true" />
+      <BubbleField />
       <div className="kp-wrap kp-center">
         <h2 className="kp-h2" id="s3-h" data-reveal>It’s all about who’s in the chat with you</h2>
       </div>

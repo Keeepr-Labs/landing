@@ -93,6 +93,32 @@ test('section 3 is a real phone, close up: who the chat is with, then the names 
   expect(within(s3).queryByRole('button')).toBeNull();
 });
 
+test('behind section 3, chat bubbles rise in facing pairs, at different depths, out of the way of screen readers', () => {
+  seeEverything();
+  renderPage();
+  const s3 = screen.getByRole('heading', { level: 2, name: /who’s in the chat with you/i }).closest('section');
+  expect(s3.querySelector('.kp-s3-grid')).toBeNull();
+  const field = s3.querySelector('.kp-dfz');
+  expect(field).toHaveAttribute('aria-hidden', 'true');
+  const pairs = [...field.querySelectorAll('.kp-dfz-a')];
+  expect(pairs.length).toBeGreaterThanOrEqual(24);
+  // each one is two bubbles, one facing the other, like a thread
+  pairs.forEach((p) => expect(p.textContent).toBe('💬💬'));
+  // nearer ones are bigger and sharper; the far ones blur
+  const scales = pairs.map((p) => Math.abs(parseFloat(p.style.transform.match(/scale\((-?[\d.]+)/)[1])));
+  expect(Math.max(...scales) - Math.min(...scales)).toBeGreaterThan(0.3);
+  expect(pairs.some((p) => /blur\(/.test(p.style.filter))).toBe(true);
+  expect(pairs.some((p) => !p.style.filter || p.style.filter === 'none')).toBe(true);
+  // some pairs face the other way
+  expect(pairs.some((p) => /scale\(-/.test(p.style.transform))).toBe(true);
+});
+
+test('the plan line says the group chat, not a group chat', () => {
+  renderPage();
+  expect(screen.getByText('In the group chat, it’s a commitment')).toBeInTheDocument();
+  expect(screen.queryByText(/In a group chat/)).toBeNull();
+});
+
 test('the photos and chats advance on their own, and the pause buttons stop them', () => {
   jest.useFakeTimers();
   seeEverything();
