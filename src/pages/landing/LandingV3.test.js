@@ -243,7 +243,7 @@ test('section 2 says what each phase shows: a specific goal, your standards, pos
   expect(goalStep.querySelector('h3')).toHaveTextContent('A specific goal by a specific deadline');
   expect(goalStep.querySelector('.kp-lede.is-on')).toHaveTextContent(/put off/);
   expect(plaque).not.toHaveClass('is-back');
-  expect(within(s2.querySelector('.kp-bo.is-goal')).getByText('A deadline')).toBeInTheDocument();
+  expect(within(s2.querySelector('.kp-bo.is-goal')).getByText('An explicit deadline')).toBeInTheDocument();
 
   // the plaque turns over to what counts, under the same heading
   scrollS2To(container, 0.3);
@@ -252,16 +252,20 @@ test('section 2 says what each phase shows: a specific goal, your standards, pos
   act(() => { jest.advanceTimersByTime(600); });
   expect(plaque).toHaveClass('is-back');
   expect(plaque).toHaveTextContent(/Round 1.*What counts for me.*High intensity.*35\+ min.*Mid to low intensity.*60\+ min.*Daily step count.*10,000\+/);
-  expect(within(s2.querySelector('.kp-bo.is-goal')).getByText('What counts as a workout')).toBeInTheDocument();
+  expect(within(s2.querySelector('.kp-bo.is-goal')).getByText('What you count as a workout')).toBeInTheDocument();
 
   // back in the chat, face up, and the group has seen it
   scrollS2To(container, 0.5);
   act(() => { jest.advanceTimersByTime(600); });
   expect(plaque).not.toHaveClass('is-back');
-  expect(stepOn(s2).querySelector('h3')).toHaveTextContent('Post it in the chat for all to see');
+  expect(stepOn(s2).querySelector('h3')).toHaveTextContent('Posted in the chat for all to see');
   expect(stepOn(s2).querySelector('.kp-lede')).toHaveTextContent('It’s all about accountability');
   expect(s2.querySelector('.kp-plq-react')).toHaveTextContent('👀 7');
-  expect(s2.querySelectorAll('.kp-eyes > i').length).toBeGreaterThan(2);
+  // every 👀 looks in at the goal: the ones on its left are turned round
+  const eyes = [...s2.querySelectorAll('.kp-eyes > i')];
+  expect(eyes.length).toBeGreaterThan(2);
+  eyes.forEach((e) => expect(e.classList.contains('is-flip')).toBe(parseFloat(e.style.getPropertyValue('--x')) < 50));
+  expect(eyes.filter((e) => e.classList.contains('is-flip'))).toHaveLength(3);
 
   scrollS2To(container, 0.7);
   expect(stepOn(s2).querySelector('h3')).toHaveTextContent('Everybody’s workouts come with proof');
@@ -446,6 +450,29 @@ test('the hero is one chat where people share workouts they did, never plan one'
     act(() => { jest.advanceTimersByTime(3500); });
     expect(container.querySelector('.kp-hero-chat').textContent).not.toMatch(/\?|\bat \d|tomorrow/i);
   });
+});
+
+test('a new photo never shows its post early, and the thread keeps going when the photos loop', () => {
+  jest.useFakeTimers();
+  seeEverything();
+  const { container } = renderPage();
+  const whos = () => [...container.querySelectorAll('.kp-hero-chat .kp-wcard-who')].map((e) => e.textContent);
+  const rank = (n) => container.querySelector(`.kp-hlb-r[data-name="${n}"]`).dataset.rank;
+  act(() => { jest.advanceTimersByTime(6000); });
+  // Leo's photo is up, but his ride isn't posted yet and the board hasn't moved
+  expect(container.querySelector('.kp-hero-card img.is-on').getAttribute('alt')).toMatch(/bikes/i);
+  expect(whos()).toEqual(['You']);
+  expect(rank('Leo')).toBe('6');
+  act(() => { jest.advanceTimersByTime(300); });
+  expect(whos()).toEqual(['You', 'Leo']);
+  act(() => { jest.advanceTimersByTime(6000 - 300); });
+  [3, 4, 5, 6].forEach(() => act(() => { jest.advanceTimersByTime(6000); }));
+  // back to the first photo: your new lift lands under the last round of posts
+  act(() => { jest.advanceTimersByTime(300); });
+  expect(container.querySelector('.kp-hero-card img.is-on').getAttribute('alt')).toMatch(/bench/i);
+  expect(whos().slice(-3)).toEqual(['Kim', 'Ria', 'You']);
+  // a few more than fit, never the whole history
+  expect(container.querySelectorAll('.kp-hero-chat .kp-ht-m').length).toBeLessThanOrEqual(6);
 });
 
 test('each post moves its poster up one place on the board, as the app ranks it', () => {

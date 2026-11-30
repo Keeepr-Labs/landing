@@ -410,23 +410,25 @@ html.kp-doc {
   }
 }
 
-/* One group chat over the photos: the round's leaderboard up top, the
-   thread below it, both breaking out of the frame's left edge. */
+/* One group chat over the photos: the thread at the bottom left, breaking
+   out of the frame's left edge, and the round's leaderboard in the top
+   right corner, just over the right edge, so the two sit on a diagonal with
+   the photo open between them. */
 .kp-hero-chat {
   position: absolute;
   top: 0;
   left: 0;
+  right: 0;
   bottom: 54px;
-  width: min(340px, 70%);
   pointer-events: none;
 }
 .kp-hlb {
   --rh: 34px;
   position: absolute;
   z-index: 1;
-  top: clamp(24px, 4%, 40px);
-  left: 0;
-  width: min(264px, 100%);
+  top: clamp(20px, 3.6%, 32px);
+  right: clamp(-28px, -1.8vw, -16px);
+  width: min(264px, 46%);
   padding: 12px 14px 8px;
   border-radius: 18px;
   background: linear-gradient(180deg, #4E2EDD, #4524CC);
@@ -529,14 +531,16 @@ html.kp-doc {
 .kp-hero-thread {
   position: absolute;
   left: -16px;
-  right: -24px;
+  width: calc(min(340px, 70%) + 40px);
   bottom: 22px;
-  height: min(52%, 360px);
+  height: min(56%, 400px);
   overflow: hidden;
   overflow: clip;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 72px);
   mask-image: linear-gradient(to bottom, transparent, #000 72px);
 }
+/* the thread's scroll is one move in JS (useThreadScroll): the messages
+   only fade and settle in place, carried up by it */
 .kp-ht {
   position: absolute;
   left: 16px;
@@ -545,16 +549,17 @@ html.kp-doc {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: translate 0.45s var(--ease-out);
 }
 .kp-ht-m {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  animation: kp-msg 0.45s var(--ease-out) both;
+  transform-origin: 0 100%;
+  animation: kp-msg 0.32s var(--ease-out) both;
 }
 .kp-ht-m.is-me {
   align-items: flex-end;
+  transform-origin: 100% 100%;
 }
 .kp-ht-w {
   padding-bottom: 14px;
@@ -604,7 +609,7 @@ html.kp-doc {
   font-weight: 600;
 }
 .kp-ht-w .kp-react {
-  animation: kp-pop 0.4s var(--ease-out) 0.6s both;
+  animation: kp-pop 0.35s var(--ease-out) 0.42s both;
 }
 @keyframes kp-pop {
   from {
@@ -615,8 +620,7 @@ html.kp-doc {
 @keyframes kp-msg {
   from {
     opacity: 0;
-    translate: 0 12px;
-    scale: 0.94;
+    scale: 0.97;
   }
 }
 .kp-hb {
@@ -771,12 +775,26 @@ html.kp-doc {
     width: 100%;
     aspect-ratio: 4 / 5;
   }
-  .kp-hero-chat {
-    width: min(330px, 82%);
+  .kp-hero-thread {
+    width: calc(min(330px, 82%) + 40px);
   }
   .kp-hb p {
     font-size: 17px;
     line-height: 23px;
+  }
+}
+/* short laptop screens make the frame short too: a tighter board, so it
+   stays clear of the thread */
+@media (min-width: 1000px) and (max-height: 820px) {
+  .kp-hlb {
+    --rh: 27px;
+    width: min(224px, 46%);
+    padding: 10px 12px 6px;
+  }
+  .kp-hlb-r {
+    grid-template-columns: 7px minmax(0, 1fr) 46px 34px;
+    gap: 8px;
+    font-size: 13px;
   }
 }
 /* tablets: the same tall frame as desktop and phone, centred */
@@ -792,13 +810,8 @@ html.kp-doc {
 /* on a phone the board moves into the frame's top right corner and the
    thread keeps to the bottom left, so the middle of the photo stays clear */
 @media (max-width: 599px) {
-  .kp-hero-chat {
-    width: auto;
-    right: 0;
-  }
   .kp-hlb {
     --rh: 23px;
-    left: auto;
     right: 10px;
     top: 10px;
     width: 158px;
@@ -826,7 +839,6 @@ html.kp-doc {
     height: 4px;
   }
   .kp-hero-thread {
-    right: auto;
     width: min(266px, 82%);
     height: 52%;
     bottom: 12px;
@@ -2009,6 +2021,10 @@ html.kp-doc {
     scale 0.2s ease,
     opacity 0.15s ease;
 }
+.kp-eyes > i.is-flip .kp-e {
+  display: inline-block;
+  transform: scaleX(-1);
+}
 .kp-s2.is-p3 .kp-eyes > i {
   scale: 1;
   opacity: 1;
@@ -2025,8 +2041,13 @@ html.kp-doc {
 .kp-bo.is-proof {
   --cz: 0.86;
   --dy: calc(var(--bw) * 0.18);
-  rotate: 2deg;
+  rotate: 0deg;
   translate: -50% calc(-40% + var(--dy));
+}
+/* only the card tilts: the apps above it stay square, as a turned bitmap is
+   resampled and goes soft */
+.kp-bo.is-proof > .kp-wcard {
+  rotate: 2deg;
 }
 .kp-s2.is-p4 .kp-bo.is-proof {
   translate: -50% calc(-50% + var(--dy));
@@ -2095,18 +2116,25 @@ html.kp-doc {
 }
 .kp-bo .kp-xtag.is-auto {
   top: 12%;
-  rotate: -2deg;
+  rotate: 0deg;
   --line: calc(22px + var(--bw) * 0.06);
 }
 .kp-bo .kp-xtag.is-src {
   top: 33%;
-  rotate: -2deg;
+  rotate: 0deg;
   --line: calc(22px + var(--bw) * 0.06);
 }
 /* on the back: the round's title, and the rows of what counts */
 .kp-bo .kp-xtag.is-round {
-  top: 18%;
+  top: 17%;
+  border-radius: 16px;
+  text-align: left;
   --line: calc(22px + var(--bw) * 0.4);
+}
+/* the lines on phones are their own elements; wide screens draw them from
+   the tags */
+.kp-xline {
+  display: none;
 }
 .kp-bo .kp-xtag.is-rows {
   top: 66%;
@@ -2141,7 +2169,6 @@ html.kp-doc {
   max-width: none;
   height: auto;
   translate: -50% -28px;
-  rotate: -2deg;
   opacity: 0;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, #000 44%, transparent 56%);
@@ -2335,25 +2362,117 @@ html.kp-doc {
   .kp-bo.is-proof .kp-bo-tags {
     display: none;
   }
+  /* the tags sit above and below the plaque, and a dashed line runs from
+     each to what it names: up the plaque's empty side margin, then across
+     to it (front), or straight to it (back). Lines are placed in the
+     plaque's own box, so they land on the same spot at any size. */
   .kp-bo-tags {
     position: absolute;
-    left: -8px;
-    right: -8px;
-    top: calc(100% + 18px);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px 10px;
-    rotate: 3deg;
+    inset: 0;
+    display: block;
   }
   .kp .kp-bo .kp-xtag {
-    position: static;
     translate: none;
     rotate: none;
+    right: auto;
     font-size: 14px;
   }
   .kp-bo .kp-xtag::after {
     display: none;
+  }
+  .kp .kp-bo .kp-xtag br {
+    display: none;
+  }
+  .kp .kp-bo .kp-xtag.is-num,
+  .kp .kp-bo .kp-xtag.is-rows {
+    left: 4px;
+    top: calc(100% + 16px);
+  }
+  .kp .kp-bo .kp-xtag.is-by {
+    left: auto;
+    right: 4px;
+    top: calc(100% + 58px);
+    flex-direction: row-reverse;
+    padding: 7px 12px 7px 14px;
+  }
+  .kp .kp-bo .kp-xtag.is-round {
+    top: auto;
+    bottom: calc(100% + 16px);
+    left: 50%;
+    translate: -50% 0;
+  }
+  .kp-xline {
+    position: absolute;
+    display: block;
+    border: 0 dashed rgba(102, 235, 177, 0.8);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  /* where each line lands: a dot */
+  .kp-xline::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  /* "12": up the left margin from the tag's dot, then across to the number */
+  .kp-xline.is-num {
+    left: 19.5px;
+    top: 44%;
+    bottom: -16px;
+    width: calc(40% - 19.5px);
+    border-left-width: 1px;
+    border-top-width: 1px;
+  }
+  .kp-xline.is-num::after {
+    right: -3px;
+    top: -3.5px;
+  }
+  /* "31 December": up the right margin, then across to the date's end */
+  .kp-xline.is-by {
+    right: 19.5px;
+    top: 81%;
+    bottom: -58px;
+    width: calc(29% - 19.5px);
+    border-right-width: 1px;
+    border-top-width: 1px;
+  }
+  .kp-xline.is-by::after {
+    left: -3px;
+    top: -3.5px;
+  }
+  /* "Round 1": straight down from the tag above */
+  .kp-xline.is-round {
+    left: 50%;
+    top: -16px;
+    height: calc(14% + 16px);
+    border-left-width: 1px;
+  }
+  .kp-xline.is-round::after {
+    left: -3.5px;
+    bottom: -3px;
+  }
+  /* the rows: up the left margin to the last row */
+  .kp-xline.is-rows {
+    left: 19.5px;
+    top: 80%;
+    bottom: -16px;
+    border-left-width: 1px;
+  }
+  .kp-xline.is-rows::after {
+    left: -3.5px;
+    top: -3px;
+  }
+  .kp-s2.is-p1 .kp-bo-tags.is-front .kp-xline,
+  .kp-s2.is-p2 .kp-bo-tags.is-back .kp-xline {
+    opacity: 1;
+    transition-delay: 0.45s;
+  }
+  .kp-s2.is-p2 .kp-bo-tags.is-back .kp-xline {
+    transition-delay: 0.6s;
   }
 }
 

@@ -683,25 +683,34 @@ function HeroBoard({ rows, poster, on }) {
   );
 }
 
-/* The thread grows from the bottom; when a message lands, everything above it
-   slides up by its height, as a chat scrolls. */
-function useThreadScroll(listRef, count) {
-  const prev = useRef(count);
+/* The thread grows from the bottom; when a message lands, the whole thread
+   (the new message with it) slides up by its height in one move, as a chat
+   scrolls. The move takes longer for a card than for a short reply, and a
+   message that lands mid-move continues from where the thread is instead of
+   jumping. */
+const clamp = (lo, v, hi) => Math.min(hi, Math.max(lo, v));
+const THREAD_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+function useThreadScroll(listRef, lastId) {
+  const prev = useRef(lastId);
+  const anim = useRef(null);
   useLayoutEffect(() => {
     const list = listRef.current;
-    const grew = count > prev.current;
-    prev.current = count;
-    if (!list || !grew || prefersReducedMotion()) return undefined;
+    const landed = lastId !== prev.current;
+    prev.current = lastId;
+    if (!list || !landed || lastId == null || prefersReducedMotion() || typeof list.animate !== 'function') return undefined;
     const last = list.lastElementChild;
     if (!last) return undefined;
     const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
-    list.style.transition = 'none';
-    list.style.translate = `0 ${last.offsetHeight + gap}px`;
-    void list.offsetHeight; // commit the start position, then let it slide
-    list.style.transition = '';
-    list.style.translate = '0 0';
+    const now = parseFloat((getComputedStyle(list).translate || '').split(' ')[1]) || 0;
+    const from = now + last.offsetHeight + gap;
+    if (anim.current) anim.current.cancel();
+    anim.current = list.animate(
+      [{ translate: `0 ${from.toFixed(1)}px` }, { translate: '0 0' }],
+      { duration: Math.round(clamp(380, 300 + from * 1.1, 600)), easing: THREAD_EASE },
+    );
     return undefined;
-  }, [listRef, count]);
+  }, [listRef, lastId]);
+  useEffect(() => () => anim.current && anim.current.cancel(), []);
 }
 
 function Hero({ hero = HERO }) {
@@ -710,16 +719,18 @@ function Hero({ hero = HERO }) {
   const listRef = useRef(null);
   const { i, setI, paused, setPaused, running } = useAutoplay(slides.length, HERO_MS, ref);
   // how far the current photo's moment has got: 0 photo only, 1 workout
-  // posted, 2 board updated, 3 a friend replied
-  const [beat, setBeat] = useState(() => (prefersReducedMotion() ? 3 : 0));
+  // posted, 2 board updated, 3 a friend replied. Kept with the photo it
+  // belongs to, so a new photo never shows the last one's moment for a frame.
+  const rm = prefersReducedMotion();
+  const [moment, setMoment] = useState({ i, beat: rm ? 3 : 0 });
+  const beat = moment.i === i ? moment.beat : rm ? 3 : 0;
   useEffect(() => {
-    if (prefersReducedMotion()) { setBeat(3); return undefined; }
-    setBeat(0);
+    if (prefersReducedMotion()) { setMoment({ i, beat: 3 }); return undefined; }
     const first = i === 0;
     const ts = [
-      setTimeout(() => setBeat(1), HERO_AT.card),
-      setTimeout(() => setBeat(2), HERO_AT.board + (first ? HERO_AT.firstBoard : 0)),
-      setTimeout(() => setBeat(3), HERO_AT.reply + (first ? HERO_AT.firstBoard : 0)),
+      setTimeout(() => setMoment({ i, beat: 1 }), HERO_AT.card),
+      setTimeout(() => setMoment({ i, beat: 2 }), HERO_AT.board + (first ? HERO_AT.firstBoard : 0)),
+      setTimeout(() => setMoment({ i, beat: 3 }), HERO_AT.reply + (first ? HERO_AT.firstBoard : 0)),
     ];
     return () => ts.forEach(clearTimeout);
   }, [i]);
@@ -728,15 +739,31 @@ function Hero({ hero = HERO }) {
   const { rows } = heroStanding(hero, beat >= 2 ? i + 1 : i);
   const after = heroStanding(hero, i + 1).d;
 
-  // the thread: every earlier post with its reply, then this one as it lands
+  // The thread keeps going when the photos loop: the photos so far, oldest
+  // first, each with a number of its own (v). Moving on to the next photo
+  // adds one; picking another photo starts the thread over from the first.
+  const hist = useRef(null);
+  if (!hist.current || hist.current.i !== i) {
+    const h = hist.current;
+    if (h && (h.i + 1) % slides.length === i) {
+      hist.current = { i, n: h.n + 1, seq: [...h.seq, { v: h.n, k: i }].slice(-4) };
+    } else {
+      const base = h ? h.n : 0;
+      hist.current = { i, n: base + i + 1, seq: slides.slice(0, i + 1).map((_, k) => ({ v: base + k, k })).slice(-4) };
+    }
+  }
+  const { seq } = hist.current;
+  const curV = seq[seq.length - 1].v;
   const msgs = [];
-  slides.slice(0, i + 1).forEach((sl, k) => {
-    if (k === i && beat < 1) return;
-    msgs.push({ id: `${k}-w`, k, kind: 'w', sl });
-    if (sl.reply && (k < i || beat >= 3)) msgs.push({ id: `${k}-r`, k, kind: 'r', sl });
+  seq.forEach(({ v, k }) => {
+    const sl = slides[k];
+    if (v === curV && beat < 1) return;
+    msgs.push({ id: `${v}-w`, k, v, kind: 'w', sl });
+    if (sl.reply && (v < curV || beat >= 3)) msgs.push({ id: `${v}-r`, k, v, kind: 'r', sl });
   });
-  const shown = msgs.slice(-4);
-  useThreadScroll(listRef, msgs.length);
+  // a few more than fit, so the oldest leaves out of sight above the fade
+  const shown = msgs.slice(-6);
+  useThreadScroll(listRef, msgs.length ? msgs[msgs.length - 1].id : null);
 
   return (
     <header className={`kp-hero ${running ? 'is-running' : ''}`} id="top" ref={ref}>
@@ -780,7 +807,7 @@ function Hero({ hero = HERO }) {
                     <WorkoutCard
                       {...m.sl.post}
                       map={!!m.sl.post.map}
-                      count={`${m.k === i ? after[m.sl.post.who] : heroStanding(hero, m.k + 1).d[m.sl.post.who]}/${HERO_GOAL}`}
+                      count={`${m.v === curV ? after[m.sl.post.who] : heroStanding(hero, m.k + 1).d[m.sl.post.who]}/${HERO_GOAL}`}
                       className="is-hero"
                     />
                   </div>
@@ -825,7 +852,6 @@ function Hero({ hero = HERO }) {
    for everyone to see, then your workout steps out, then the round's board
    opens. */
 const S2_AT = [0.05, 0.24, 0.42, 0.6, 0.79];
-const clamp = (lo, v, hi) => Math.min(hi, Math.max(lo, v));
 
 /* No Flake Zone, oldest first: last month ends, the new round starts, you
    post your goal, and three weeks later your workout lands on its own. The
@@ -877,7 +903,7 @@ const STEPS = [
   {
     key: 'public',
     on: [3],
-    h: 'Post it in the chat for all to see',
+    h: 'Posted in the chat for all to see',
     p: ['It’s all about accountability'],
   },
   {
@@ -1081,18 +1107,27 @@ function FutureYou() {
                   <div className="kp-turn" ref={turner}>
                     <Plaque ref={plq} back={<PlaqueRules />} showBack={face === 'back'} />
                   </div>
+                  {/* each tag has its line: drawn from the tag on wide screens, and
+                      as its own element (.kp-xline) on phones, where the tags sit
+                      above and below the plaque */}
                   <div className="kp-bo-tags is-front">
-                    <span className="kp-xtag is-num"><i />A number</span>
-                    <span className="kp-xtag is-by"><i />A deadline</span>
+                    <span className="kp-xtag is-num"><i />A number of workouts</span>
+                    <span className="kp-xtag is-by"><i />An explicit deadline</span>
+                    <b className="kp-xline is-num" />
+                    <b className="kp-xline is-by" />
                   </div>
                   <div className="kp-bo-tags is-back">
-                    <span className="kp-xtag is-round"><i />Set by you, each round</span>
-                    <span className="kp-xtag is-rows"><i />What counts as a workout</span>
+                    <span className="kp-xtag is-round"><i /><span>Your standards, <br />set by you each round</span></span>
+                    <span className="kp-xtag is-rows"><i />What you count as a workout</span>
+                    <b className="kp-xline is-round" />
+                    <b className="kp-xline is-rows" />
                   </div>
                 </div>
                 <div className="kp-eyes" ref={eyes}>
+                  {/* 👀 looks left; the ones left of the plaque's middle turn round,
+                      so every pair looks in at your goal */}
                   {EYES.map((e, k) => (
-                    <i key={k} style={{ '--x': e.x, '--y': e.y, '--s': e.s, '--r': e.r, '--at': `${[0, 90, 160, 220, 270][k]}ms` }}><E>👀</E></i>
+                    <i key={k} className={e.x < 50 ? 'is-flip' : ''} style={{ '--x': e.x, '--y': e.y, '--s': e.s, '--r': e.r, '--at': `${[0, 90, 160, 220, 270][k]}ms` }}><E>👀</E></i>
                   ))}
                 </div>
                 <div className="kp-bo is-proof">
