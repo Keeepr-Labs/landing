@@ -626,13 +626,15 @@ function Hero({ slides = HERO }) {
 /* ------------------------------------------------------------------ section 2 */
 
 /* Where the page scroll hands over inside section 2's runway: the thread
-   scrolls up to your goal until 0.34, the goal steps out of the chat until
-   0.67, then the round's board opens. */
-const S2_AT = [0.34, 0.67];
+   scrolls up to your goal while the phone comes into view, then the goal
+   steps out of the chat, then your workout does, then the round's board
+   opens. */
+const S2_AT = [0.06, 0.38, 0.68];
 const clamp = (lo, v, hi) => Math.min(hi, Math.max(lo, v));
 
-/* No Flake Zone, oldest first. It's longer than the screen on purpose: the
-   page scroll scrolls it the way a thumb would, until your goal lands. */
+/* No Flake Zone, oldest first: last month ends, the new round starts, you
+   post your goal, and three weeks later your workout lands on its own. The
+   page scroll scrolls it the way a thumb would. */
 function Thread({ listRef, msgsRef, boardOpen }) {
   return (
     <ChatScreen
@@ -643,26 +645,27 @@ function Thread({ listRef, msgsRef, boardOpen }) {
       listRef={listRef}
       msgsRef={msgsRef}
     >
-      <Sep>Yesterday</Sep>
+      <Sep>November 30</Sep>
       <Bub who="Sam">November: 10 out of 10 <E>✅</E></Bub>
       <Bub who="Bo">Show-off <E>😂</E></Bub>
-      <Bub who="Ria">Same again in December?</Bub>
-      <Bub me>Obviously</Bub>
-      <Sep>Today</Sep>
+      <Sep>December 1</Sep>
       <Bub who="Bea">December round. Who’s in?</Bub>
       <Bub who="Tom">In. 3 a week, for real this time</Bub>
-      <Bub who="Kim">In <E>🙋</E></Bub>
       <Bub who="Sam">Goals up by tonight, people</Bub>
       <Bub me>Here’s my goal <E>👇</E></Bub>
       <div className="kp-plq-msg">
         <Plaque />
         <span className="kp-react kp-plq-react"><E>👀</E> 2 <E>🔥</E> 1</span>
       </div>
-      <Bub who="Kim">LFG!</Bub>
+      <Bub who="Kim" className="kp-goal-end">LFG!</Bub>
+      <Sep>Today</Sep>
+      <WorkoutCard {...MY_RUN} caption="Eight down, four to go" reactions={<><E>🔥</E> 3</>} />
       <Bub who="Ria"><E>💪💪💪</E></Bub>
     </ChatScreen>
   );
 }
+
+const MY_RUN = { who: 'You', date: 'Dec 22', count: '8/12', source: 'Apple Watch', duration: '42 min', type: 'Running' };
 
 const STEPS = [
   {
@@ -671,11 +674,267 @@ const STEPS = [
     p: 'Keep yourself accountable and at the top of your game',
   },
   {
+    key: 'proof',
+    h: <><span>Your workouts, in the chat.</span> <span>Automatically</span></>,
+    p: 'Proof of your workouts, by default',
+  },
+  {
     key: 'board',
     h: 'Everyone’s progress, or lack thereof, always on display',
     p: 'The round’s leaderboard sits at the top of the chat, for the whole group to see',
   },
 ];
+
+/* The headline on top, then one group chat held in place while the page
+   scroll drives it: the thread scrolls up to your goal, the goal steps out of
+   the chat over a blurred background with what makes it a goal, your workout
+   does the same with where it comes from, then the round's board opens over
+   a blurred chat, as it does in the app. The swirl behind it all belongs to
+   the whole section and fades in and out at its edges. */
+function FutureYou() {
+  const sec = useRef(null);
+  const run = useRef(null);
+  const pin = useRef(null);
+  const dev = useRef(null);
+  const copy = useRef(null);
+  const list = useRef(null);
+  const msgs = useRef(null);
+  const tex = useRef(null);
+  const plq = useRef(null);
+  const [phase, setPhase] = useState(0);
+
+  useHolo(plq, pin, phase === 1);
+
+  useEffect(() => {
+    const secEl = sec.current;
+    const runEl = run.current;
+    const pinEl = pin.current;
+    if (!secEl || !runEl || !pinEl) return undefined;
+    const rm = prefersReducedMotion();
+    let raf = 0;
+    let last = -1;
+    // The device keeps its proportions; only its size follows the window.
+    const fit = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const wide = vw >= 960;
+      const pw = wide ? clamp(280, (vh - 128) / 2.0792, 380) : clamp(240, vw - 56, 330);
+      const plaque = wide ? Math.min(pw * 1.16, 440) : Math.min(pw * 1.04, vw - 40);
+      pinEl.style.setProperty('--pw', pw.toFixed(1));
+      pinEl.style.setProperty('--z', (plaque / 336).toFixed(4));
+      // On phones the copy covers the bottom of the device: end the thread above it.
+      let pb = 34;
+      if (!wide && dev.current && copy.current) {
+        const hidden = dev.current.getBoundingClientRect().bottom - copy.current.getBoundingClientRect().top;
+        pb = Math.max(34, hidden / ((pw * 0.924) / 393) + 16);
+      }
+      pinEl.style.setProperty('--chat-pb', `${Math.round(pb)}px`);
+    };
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const r = runEl.getBoundingClientRect();
+      const span = Math.max(1, r.height - vh);
+      const p = clamp(0, -r.top / span, 1);
+      const ph = p < S2_AT[0] ? 0 : p < S2_AT[1] ? 1 : p < S2_AT[2] ? 2 : 3;
+      if (ph !== last) {
+        last = ph;
+        setPhase(ph);
+      }
+      // The messages hang from the bottom of the list; shifting them down by
+      // what doesn't fit shows the start of the thread. Two stops: your goal
+      // (with the reply under it) at the bottom, then the end of the thread.
+      const m = msgs.current;
+      if (m && list.current) {
+        const hidden = Math.max(0, m.offsetHeight - list.current.clientHeight);
+        const end = m.querySelector('.kp-goal-end');
+        const pb = parseFloat(window.getComputedStyle(m).paddingBottom) || 0;
+        // what sits under the reply to your goal; a thread shorter than the
+        // screen hangs from the bottom of the list, as a chat does
+        const atGoal = end ? Math.max(0, m.offsetHeight - pb - (end.offsetTop + end.offsetHeight)) : 0;
+        const start = Math.max(hidden, atGoal);
+        // to the goal while the phone rises into view, done just after it pins
+        const a = rm ? (ph ? 1 : 0) : clamp(0, (vh * 0.5 - r.top) / (vh * 0.5 + S2_AT[0] * 0.7 * span), 1);
+        // on to the workout around the hand-over, while the screen is blurred
+        const b = rm ? (ph >= 2 ? 1 : 0) : clamp(0, (p - S2_AT[1] + 0.04) / 0.08, 1);
+        const y = start + (atGoal - start) * a - atGoal * b;
+        m.style.translate = `0 ${y.toFixed(1)}px`;
+      }
+      // The swirl fades in where the section meets the hero and out where it
+      // meets the next one, so neither edge shows.
+      const t = tex.current;
+      if (t) {
+        const s = secEl.getBoundingClientRect();
+        const fade = Math.min(280, vh * 0.32);
+        t.style.setProperty('--ft', `${(s.top > 0 ? fade : Math.max(0, fade + s.top)).toFixed(0)}px`);
+        t.style.setProperty('--fb', `${clamp(0, fade - (s.bottom - vh), fade).toFixed(0)}px`);
+        if (!rm) t.style.setProperty('--p', clamp(0, -s.top / Math.max(1, s.height - vh), 1).toFixed(4));
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    const onResize = () => {
+      fit();
+      onScroll();
+    };
+    fit();
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
+
+  return (
+    <section className={`kp-s2 is-p${phase}`} aria-labelledby="s2-h" ref={sec}>
+      <div className="kp-tex" ref={tex} aria-hidden="true">
+        <i className="kp-tex-glow" />
+        <img className="kp-tex-swirl" src={asset('img/chat-swirl.webp')} alt="" width="1300" height="1230" loading="lazy" />
+      </div>
+      <div className="kp-wrap kp-s2-head">
+        <h2 className="kp-h2" id="s2-h" data-reveal>
+          <span>In your head, it’s a plan.</span> <span>In a group chat, it’s a commitment</span>
+        </h2>
+      </div>
+
+      <div className="kp-s2-run" ref={run}>
+        <div className="kp-s2-pin" ref={pin}>
+          <div className="kp-wrap kp-s2-stage">
+            <div className="kp-s2-copy" ref={copy}>
+              {STEPS.map((s, k) => (
+                <div className={`kp-s2-step ${phase === k + 1 ? 'is-on' : ''}`} key={s.key}>
+                  <h3 className="kp-h3">{s.h}</h3>
+                  <p className="kp-lede">{s.p}</p>
+                </div>
+              ))}
+            </div>
+            <div
+              className="kp-s2-vis"
+              role="img"
+              aria-label="A group chat called No Flake Zone. You post your goal, a plaque that reads I commit to 12 total workouts by 31 December. Three weeks later your run arrives in the chat on its own, from Apple Health: 42 minutes, 8 of 12 done. Then the round's leaderboard opens at the top of the chat."
+            >
+              <div aria-hidden="true">
+                <div ref={dev}>
+                  <Device className="kp-s2-dev">
+                    <Thread listRef={list} msgsRef={msgs} boardOpen={phase === 3} />
+                  </Device>
+                </div>
+                <div className="kp-bo is-goal">
+                  <Plaque ref={plq} />
+                  <div className="kp-bo-tags">
+                    <span className="kp-xtag is-num"><i />A number</span>
+                    <span className="kp-xtag is-by"><i />A deadline</span>
+                  </div>
+                </div>
+                <div className="kp-bo is-proof">
+                  <WorkoutCard {...MY_RUN} />
+                  <div className="kp-bo-tags">
+                    <span className="kp-xtag is-auto"><i />Posted for you</span>
+                    <span className="kp-xtag is-src"><i />From Apple Health</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ section 3 */
+
+/* Who you start a chat with, and the names people give those chats, from the
+   app's suggestion list ("skip" names left out). Each one's chat opens with
+   the kind of thing they'd say. */
+const CIRCLES = [
+  {
+    who: 'Your partner',
+    names: [['Sweathearts'], ['Boo Camp'], ['Netflix & Lift', '🍿'], ['Getting Hot Together']],
+    chat: [['Sam', 'Gym after work, then dinner?'], [null, <>Deal <E>❤️</E></>]],
+  },
+  {
+    who: 'Someone you’ve been meaning to reach out to',
+    names: [['Long Time No Gym'], ['An Excuse to Hang Out'], ['Cheaper Than Therapy', '🛋️']],
+    chat: [['Ria', 'It’s been way too long. Run on Saturday?'], [null, <>Yes! Coffee after <E>☕</E></>]],
+  },
+  {
+    who: 'Your friend group',
+    names: [['Hot Girl Walk Club', '🚶‍♀️'], ['Stride or Die', '🏃'], ['In Our Fit Era'], ['Beach Butt Committee', '🍑']],
+    chat: [['Kim', 'Who’s in for a 7am run tomorrow?'], ['Bea', 'Me. Even if it’s raining']],
+  },
+  {
+    who: 'Your coworkers',
+    names: [['Sweat Equity'], ['Skin in the Game'], ['The Show Up Club']],
+    chat: [['Tom', 'Spin class at lunch?'], [null, 'Booked us two bikes']],
+  },
+  {
+    who: 'Fellow dads',
+    names: [['Dad Bod Exit Strategy'], ['Dad Bods Anonymous'], ['The Dadbod Redemption']],
+    chat: [['Leo', 'School run, then gym?'], [null, <>Already parked <E>💪</E></>]],
+  },
+  {
+    who: 'Your gym crush',
+    names: [['Definitely Just Gym Friends'], ['Cardio & Chill'], ['Bae Watch']],
+    chat: [['Mia', 'Same time tomorrow?'], [null, <>Wouldn’t miss it <E>👀</E></>]],
+  },
+];
+const NAMES = CIRCLES.flatMap((c, k) => c.names.map(([n, e]) => ({ k, n, e })));
+const NAME_MS = 2000;
+
+/* A real phone, close up and cropped under its first messages: who the chat
+   is with, then the names people give it. Both change on their own; with
+   reduced motion they hold still. */
+function Social() {
+  const ref = useRef(null);
+  const box = useRef(null);
+  const { i, running } = useAutoplay(NAMES.length, NAME_MS, ref);
+  const { k, n, e } = NAMES[i];
+  const c = CIRCLES[k];
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(([entry]) => {
+      // close up, but never so big that the header and the label above it
+      // can't share a short screen
+      el.style.setProperty('--pw', Math.min(900, entry.contentRect.width, window.innerHeight * 0.95).toFixed(1));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <section className={`kp-s3 kp-sheet ${running ? 'is-running' : ''}`} aria-labelledby="s3-h" ref={ref}>
+      <div className="kp-s3-grid" aria-hidden="true" />
+      <div className="kp-wrap kp-center">
+        <h2 className="kp-h2" id="s3-h" data-reveal>It’s all about who’s in the chat with you</h2>
+      </div>
+      <div className="kp-wrap kp-big" data-reveal="tile" style={at(120)} aria-hidden="true">
+        <p className="kp-big-who"><span key={c.who} className="kp-swap">{c.who}</span></p>
+        <div className="kp-big-dev" ref={box}>
+          <Device>
+            <ChatScreen title={<span key={n} className="kp-swap">{n}{e ? <> <E>{e}</E></> : null}</span>}>
+              <Sep>Today</Sep>
+              {c.chat.map(([who, text], j) => (
+                <Bub key={`${k}-${j}`} who={who} me={!who} className="kp-swap" style={at(j * 120)}>{text}</Bub>
+              ))}
+            </ChatScreen>
+          </Device>
+        </div>
+      </div>
+      <p className="kp-sr">
+        Who’s in the chat, and what people call it: {CIRCLES.map((cc) => `${cc.who}: ${cc.names.map(([nn, ee]) => (ee ? `${nn} ${ee}` : nn)).join(', ')}`).join('; ')}
+      </p>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ section 4 */
 
 function TenX() {
   return (
@@ -702,135 +961,17 @@ function PacerStack() {
   );
 }
 
-/* The headline on top, then one group chat held in place while the page
-   scroll drives it: the thread scrolls up to your goal, the goal steps out of
-   the chat over a blurred background with what makes it a goal, then the
-   round's board opens over a blurred chat, as it does in the app. */
-function FutureYou() {
-  const run = useRef(null);
-  const pin = useRef(null);
-  const dev = useRef(null);
-  const copy = useRef(null);
-  const list = useRef(null);
-  const msgs = useRef(null);
-  const tex = useRef(null);
-  const plq = useRef(null);
-  const [phase, setPhase] = useState(0);
-
-  useHolo(plq, pin, phase === 1);
-
-  useEffect(() => {
-    const runEl = run.current;
-    const pinEl = pin.current;
-    if (!runEl || !pinEl) return undefined;
-    const rm = prefersReducedMotion();
-    let raf = 0;
-    let last = -1;
-    // The device keeps its proportions; only its size follows the window.
-    const fit = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const wide = vw >= 960;
-      const pw = wide ? clamp(280, (vh - 128) / 2.0792, 380) : clamp(240, vw - 56, 330);
-      const plaque = wide ? Math.min(pw * 1.16, 440) : Math.min(pw * 1.04, vw - 40);
-      pinEl.style.setProperty('--pw', pw.toFixed(1));
-      pinEl.style.setProperty('--z', (plaque / 336).toFixed(4));
-      // On phones the copy covers the bottom of the device: end the thread above it.
-      let pb = 34;
-      if (!wide && dev.current && copy.current) {
-        const hidden = dev.current.getBoundingClientRect().bottom - copy.current.getBoundingClientRect().top;
-        pb = Math.max(34, hidden / ((pw * 0.924) / 393) + 16);
-      }
-      pinEl.style.setProperty('--chat-pb', `${Math.round(pb)}px`);
-    };
-    const update = () => {
-      raf = 0;
-      const r = runEl.getBoundingClientRect();
-      const span = Math.max(1, r.height - window.innerHeight);
-      const p = clamp(0, -r.top / span, 1);
-      const ph = p < S2_AT[0] ? 0 : p < S2_AT[1] ? 1 : 2;
-      if (ph !== last) {
-        last = ph;
-        setPhase(ph);
-      }
-      // The messages hang from the bottom of the list; shifting them down by
-      // what doesn't fit shows the start of the thread.
-      if (msgs.current && list.current) {
-        const hidden = Math.max(0, msgs.current.offsetHeight - list.current.clientHeight);
-        const t = rm ? (ph ? 1 : 0) : clamp(0, p / (S2_AT[0] * 0.82), 1);
-        msgs.current.style.translate = `0 ${(hidden * (1 - t)).toFixed(1)}px`;
-      }
-      if (!rm && tex.current) tex.current.style.setProperty('--p', p.toFixed(4));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    const onResize = () => {
-      fit();
-      onScroll();
-    };
-    fit();
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
-    };
-  }, []);
-
+/* Why the people in the chat matter, with its source, then the pacer that
+   keeps you honest between their messages. */
+function WhyItWorks() {
   return (
-    <section className={`kp-s2 is-p${phase}`} aria-labelledby="s2-h">
-      <div className="kp-wrap kp-s2-head">
-        <h2 className="kp-h2" id="s2-h" data-reveal>
-          <span>In your head, it’s a plan.</span> <span>In a group chat, it’s a commitment</span>
-        </h2>
+    <section className="kp-s4" aria-labelledby="s4-h">
+      <div className="kp-wrap kp-s4-quote" data-reveal="tile">
+        <TenX />
       </div>
-
-      <div className="kp-s2-run" ref={run}>
-        <div className="kp-s2-pin" ref={pin}>
-          <div className="kp-tex" ref={tex} aria-hidden="true">
-            <i className="kp-tex-glow" />
-            <img className="kp-tex-swirl" src={asset('img/chat-swirl.webp')} alt="" width="1300" height="1230" loading="lazy" />
-          </div>
-          <div className="kp-wrap kp-s2-stage">
-            <div className="kp-s2-copy" ref={copy}>
-              <div className={`kp-s2-step ${phase === 0 ? 'is-on' : ''}`}><TenX /></div>
-              {STEPS.map((s, k) => (
-                <div className={`kp-s2-step ${phase === k + 1 ? 'is-on' : ''}`} key={s.key}>
-                  <h3 className="kp-h3">{s.h}</h3>
-                  <p className="kp-lede">{s.p}</p>
-                </div>
-              ))}
-            </div>
-            <div
-              className="kp-s2-vis"
-              role="img"
-              aria-label="A group chat called No Flake Zone. You post your goal, a plaque that reads I commit to 12 total workouts by 31 December, and the round's leaderboard opens at the top of the chat."
-            >
-              <div aria-hidden="true">
-                <div ref={dev}>
-                  <Device className="kp-s2-dev">
-                    <Thread listRef={list} msgsRef={msgs} boardOpen={phase === 2} />
-                  </Device>
-                </div>
-                <div className="kp-bo">
-                  <Plaque ref={plq} />
-                  <div className="kp-bo-tags">
-                    <span className="kp-xtag is-num"><i />A number</span>
-                    <span className="kp-xtag is-by"><i />A deadline</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <div className="kp-wrap kp-pacer">
         <div className="kp-pacer-copy">
-          <h3 className="kp-h3" data-reveal>Tools that keep you on track</h3>
+          <h2 className="kp-h3" id="s4-h" data-reveal>Tools that keep you on track</h2>
           <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>
             A pacer tells you, honestly, whether you’re on pace for your goal and what it takes to stay there
           </p>
@@ -841,106 +982,15 @@ function FutureYou() {
   );
 }
 
-/* ------------------------------------------------------------------ section 3 */
+/* ------------------------------------------------------------------ section 5 */
 
-/* Group names from the app's suggestion list ("skip" names left out). The
-   names say who's in the chat; nothing else needs to. */
-const GROUPS = [
-  ['Sweathearts'], ['Dad Bod Exit Strategy'], ['Netflix & Lift', '🍿'], ['Long Time No Gym'],
-  ['Hot Girl Walk Club', '🚶‍♀️'], ['Stride or Die', '🏃'], ['Cheaper Than Therapy', '🛋️'], ['Boo Camp'],
-  ['The Show Up Club'], ['Beach Butt Committee', '🍑'], ['An Excuse to Hang Out'], ['Dad Bods Anonymous'],
-  ['Cardio & Chill'], ['Skin in the Game'], ['In Our Fit Era'], ['Bae Watch'],
-  ['Definitely Just Gym Friends'], ['Sweat Equity'], ['Getting Hot Together'], ['The Dadbod Redemption'],
-];
-const NAME_MS = 2000;
-
-/* One group chat header, very large: the name changes, the round stays, and
-   the chat under it is out of focus. */
-function Social() {
-  const ref = useRef(null);
-  const { i, paused, setPaused, running } = useAutoplay(GROUPS.length, NAME_MS, ref);
-  const [name, emoji] = GROUPS[i];
-  return (
-    <section className={`kp-s3 kp-sheet ${running ? 'is-running' : ''}`} aria-labelledby="s3-h" ref={ref}>
-      <div className="kp-s3-grid" aria-hidden="true" />
-      <div className="kp-wrap kp-center">
-        <h2 className="kp-h2" id="s3-h" data-reveal>It’s all about who’s in the chat with you</h2>
-      </div>
-      <div className="kp-wrap kp-big" data-reveal="tile" style={at(120)}>
-        <div className="kp-big-win">
-          <div className="kp-big-head">
-            <img className="kp-big-swirl" src={asset('img/chat-swirl.webp')} alt="" width="1300" height="1230" loading="lazy" />
-            <p className="kp-big-name" aria-live={paused ? 'polite' : 'off'}>
-              <span key={name} className="kp-swap">{name}{emoji ? <> <E>{emoji}</E></> : null}</span>
-            </p>
-            <p className="kp-big-round">Round 1 · 9 days left</p>
-          </div>
-          <div className="kp-big-list" aria-hidden="true">
-            <div className="kp-big-msgs">
-              <Bub who="Kim">Who’s in for a 7am run tomorrow?</Bub>
-              <Bub who="Sam">Me. Even if it’s raining</Bub>
-              <Bub me>Count me in <E>🙌</E></Bub>
-              <WorkoutCard who="Ria" date="Dec 4" count="6/12" source="Strava" duration="41 min" type="Running" compact />
-              <Bub who="Bo">Rest day for me <E>😅</E></Bub>
-              <Bub me>Not too long, Bo <E>👀</E></Bub>
-            </div>
-          </div>
-        </div>
-        <div className="kp-big-ctl">
-          <PlayPause paused={paused} onToggle={() => setPaused((v) => !v)} what="the group names" />
-        </div>
-      </div>
-      <p className="kp-sr">
-        Group names people use: {GROUPS.map(([n, e]) => (e ? `${n} ${e}` : n)).join(', ')}
-      </p>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ section 4 */
-
-/* As in the App Store screen "Every workout comes with proof": the apps pour
-   into Health, Health sits on the phone, and your workout lands in the chat.
-   The pour is cropped wherever the column ends. */
-function Health() {
-  return (
-    <section className="kp-s4 kp-field" aria-labelledby="s4-h">
-      <div className="kp-wrap kp-split">
-        <div className="kp-split-copy">
-          <h2 className="kp-h2" id="s4-h" data-reveal>Your workouts, in the chat. Automatically</h2>
-          <p className="kp-lede" data-reveal style={at(120, { '--rise': '10px' })}>
-            Proof of your workouts, by default
-          </p>
-        </div>
-        <div className="kp-split-vis" data-reveal="group">
-          <Stage w={560} h={1000} label="Workout apps pour into Apple Health, and Health into the group chat: your morning run lands as a workout card, Running, 35 minutes, from adidas Running, 2 of 12 done, with two fire reactions." className="kp-stage-health">
-            <div className="kp-pour kp-beat" style={at(0, { '--rise': '-20px', '--from': 1 })}>
-              <img src={asset('img/pour.webp')} alt="" width="1500" height="1196" loading="lazy" />
-            </div>
-            <div className="kp-hdev kp-beat" style={at(160, { '--rise': '28px', '--from': 1 })}>
-              <Device>
-                <ChatScreen title="In Our Fit Era" time="7:48">
-                  <Sep>Today</Sep>
-                  <Bub who="Kim">Who’s in for a 7am run tomorrow?</Bub>
-                  <Bub me>Morning run <E>☀️</E></Bub>
-                </ChatScreen>
-              </Device>
-            </div>
-            <div className="kp-hcard kp-beat" style={at(620, { '--rise': '-28px', '--from': 0.94 })}>
-              <WorkoutCard who="You" date="Dec 4" count="2/12" source="adidas Running" duration="35 min" type="Running" caption="Second workout innnnn!" reactions={<><E>🔥</E> 2</>} />
-            </div>
-          </Stage>
-        </div>
-      </div>
-    </section>
-  );
-}
-
+/* A new goal every month: this month's, then the next three, each further
+   off. The plaque already says the date, so the label says when. */
 const ROUNDS = [
-  { n: 1, month: 'December', chip: 'This month', done: 7, total: 12 },
-  { n: 2, month: 'January', chip: 'Next month', done: 0, total: 14 },
-  { n: 3, month: 'February', chip: 'In 2 months', done: 0, total: 10 },
-  { n: 4, month: 'March', chip: 'In 3 months', done: 0, total: null },
+  { n: 1, when: 'Today', goal: 12, by: '31 December' },
+  { n: 2, when: 'Month 2', goal: 14, by: '31 January' },
+  { n: 3, when: 'Month 3', goal: 10, by: '28 February' },
+  { n: 4, when: 'Month 4', goal: '?', by: '31 March' },
 ];
 
 /* Rounds arrive in month order, each with the hop that leads to it; the gaps
@@ -951,17 +1001,8 @@ const HOP_AT = ROUND_AT.slice(1).map((ms) => at(ms - 40, { '--rise': '0px', '--f
 function RoundCard({ r }) {
   return (
     <div className={`kp-round r${r.n} kp-beat`} style={at(ROUND_AT[r.n - 1], { '--rise': '18px' })}>
-      <div className="kp-pace-top">
-        <span className="kp-over">Round {r.n} · {r.month}</span>
-        <span className="kp-chip">{r.chip}</span>
-      </div>
-      <div className="kp-pace-arc">
-        <Arc frac={r.total ? r.done / r.total : 0} color="#66EBB1" />
-        <div className="kp-pace-n">
-          {r.n === 1 ? <><b>{r.done}</b><span> / {r.total}</span></> : <b>{r.total || '?'}</b>}
-          <small>Workouts</small>
-        </div>
-      </div>
+      <p className="kp-round-when"><E>🗓️</E> {r.when}</p>
+      <div className="kp-round-plq"><Plaque n={r.goal} by={r.by} /></div>
     </div>
   );
 }
@@ -978,23 +1019,23 @@ function Rounds() {
       </div>
       <div className="kp-wrap" data-reveal="stage" style={at(120)}>
         <Stage
-          w={phone ? 360 : 1040}
-          h={phone ? 720 : 470}
+          w={phone ? 360 : 1100}
+          h={phone ? 790 : 470}
           className={`kp-stage-rounds ${phone ? 'is-phone' : 'is-wide'}`}
-          label="Monthly rounds: round 1 in December is this month, 7 of 12 workouts done; January, February and March follow, each further away."
+          label="A new goal every month. Today: 12 total workouts by 31 December. Month 2: 14 by 31 January. Month 3: 10 by 28 February. Month 4, by 31 March: still to set."
         >
-          <svg className="kp-hops" viewBox={phone ? '0 0 360 720' : '0 0 1040 470'} aria-hidden="true">
+          <svg className="kp-hops" viewBox={phone ? '0 0 360 790' : '0 0 1100 470'} aria-hidden="true">
             {phone ? (
               <>
-                <path d="M300 250 C 360 300, 340 330, 290 345" className="kp-beat" style={HOP_AT[0]} />
-                <path d="M110 470 C 40 500, 50 540, 120 560" className="kp-beat" style={HOP_AT[1]} />
-                <path d="M290 615 C 340 640, 320 680, 250 690" className="kp-beat is-fade" style={HOP_AT[2]} />
+                <path d="M214 222 C 206 236, 186 242, 160 246" className="kp-beat" style={HOP_AT[0]} />
+                <path d="M124 438 C 114 452, 92 458, 70 464" className="kp-beat" style={HOP_AT[1]} />
+                <path d="M164 626 C 180 636, 196 640, 214 644" className="kp-beat is-fade" style={HOP_AT[2]} />
               </>
             ) : (
               <>
-                <path d="M330 150 C 380 60, 420 70, 452 108" className="kp-beat" style={HOP_AT[0]} />
-                <path d="M700 85 C 740 10, 790 20, 812 52" className="kp-beat" style={HOP_AT[1]} />
-                <path d="M995 35 C 1020 0, 1040 0, 1050 10" className="kp-beat is-fade" style={HOP_AT[2]} />
+                <path d="M300 222 C 318 176, 340 160, 366 164" className="kp-beat" style={HOP_AT[0]} />
+                <path d="M596 140 C 616 100, 640 88, 668 96" className="kp-beat" style={HOP_AT[1]} />
+                <path d="M850 76 C 868 44, 890 34, 916 40" className="kp-beat is-fade" style={HOP_AT[2]} />
               </>
             )}
           </svg>
@@ -1124,7 +1165,7 @@ export default function LandingV3({ hero = HERO }) {
         <Hero slides={hero} />
         <FutureYou />
         <Social />
-        <Health />
+        <WhyItWorks />
         <Rounds />
         <Payoff />
       </main>
