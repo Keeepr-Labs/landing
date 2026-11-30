@@ -233,3 +233,16 @@ test('with reduced motion the goal holds still and the thread jumps instead of s
   expect(plaque).toHaveTextContent('I commit to');
   expect(plaque.style.getPropertyValue('--rx')).toBe('0deg');
 });
+
+test('the hero photos span several sports, not just running', () => {
+  jest.useFakeTimers();
+  seeEverything();
+  const { container } = renderPage();
+  const alts = [];
+  for (let k = 1; k <= 4; k++) {
+    act(() => { screen.getByRole('button', { name: `Show photo ${k} of 4` }).click(); });
+    alts.push(container.querySelector('.kp-hero-card img.is-on').getAttribute('alt'));
+  }
+  [/tennis/i, /deadlift/i, /yoga/i, /pilates/i].forEach((sport) => expect(alts.some((a) => sport.test(a))).toBe(true));
+  expect(alts.filter((a) => /run/i.test(a))).toHaveLength(0);
+});

@@ -460,35 +460,37 @@ function PlayPause({ paused, onToggle, what }) {
 }
 
 /* Each photo carries its own short exchange: a question, your reply, a
-   reaction. The photos are ordinary people photographed the way friends do,
-   framed like the photos on whatsapp.com, with the chat breaking out of the
-   frame over the side the photo leaves empty. x is the subject's spot across
-   the photo, kept in narrower crops. */
+   reaction. The photos are ours, shot in the manner of Nike's and Strava's
+   campaigns (daylight, telephoto, friends caught mid-laugh) and spread across
+   sports so the page doesn't read as a running app. They sit in a frame like
+   the photos on whatsapp.com, with the chat breaking out over the side the
+   people leave empty. x is the people's spot across the photo, kept in
+   narrower crops. */
 const HERO_MS = 6000;
 const HERO = [
   {
-    key: 'run', alt: 'Three friends laughing on a park path after a run, one checking her watch', x: 72,
+    key: 'tennis', alt: 'Two friends laughing at the net of a public tennis court on a sunny morning', x: 94,
     alarm: { day: 'Saturday', time: '7:30' },
-    q: { who: 'Bea', text: 'Same loop next Saturday?', time: '9:12' },
-    a: { text: <>Only if coffee after <E>☕</E></>, time: '9:13' },
+    q: { who: 'Ana', text: 'Doubles at 8 on Saturday?', time: '21:12' },
+    a: { text: <>Loser buys coffee <E>☕</E></>, time: '21:13' },
     r: <E>😂</E>,
   },
   {
-    key: 'climb', alt: 'A woman laughing halfway up a bouldering wall while a friend rests on the mat', x: 70,
-    q: { who: 'Tom', text: 'Bouldering after work?', time: '16:40' },
-    a: { text: 'V4 or bust', time: '16:41' },
+    key: 'lift', alt: 'A woman finishing a deadlift in a garage gym while her friend cheers her on', x: 92,
+    q: { who: 'Tom', text: 'Leg day at 6?', time: '16:40' },
+    a: { text: 'Only if you spot me', time: '16:41' },
     r: <E>💪</E>,
   },
   {
-    key: 'yoga', alt: 'A couple doing yoga on mats in a park, one of them laughing', x: 74,
+    key: 'yoga', alt: 'Two friends laughing on their mats after an outdoor yoga class in the park', x: 92,
     q: { who: 'Mia', text: 'Sunday flow at 9?', time: '8:12' },
     a: { text: <>Only if brunch after <E>🥞</E></>, time: '8:14' },
     r: <><E>😂</E> 2</>,
   },
   {
-    key: 'swim', alt: 'A man smiling at the camera from the edge of an outdoor pool between laps', x: 64,
-    q: { who: 'Leo', text: 'Lap swim at noon?', time: '10:20' },
-    a: { text: 'Lane 3 is mine', time: '10:22' },
+    key: 'pilates', alt: 'Two friends on reformer machines in a bright Pilates studio, one laughing at the other', x: 92,
+    q: { who: 'Kim', text: 'Reformer at 7 tomorrow?', time: '20:05' },
+    a: { text: 'Booked us both in', time: '20:07' },
     r: <E>🔥</E>,
   },
 ];
