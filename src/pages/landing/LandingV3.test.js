@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import LandingV3, { HERO_SCENES } from './LandingV3';
+import LandingV3, { HERO, HERO_SCENES, heroStanding } from './LandingV3';
 
 const renderPage = (props = {}) =>
   render(
@@ -319,8 +319,63 @@ test('the hero photos span six sports, with a single run', () => {
 test('the /new-b twin swaps only the hero photos and their chats', () => {
   jest.useFakeTimers(); seeEverything(); const { container } = renderPage({ hero: HERO_SCENES });
   const imgs = [...container.querySelectorAll('.kp-hero-card img')];
-  expect(imgs.map((im) => im.getAttribute('src'))).toEqual(HERO_SCENES.map((sl) => expect.stringContaining(`hero/${sl.key}.webp`)));
+  expect(imgs.map((im) => im.getAttribute('src'))).toEqual(HERO_SCENES.slides.map((sl) => expect.stringContaining(`hero/${sl.key}.webp`)));
   expect(container.querySelector('.kp-hero-card img.is-on').getAttribute('alt')).toMatch(/coastal road/i);
   expect(screen.getAllByRole('button', { name: /Show photo \d of 4/ })).toHaveLength(4);
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Get 10x better at sticking to your workout goals');
+});
+
+test('the hero is one chat where people share workouts they did, never plan one', () => {
+  jest.useFakeTimers();
+  seeEverything();
+  const { container } = renderPage();
+  const thread = () => container.querySelector('.kp-hero-chat .kp-ht');
+  const row = (n) => container.querySelector(`.kp-hlb-r[data-name="${n}"]`);
+  // the photo comes first; the board waits for the first workout
+  expect(thread().querySelector('.kp-wcard')).toBeNull();
+  expect(container.querySelector('.kp-hlb')).not.toHaveClass('is-on');
+  act(() => { jest.advanceTimersByTime(300); });
+  const mine = thread().querySelector('.kp-wcard');
+  expect(mine).toHaveTextContent('You');
+  expect(mine).toHaveTextContent('8/12');
+  expect(mine).toHaveTextContent('Strength');
+  expect(container.querySelector('.kp-hlb')).toHaveClass('is-on');
+  expect(row('You').dataset.rank).toBe('2');
+  // then your count ticks up and you take the top spot
+  act(() => { jest.advanceTimersByTime(2100); });
+  expect(row('You').dataset.rank).toBe('1');
+  expect(row('You')).toHaveTextContent('8/12');
+  expect(row('You')).toHaveClass('is-up');
+  // the next photo is Leo's ride: his card lands under yours and he climbs
+  act(() => { jest.advanceTimersByTime(6000 - 2400); });
+  act(() => { jest.advanceTimersByTime(300); });
+  const cards = [...thread().querySelectorAll('.kp-wcard')];
+  expect(cards.map((c) => c.querySelector('.kp-wcard-who').textContent)).toEqual(['You', 'Leo']);
+  expect(row('Leo').dataset.rank).toBe('6');
+  act(() => { jest.advanceTimersByTime(1300); });
+  expect(row('Leo').dataset.rank).toBe('5');
+  expect(row('Leo')).toHaveTextContent('4/12');
+  // nobody in the hero asks to meet up: no questions, no "at 7"
+  HERO.slides.forEach((_, k) => {
+    act(() => { screen.getByRole('button', { name: `Show photo ${k + 1} of 6` }).click(); });
+    act(() => { jest.advanceTimersByTime(3500); });
+    expect(container.querySelector('.kp-hero-chat').textContent).not.toMatch(/\?|\bat \d|tomorrow/i);
+  });
+});
+
+test('each post moves its poster up one place on the board, as the app ranks it', () => {
+  [HERO, HERO_SCENES].forEach((hero) => {
+    hero.slides.forEach((sl, k) => {
+      const rank = (upto) => heroStanding(hero, upto).rows.findIndex((r) => r.n === sl.post.who);
+      expect(heroStanding(hero, k + 1).d[sl.post.who]).toBe(heroStanding(hero, k).d[sl.post.who] + 1);
+      expect(rank(k) - rank(k + 1)).toBe(1);
+    });
+    // pace first, then workouts done
+    const rows = heroStanding(hero, hero.slides.length).rows;
+    const pr = { g: 3, y: 2, o: 1 };
+    rows.slice(1).forEach((r, j) => {
+      const above = rows[j];
+      expect(pr[above.pace] > pr[r.pace] || (above.pace === r.pace && above.d >= r.d)).toBe(true);
+    });
+  });
 });

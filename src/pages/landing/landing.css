@@ -410,32 +410,207 @@ html.kp-doc {
   }
 }
 
-/* the exchange, breaking out of the frame's left edge */
-.kp-hero-chats {
+/* One group chat over the photos: the round's leaderboard up top, the
+   thread below it, both breaking out of the frame's left edge. */
+.kp-hero-chat {
   position: absolute;
+  top: 0;
   left: 0;
-  bottom: 84px;
-  width: min(372px, 70%);
+  bottom: 54px;
+  width: min(340px, 70%);
   pointer-events: none;
 }
-.kp-hc {
+.kp-hlb {
+  --rh: 34px;
   position: absolute;
+  z-index: 1;
+  top: clamp(24px, 4%, 40px);
   left: 0;
-  right: 0;
-  bottom: 0;
+  width: min(264px, 100%);
+  padding: 12px 14px 8px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #4E2EDD, #4524CC);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  box-shadow: 0 30px 60px -24px rgba(10, 4, 40, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  opacity: 0;
+  transition: opacity 0.4s ease, translate 0.5s var(--ease-out);
+  translate: 0 -10px;
+}
+.kp-hlb.is-on {
+  opacity: 1;
+  translate: 0 0;
+}
+.kp-hlb > .kp-over {
+  margin-bottom: 2px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--od2);
+  letter-spacing: 0.14em;
+}
+.kp-hlb ol {
+  position: relative;
+  height: calc(var(--n) * var(--rh));
+  list-style: none;
+}
+/* each row sits at its rank and slides when the rank changes */
+.kp-hlb-r {
+  position: absolute;
+  top: 0;
+  left: -8px;
+  right: -8px;
+  display: grid;
+  grid-template-columns: 7px minmax(0, 1fr) 58px 38px;
+  align-items: center;
+  gap: 10px;
+  height: var(--rh);
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  translate: 0 calc(var(--r) * var(--rh));
+  transition: translate 0.6s var(--ease-out);
+}
+.kp-hlb-r .kp-pdot {
+  transition: background-color 0.4s ease;
+}
+.kp-hlb-n {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kp-hlb-r .kp-lb-bar i {
+  transition: width 0.6s var(--ease-out), background-color 0.4s ease;
+}
+.kp-hlb-r b {
+  text-align: right;
+  font-weight: 700;
+  color: var(--pc);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.4s ease;
+}
+.kp-hlb-r.is-you {
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 800;
+}
+/* the row that just posted lifts above the others as it climbs */
+.kp-hlb-r.is-up {
+  z-index: 1;
+  animation: kp-hlb-up 1.6s ease both;
+}
+@keyframes kp-hlb-up {
+  0% {
+    background-color: rgba(102, 235, 177, 0);
+  }
+  20% {
+    background-color: rgba(102, 235, 177, 0.28);
+    box-shadow: 0 10px 24px -8px rgba(10, 4, 40, 0.6);
+  }
+  100% {
+    background-color: rgba(255, 255, 255, 0);
+  }
+}
+.kp-hlb-r.is-you.is-up {
+  animation-name: kp-hlb-up-you;
+}
+@keyframes kp-hlb-up-you {
+  20% {
+    background-color: rgba(102, 235, 177, 0.28);
+    box-shadow: 0 10px 24px -8px rgba(10, 4, 40, 0.6);
+  }
+  100% {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* the thread: new messages land at the bottom and push the rest up, under a
+   fade */
+.kp-hero-thread {
+  position: absolute;
+  left: -16px;
+  right: -24px;
+  bottom: 22px;
+  height: min(52%, 360px);
+  overflow: hidden;
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 72px);
+  mask-image: linear-gradient(to bottom, transparent, #000 72px);
+}
+.kp-ht {
+  position: absolute;
+  left: 16px;
+  right: 24px;
+  bottom: 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: translate 0.45s var(--ease-out);
 }
-.kp-hc.is-on {
-  opacity: 1;
-  transition-duration: 0.2s;
+.kp-ht-m {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  animation: kp-msg 0.45s var(--ease-out) both;
 }
-.kp-hc.is-on > *,
-.kp-hc.is-on .kp-hb-react {
-  animation: kp-msg 0.5s var(--ease-out) var(--at, 0ms) both;
+.kp-ht-m.is-me {
+  align-items: flex-end;
+}
+.kp-ht-w {
+  padding-bottom: 14px;
+}
+/* the shared workout, sized for the overlay: who, count, duration and type */
+.kp-wcard.is-hero {
+  aspect-ratio: auto;
+  width: min(100%, 290px);
+  align-self: inherit;
+  box-shadow: 0 22px 44px -14px rgba(10, 4, 40, 0.6), 0 2px 8px rgba(10, 4, 40, 0.16);
+  transform-origin: 0 100%;
+}
+.kp-ht-m.is-me .kp-wcard.is-hero {
+  transform-origin: 100% 100%;
+}
+.kp-wcard.is-hero .kp-wcard-in {
+  height: auto;
+  padding: 11px 14px 12px;
+}
+.kp-wcard.is-hero .kp-wcard-who {
+  font-size: 17px;
+  line-height: 21px;
+}
+.kp-wcard.is-hero .kp-wcard-count b {
+  font-size: 19px;
+}
+.kp-wcard.is-hero .kp-wcard-count span {
+  font-size: 11px;
+  max-width: 72px;
+}
+.kp-wcard.is-hero .kp-devdata {
+  margin-top: 8px;
+}
+.kp-wcard.is-hero .kp-wcard-grid {
+  margin-top: 8px;
+  gap: 2px 14px;
+}
+.kp-wcard.is-hero .kp-wcard-grid dd {
+  font-size: 16px;
+  line-height: 21px;
+}
+.kp-wcard.is-hero .kp-wcard-cap {
+  position: relative;
+  padding: 8px 14px 9px;
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 600;
+}
+.kp-ht-w .kp-react {
+  animation: kp-pop 0.4s var(--ease-out) 0.6s both;
+}
+@keyframes kp-pop {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
 }
 @keyframes kp-msg {
   from {
@@ -493,90 +668,6 @@ html.kp-doc {
 .kp-hb-time svg {
   color: var(--p);
 }
-.kp-hb-wrap {
-  position: relative;
-  align-self: flex-end;
-  max-width: 92%;
-  padding-bottom: 24px;
-  transform-origin: 100% 100%;
-}
-.kp-hb-react {
-  position: absolute;
-  left: 12px;
-  bottom: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: #fff;
-  border: 2px solid var(--p-lightest);
-  color: var(--ink2);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 700;
-  box-shadow: 0 6px 14px rgba(10, 4, 40, 0.25);
-  transform-origin: 0 100%;
-}
-/* the lock-screen alarm the plan sets */
-.kp-alarm {
-  align-self: flex-start;
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  column-gap: 28px;
-  padding: 14px 18px 14px 20px;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
-  backdrop-filter: blur(22px) saturate(1.6);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: 0 22px 44px -16px rgba(10, 4, 40, 0.5);
-  transform-origin: 0 100%;
-  margin-bottom: 4px;
-}
-.kp-alarm > span:first-child {
-  grid-column: 1 / -1;
-  font-size: 14px;
-  line-height: 18px;
-  font-weight: 700;
-  color: var(--od);
-}
-.kp-alarm b {
-  font-size: 52px;
-  line-height: 1;
-  font-weight: 300;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-.kp-alarm-l {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--od);
-}
-.kp-toggle {
-  position: relative;
-  width: 42px;
-  height: 26px;
-  border-radius: 13px;
-  background: var(--green);
-}
-.kp-toggle::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
 /* which photo, and a way to stop them (WCAG 2.2.2) */
 .kp-hero-ctl {
   display: flex;
@@ -680,16 +771,12 @@ html.kp-doc {
     width: 100%;
     aspect-ratio: 4 / 5;
   }
-  .kp-hero-chats {
-    width: min(330px, 86%);
-    bottom: 40px;
+  .kp-hero-chat {
+    width: min(330px, 82%);
   }
   .kp-hb p {
     font-size: 17px;
     line-height: 23px;
-  }
-  .kp-alarm b {
-    font-size: 44px;
   }
 }
 /* tablets: the same tall frame as desktop and phone, centred */
@@ -702,14 +789,106 @@ html.kp-doc {
     max-height: none;
   }
 }
-/* on a phone the overlay stays small enough to leave the faces visible */
+/* on a phone the board moves into the frame's top right corner and the
+   thread keeps to the bottom left, so the middle of the photo stays clear */
 @media (max-width: 599px) {
-  .kp-hero-chats {
-    width: min(286px, 84%);
-    bottom: 28px;
+  .kp-hero-chat {
+    width: auto;
+    right: 0;
   }
-  .kp-hc {
+  .kp-hlb {
+    --rh: 23px;
+    left: auto;
+    right: 10px;
+    top: 10px;
+    width: 158px;
+    padding: 8px 10px 5px;
+    border-radius: 14px;
+  }
+  .kp-hlb > .kp-over {
+    font-size: 9px;
+    line-height: 13px;
+  }
+  .kp-hlb-r {
+    left: -5px;
+    right: -5px;
+    grid-template-columns: 6px minmax(0, 1fr) 30px 30px;
+    gap: 6px;
+    padding: 0 5px;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+  .kp-hlb-r .kp-pdot {
+    width: 6px;
+    height: 6px;
+  }
+  .kp-hlb-r .kp-lb-bar {
+    height: 4px;
+  }
+  .kp-hero-thread {
+    right: auto;
+    width: min(266px, 82%);
+    height: 52%;
+    bottom: 12px;
+  }
+  .kp-ht {
     gap: 8px;
+  }
+  .kp-ht-w {
+    padding-bottom: 12px;
+  }
+  .kp-wcard.is-hero {
+    width: min(100%, 232px);
+  }
+  .kp-wcard.is-hero .kp-wcard-in {
+    padding: 9px 11px 10px;
+  }
+  .kp-wcard.is-hero .kp-wcard-over {
+    font-size: 9px;
+    line-height: 12px;
+  }
+  .kp-wcard.is-hero .kp-wcard-who {
+    font-size: 15px;
+    line-height: 19px;
+  }
+  .kp-wcard.is-hero .kp-wcard-date {
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .kp-wcard.is-hero .kp-wcard-count b {
+    font-size: 16px;
+  }
+  .kp-wcard.is-hero .kp-wcard-count span {
+    font-size: 10px;
+    max-width: 62px;
+  }
+  .kp-wcard.is-hero .kp-devdata {
+    margin-top: 6px;
+    padding: 2px 8px 2px 4px;
+    font-size: 10px;
+  }
+  .kp-wcard.is-hero .kp-wcard-grid {
+    margin-top: 6px;
+  }
+  .kp-wcard.is-hero .kp-wcard-grid dt {
+    font-size: 10px;
+    line-height: 13px;
+  }
+  .kp-wcard.is-hero .kp-wcard-grid dd {
+    font-size: 13px;
+    line-height: 17px;
+  }
+  .kp-wcard.is-hero .kp-wcard-cap {
+    padding: 6px 11px 7px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .kp-ht-w .kp-react {
+    right: 10px;
+    bottom: -12px;
+    padding: 2px 8px;
+    font-size: 11px;
+    line-height: 16px;
   }
   .kp-hb {
     padding: 6px 10px 6px 12px;
@@ -721,44 +900,11 @@ html.kp-doc {
     line-height: 16px;
   }
   .kp-hb p {
-    font-size: 15px;
-    line-height: 21px;
+    font-size: 14px;
+    line-height: 20px;
   }
   .kp-hb-time {
     font-size: 11px;
-  }
-  .kp-hb-wrap {
-    padding-bottom: 20px;
-  }
-  .kp-hb-react {
-    left: 10px;
-    padding: 2px 7px;
-    font-size: 13px;
-    line-height: 17px;
-  }
-  .kp-alarm {
-    column-gap: 18px;
-    padding: 9px 12px 10px 14px;
-    border-radius: 18px;
-  }
-  .kp-alarm > span:first-child {
-    font-size: 12px;
-    line-height: 16px;
-  }
-  .kp-alarm b {
-    font-size: 34px;
-  }
-  .kp-alarm-l {
-    gap: 4px;
-    font-size: 11px;
-  }
-  .kp-toggle {
-    width: 34px;
-    height: 21px;
-  }
-  .kp-toggle::after {
-    width: 17px;
-    height: 17px;
   }
 }
 
@@ -2438,8 +2584,14 @@ html.kp-doc {
   .kp-stat-bar i,
   .kp .kp-stat-row.is-alone .kp-stat-bar i,
   .kp .kp-lb-bar i,
-  .kp-hwidget {
+  .kp-hwidget,
+  .kp-hlb,
+  .kp-hlb-r,
+  .kp-ht {
     transition: none;
+  }
+  .kp-hlb {
+    translate: none;
   }
   /* section 2 changes state by fading, with nothing travelling */
   .kp-s2-step,
@@ -2461,8 +2613,8 @@ html.kp-doc {
     transition: none;
   }
   /* messages and names still change, by fading */
-  .kp .kp-hc.is-on > *,
-  .kp .kp-hc.is-on .kp-hb-react,
+  .kp .kp-ht-m,
+  .kp .kp-ht-w .kp-react,
   .kp-swap {
     animation: kp-fade 0.3s ease both;
   }
