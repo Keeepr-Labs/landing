@@ -1,0 +1,3200 @@
+/*
+ * getkeeep.com landing, narrative v3.
+ * Colours, type and component values come from the Keeep app's design
+ * tokens (Keeep-mobile .ds/tokens.json) and its component contracts.
+ * Everything is scoped under .kp so the legacy pages keep their styles.
+ */
+
+@font-face {
+  font-family: 'KManrope';
+  src: url('../../../public/fonts/Manrope-VariableFont_wght.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* The legacy App.css makes body a 100%-tall scroller; this page needs the
+   window to scroll (sticky nav, observers). */
+html.kp-doc,
+html.kp-doc body {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  background: #221266;
+}
+html.kp-doc {
+  overflow-x: clip;
+  /* the fixed nav is 64px; keep focused and anchored targets clear of it */
+  scroll-padding-top: 88px;
+}
+
+.kp {
+  /* brand */
+  --p: #4524CC;
+  --p-dark: #341B99;
+  --p-darker: #221266;
+  --p-light: #745BD9;
+  --p-lighter: #A291E6;
+  --p-lightest: #C7BDF0;
+  --p-l2: #E5E1F5;
+  --p-l3: #F7F5FF;
+  /* ink and greys */
+  --ink: #201B33;
+  --ink2: rgba(32, 27, 51, 0.6);
+  --ink3: rgba(32, 27, 51, 0.36);
+  --g200: #E9E6F0;
+  --g300: #DDDAE5;
+  --g400: #C4C0D1;
+  --g600: #6B6779;
+  /* accents */
+  --green: #66EBB1;
+  --green-d: #35A977;
+  --green-ink: #0C3B27;
+  --yellow: #FFD562;
+  --orange: #FE6B00;
+  /* on the purple field */
+  --od: rgba(255, 255, 255, 0.78);
+  --od2: rgba(255, 255, 255, 0.72);
+  --od-lg: rgba(255, 255, 255, 0.55);
+  --od-card: rgba(255, 255, 255, 0.07);
+  --od-card2: rgba(255, 255, 255, 0.1);
+  --od-line: rgba(255, 255, 255, 0.14);
+  --od-line2: rgba(255, 255, 255, 0.22);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* film grain, laid over a ground with mix-blend-mode: overlay */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --gut: clamp(16px, 4vw, 48px);
+
+  font-family: 'KManrope', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #fff;
+  background: var(--p-darker);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+.kp *,
+.kp *::before,
+.kp *::after {
+  box-sizing: border-box;
+}
+/* :where keeps the reset at class weight, so every component rule wins. */
+.kp :where(h1, h2, h3, p, ul, ol, figure, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+.kp :where(img) {
+  display: block;
+  max-width: 100%;
+}
+.kp :where(a) {
+  color: inherit;
+}
+.kp :where(button) {
+  font: inherit;
+}
+.kp a:focus-visible,
+.kp button:focus-visible,
+.kp [tabindex]:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+/* green is 1.4:1 on the light sheets; purple is 8.2:1 */
+.kp-sheet :focus-visible {
+  outline-color: var(--p);
+}
+
+.kp-wrap {
+  width: min(1200px, 100% - 2 * var(--gut));
+  margin-inline: auto;
+}
+
+.kp-e {
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* ------------------------------------------------------------------ type */
+
+.kp-h1 {
+  font-size: clamp(2.75rem, 7.4vw, 6.5rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  max-width: 12.5ch;
+  text-wrap: balance;
+}
+.kp-h1 em {
+  font-style: normal;
+  color: var(--green);
+}
+.kp-h2 {
+  font-size: clamp(2.25rem, 5vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.kp-h3 {
+  font-size: clamp(1.75rem, 3vw, 2.625rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.kp-lede {
+  font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+  line-height: 1.55;
+  font-weight: 500;
+  color: var(--od);
+  max-width: 34em;
+  text-wrap: pretty;
+}
+.kp-dim {
+  color: var(--od-lg);
+}
+.kp-over {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.kp-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ grounds */
+
+.kp-field {
+  position: relative;
+  color: #fff;
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(126, 101, 226, 0.52), transparent 70%),
+    linear-gradient(180deg, #4A28D8 0%, #3E20B8 36%, #301887 70%, #221266 100%);
+}
+.kp-field-deep {
+  position: relative;
+  color: #fff;
+  background:
+    radial-gradient(55% 40% at 80% 38%, rgba(126, 101, 226, 0.32), transparent 70%),
+    linear-gradient(180deg, #221266 0%, #2C1782 34%, #301887 62%, #221266 100%);
+}
+/* The light sections sit in the purple frame like the chat list in the app. */
+.kp-sheet {
+  position: relative;
+  color: var(--ink);
+  background: var(--p-l3);
+  border-radius: 40px;
+  margin-inline: clamp(0px, 1.2vw, 16px);
+  overflow: clip;
+}
+/* ink at 60% is 4.3:1 on the sheet; grey600 is 5.1:1 */
+.kp-sheet .kp-lede {
+  color: var(--g600);
+}
+
+/* ------------------------------------------------------------------ nav */
+
+.kp-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  transition: background-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+.kp-nav.is-scrolled {
+  background: rgba(34, 18, 102, 0.74);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 1px 0 var(--od-line);
+}
+.kp-nav-in {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 72px;
+}
+.kp-logo {
+  justify-self: center;
+}
+.kp-logo img {
+  height: clamp(30px, 3vw, 38px);
+  width: auto;
+}
+.kp-nav-cta {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--p) !important;
+  font-weight: 800;
+  font-size: 15px;
+  text-decoration: none;
+  transition: transform 0.15s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.kp-nav-cta:active {
+  transform: scale(0.96);
+}
+@media (max-width: 379px) {
+  /* too narrow to centre the logo beside the button: logo leads */
+  .kp-nav-in {
+    grid-template-columns: auto 1fr;
+  }
+  .kp-nav-in > span:first-child {
+    display: none;
+  }
+  .kp-logo {
+    justify-self: start;
+  }
+  .kp-nav-cta {
+    height: 36px;
+    padding: 0 13px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .kp-logo img {
+    height: 26px;
+  }
+}
+
+/* ------------------------------------------------------------------ App Store badge */
+
+.kp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  padding: 0 24px 0 18px;
+  border-radius: 14px;
+  background: #000;
+  color: #fff !important;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 12px 30px rgba(10, 4, 40, 0.35);
+  transition: transform 0.15s var(--ease-out), box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.kp-badge svg {
+  width: 26px;
+  height: 31px;
+  flex: none;
+}
+.kp-badge-t {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.kp-badge small {
+  font-size: 12px;
+  font-weight: 600;
+}
+.kp-badge b {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kp-badge:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(10, 4, 40, 0.45);
+  }
+}
+.kp-badge:active {
+  transform: scale(0.96);
+}
+
+/* ------------------------------------------------------------------ hero */
+
+/* The headline beside a framed photo, the way whatsapp.com frames its
+   photos: rounded, inset, with the chat breaking out over its empty side.
+   The photos crossfade, each with its own short exchange. */
+.kp-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: max(680px, 100svh);
+  padding: 104px 0 48px;
+  /* clip, not hidden: a hidden box can still be scrolled by focus */
+  overflow: hidden;
+  overflow: clip;
+  color: #fff;
+  background:
+    radial-gradient(50% 45% at 72% 42%, rgba(126, 101, 226, 0.45), transparent 70%),
+    linear-gradient(180deg, #2C1782 0%, #2A1680 55%, #221266 100%);
+}
+.kp-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--grain);
+  background-size: 180px 180px;
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.kp-hero-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(32px, 4vw, 64px);
+}
+.kp-hero-copy {
+  max-width: 600px;
+}
+.kp-hero .kp-h1 {
+  font-size: clamp(2.75rem, 5.2vw, 4.75rem);
+  max-width: 13ch;
+}
+/* the punchline */
+.kp-hero-sub {
+  margin-top: clamp(14px, 1.6vw, 22px);
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+.kp-hero-cta {
+  margin-top: clamp(28px, 3.4vw, 44px);
+}
+.kp-hero-media {
+  position: relative;
+  justify-self: end;
+  padding-left: 72px;
+}
+/* portrait, as tall as the window allows */
+.kp-hero-card {
+  position: relative;
+  height: clamp(440px, 100svh - 230px, 720px);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: clamp(24px, 2.6vw, 36px);
+  background: #3A1EB2;
+  box-shadow: 0 50px 90px -40px rgba(8, 2, 30, 0.75);
+}
+.kp-hero-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.2s ease, scale 0s linear 1.2s;
+}
+.kp-hero-card img.is-on {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* a slow settle while a photo is on; it snaps back once it has faded out */
+  .kp-hero-card img {
+    scale: 1.05;
+  }
+  .kp-hero-card img.is-on {
+    scale: 1;
+    transition: opacity 1.2s ease, scale 7s cubic-bezier(0.2, 0, 0.3, 1);
+  }
+}
+
+/* One group chat over the photos: the thread at the bottom left, breaking
+   out of the frame's left edge, and the round's leaderboard in the top
+   right corner, just over the right edge, so the two sit on a diagonal with
+   the photo open between them. */
+.kp-hero-chat {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 54px;
+  pointer-events: none;
+}
+.kp-hlb {
+  --rh: 34px;
+  position: absolute;
+  z-index: 1;
+  top: clamp(20px, 3.6%, 32px);
+  right: clamp(-28px, -1.8vw, -16px);
+  width: min(264px, 46%);
+  padding: 12px 14px 8px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #4E2EDD, #4524CC);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  box-shadow: 0 30px 60px -24px rgba(10, 4, 40, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  opacity: 0;
+  transition: opacity 0.4s ease, translate 0.5s var(--ease-out);
+  translate: 0 -10px;
+}
+.kp-hlb.is-on {
+  opacity: 1;
+  translate: 0 0;
+}
+.kp-hlb > .kp-over {
+  margin-bottom: 2px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--od2);
+  letter-spacing: 0.14em;
+}
+.kp-hlb ol {
+  position: relative;
+  height: calc(var(--n) * var(--rh));
+  list-style: none;
+}
+/* each row sits at its rank and slides when the rank changes */
+.kp-hlb-r {
+  position: absolute;
+  top: 0;
+  left: -8px;
+  right: -8px;
+  display: grid;
+  grid-template-columns: 7px minmax(0, 1fr) 58px 38px;
+  align-items: center;
+  gap: 10px;
+  height: var(--rh);
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  translate: 0 calc(var(--r) * var(--rh));
+  transition: translate 0.6s var(--ease-out);
+}
+.kp-hlb-r .kp-pdot {
+  transition: background-color 0.4s ease;
+}
+.kp-hlb-n {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kp-hlb-r .kp-lb-bar i {
+  transition: width 0.6s var(--ease-out), background-color 0.4s ease;
+}
+.kp-hlb-r b {
+  text-align: right;
+  font-weight: 700;
+  color: var(--pc);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.4s ease;
+}
+.kp-hlb-r.is-you {
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 800;
+}
+/* the row that just posted lifts above the others as it climbs */
+.kp-hlb-r.is-up {
+  z-index: 1;
+  animation: kp-hlb-up 1.6s ease both;
+}
+@keyframes kp-hlb-up {
+  0% {
+    background-color: rgba(102, 235, 177, 0);
+  }
+  20% {
+    background-color: rgba(102, 235, 177, 0.28);
+    box-shadow: 0 10px 24px -8px rgba(10, 4, 40, 0.6);
+  }
+  100% {
+    background-color: rgba(255, 255, 255, 0);
+  }
+}
+.kp-hlb-r.is-you.is-up {
+  animation-name: kp-hlb-up-you;
+}
+@keyframes kp-hlb-up-you {
+  20% {
+    background-color: rgba(102, 235, 177, 0.28);
+    box-shadow: 0 10px 24px -8px rgba(10, 4, 40, 0.6);
+  }
+  100% {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* the thread: new messages land at the bottom and push the rest up, under a
+   fade */
+.kp-hero-thread {
+  position: absolute;
+  left: -16px;
+  width: calc(min(340px, 70%) + 40px);
+  bottom: 22px;
+  height: min(56%, 400px);
+  overflow: hidden;
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 72px);
+  mask-image: linear-gradient(to bottom, transparent, #000 72px);
+}
+/* the thread's scroll is one move in JS (useThreadScroll): the messages
+   only fade and settle in place, carried up by it */
+.kp-ht {
+  position: absolute;
+  left: 16px;
+  right: 24px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kp-ht-m {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transform-origin: 0 100%;
+  animation: kp-msg 0.32s var(--ease-out) both;
+}
+.kp-ht-m.is-me {
+  align-items: flex-end;
+  transform-origin: 100% 100%;
+}
+.kp-ht-w {
+  padding-bottom: 14px;
+}
+/* the shared workout, sized for the overlay: who, count, duration and type */
+.kp-wcard.is-hero {
+  aspect-ratio: auto;
+  width: min(100%, 290px);
+  align-self: inherit;
+  box-shadow: 0 22px 44px -14px rgba(10, 4, 40, 0.6), 0 2px 8px rgba(10, 4, 40, 0.16);
+  transform-origin: 0 100%;
+}
+.kp-ht-m.is-me .kp-wcard.is-hero {
+  transform-origin: 100% 100%;
+}
+.kp-wcard.is-hero .kp-wcard-in {
+  height: auto;
+  padding: 11px 14px 12px;
+}
+.kp-wcard.is-hero .kp-wcard-who {
+  font-size: 17px;
+  line-height: 21px;
+}
+.kp-wcard.is-hero .kp-wcard-count b {
+  font-size: 19px;
+}
+.kp-wcard.is-hero .kp-wcard-count span {
+  font-size: 11px;
+  max-width: 72px;
+}
+.kp-wcard.is-hero .kp-devdata {
+  margin-top: 8px;
+}
+.kp-wcard.is-hero .kp-wcard-grid {
+  margin-top: 8px;
+  gap: 2px 14px;
+}
+.kp-wcard.is-hero .kp-wcard-grid dd {
+  font-size: 16px;
+  line-height: 21px;
+}
+.kp-wcard.is-hero .kp-wcard-cap {
+  position: relative;
+  padding: 8px 14px 9px;
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 600;
+}
+/* reactions come in one at a time: the first brings the pill, a new kind
+   pops in beside the others and the total ticks up */
+/* a workout shared with its app's screenshot is laid out as the app lays it
+   out: who on top, the data at the bottom, and the screenshot showing
+   between them, darker where the text sits */
+.kp-wcard.is-hero.is-shot .kp-wcard-in {
+  min-height: 222px;
+}
+.kp-wcard.is-shot .kp-devdata {
+  margin-top: auto;
+}
+.kp-wcard.is-shot .kp-wcard-shade {
+  background: linear-gradient(180deg, rgba(10, 8, 20, 0.8) 0%, rgba(10, 8, 20, 0.62) 24%, rgba(10, 8, 20, 0.16) 40%, rgba(10, 8, 20, 0.16) 52%, rgba(10, 8, 20, 0.72) 68%, rgba(10, 8, 20, 0.84) 100%);
+}
+.kp-wcard.is-shot.is-light .kp-wcard-shade {
+  background: linear-gradient(180deg, rgba(10, 8, 20, 0.84) 0%, rgba(10, 8, 20, 0.7) 24%, rgba(10, 8, 20, 0.3) 40%, rgba(10, 8, 20, 0.3) 52%, rgba(10, 8, 20, 0.78) 68%, rgba(10, 8, 20, 0.88) 100%);
+}
+.kp-ht-w .kp-react {
+  animation: kp-pop 0.35s var(--ease-out) both;
+}
+.kp-ht-w .kp-react b {
+  font-variant-numeric: tabular-nums;
+}
+.kp-ht-w .kp-react .is-new {
+  display: inline-block;
+  animation: kp-tick 0.3s var(--ease-out) both;
+}
+.kp-ht-w .kp-react .kp-e.is-new {
+  animation-name: kp-pop;
+}
+@keyframes kp-tick {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes kp-pop {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+@keyframes kp-msg {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+.kp-hb {
+  position: relative;
+  align-self: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto;
+  align-items: end;
+  column-gap: 12px;
+  max-width: 100%;
+  padding: 8px 12px 7px 14px;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 22px 44px -14px rgba(10, 4, 40, 0.55), 0 2px 8px rgba(10, 4, 40, 0.14);
+  transform-origin: 0 100%;
+}
+.kp-hb.is-me {
+  background: var(--p-lightest);
+  transform-origin: 100% 100%;
+}
+.kp-hb-who {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 800;
+}
+.kp-hb p {
+  font-size: 18px;
+  line-height: 25px;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+.kp-hb-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 1px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ink3);
+  white-space: nowrap;
+}
+.kp-hb.is-me .kp-hb-time {
+  color: rgba(32, 27, 51, 0.5);
+}
+.kp-hb-time svg {
+  color: var(--p);
+}
+/* which photo, and a way to stop them (WCAG 2.2.2) */
+.kp-hero-ctl {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.kp-hero-dots {
+  display: flex;
+}
+.kp-hero-dots button {
+  position: relative;
+  width: 34px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.kp-hero-dots button::before,
+.kp-hero-dots i {
+  content: '';
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.4);
+}
+.kp-hero-dots i {
+  background: #fff;
+  transform-origin: left center;
+  scale: 0 1;
+}
+.kp-hero-dots .is-on i {
+  scale: 1 1;
+}
+.kp-hero.is-running .kp-hero-dots .is-on i {
+  animation: kp-fill linear both;
+}
+@keyframes kp-fill {
+  from {
+    scale: 0 1;
+  }
+}
+.kp-pp {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(18, 10, 51, 0.4);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.kp-pp:active {
+  transform: scale(0.96);
+}
+.kp-sheet .kp-pp {
+  border-color: var(--g300);
+  background: #fff;
+  color: var(--ink);
+}
+
+@media (min-width: 1200px) {
+  .kp-hb p {
+    font-size: 19px;
+    line-height: 26px;
+  }
+}
+@media (max-width: 999px) {
+  .kp-hero-in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .kp-hero-media {
+    padding-left: 28px;
+    padding-bottom: 0;
+  }
+  .kp-hero {
+    display: block;
+    min-height: 0;
+    padding: 104px 0 40px;
+  }
+  .kp-hero-media {
+    justify-self: stretch;
+  }
+  .kp-hero-card {
+    height: auto;
+    max-height: 72svh;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+  }
+  .kp-hero-thread {
+    width: calc(min(330px, 82%) + 40px);
+  }
+  .kp-hb p {
+    font-size: 17px;
+    line-height: 23px;
+  }
+}
+/* short laptop screens make the frame short too: a tighter board, so it
+   stays clear of the thread */
+@media (min-width: 1000px) and (max-height: 820px) {
+  .kp-hlb {
+    --rh: 27px;
+    width: min(224px, 46%);
+    padding: 10px 12px 6px;
+  }
+  .kp-hlb-r {
+    grid-template-columns: 7px minmax(0, 1fr) 46px 34px;
+    gap: 8px;
+    font-size: 13px;
+  }
+  /* and the screenshot stays behind the text, as on phones, so who posted
+     lands in view */
+  .kp-hero-thread {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48px);
+    mask-image: linear-gradient(to bottom, transparent, #000 48px);
+  }
+  .kp-wcard.is-hero.is-shot .kp-wcard-in {
+    min-height: 0;
+  }
+  .kp-wcard.is-hero.is-shot .kp-devdata {
+    margin-top: 8px;
+  }
+  .kp-wcard.is-hero.is-shot .kp-wcard-shade {
+    background: linear-gradient(180deg, rgba(10, 8, 20, 0.74) 0%, rgba(10, 8, 20, 0.6) 50%, rgba(10, 8, 20, 0.78) 100%);
+  }
+  .kp-wcard.is-hero.is-shot.is-light .kp-wcard-shade {
+    background: rgba(10, 8, 20, 0.84);
+  }
+}
+/* tablets: the same tall frame as desktop and phone, centred */
+@media (min-width: 600px) and (max-width: 999px) {
+  .kp-hero-media {
+    justify-self: center;
+    width: min(100%, 580px);
+  }
+  .kp-hero-card {
+    max-height: none;
+  }
+}
+/* on a phone the board moves into the frame's top right corner and the
+   thread keeps to the bottom left, so the middle of the photo stays clear */
+@media (max-width: 599px) {
+  .kp-hlb {
+    --rh: 23px;
+    right: 10px;
+    top: 10px;
+    width: 158px;
+    padding: 8px 10px 5px;
+    border-radius: 14px;
+  }
+  .kp-hlb > .kp-over {
+    font-size: 9px;
+    line-height: 13px;
+  }
+  .kp-hlb-r {
+    left: -5px;
+    right: -5px;
+    grid-template-columns: 6px minmax(0, 1fr) 30px 30px;
+    gap: 6px;
+    padding: 0 5px;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+  .kp-hlb-r .kp-pdot {
+    width: 6px;
+    height: 6px;
+  }
+  .kp-hlb-r .kp-lb-bar {
+    height: 4px;
+  }
+  .kp-hero-thread {
+    width: min(266px, 82%);
+    height: 52%;
+    bottom: 12px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 44px);
+    mask-image: linear-gradient(to bottom, transparent, #000 44px);
+  }
+  .kp-ht {
+    gap: 8px;
+  }
+  .kp-ht-w {
+    padding-bottom: 12px;
+  }
+  .kp-wcard.is-hero {
+    width: min(100%, 232px);
+  }
+  .kp-wcard.is-hero .kp-wcard-in {
+    padding: 9px 11px 10px;
+  }
+  /* no room for the screenshot to show on its own here: it stays behind
+     the text, darker */
+  .kp-wcard.is-hero.is-shot .kp-wcard-in {
+    min-height: 0;
+  }
+  .kp-wcard.is-hero.is-shot .kp-devdata {
+    margin-top: 6px;
+  }
+  .kp-wcard.is-hero.is-shot .kp-wcard-shade {
+    background: linear-gradient(180deg, rgba(10, 8, 20, 0.74) 0%, rgba(10, 8, 20, 0.6) 50%, rgba(10, 8, 20, 0.78) 100%);
+  }
+  .kp-wcard.is-hero.is-shot.is-light .kp-wcard-shade {
+    background: rgba(10, 8, 20, 0.84);
+  }
+  .kp-wcard.is-hero .kp-wcard-over {
+    font-size: 9px;
+    line-height: 12px;
+  }
+  .kp-wcard.is-hero .kp-wcard-who {
+    font-size: 15px;
+    line-height: 19px;
+  }
+  .kp-wcard.is-hero .kp-wcard-date {
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .kp-wcard.is-hero .kp-wcard-count b {
+    font-size: 16px;
+  }
+  .kp-wcard.is-hero .kp-wcard-count span {
+    font-size: 10px;
+    max-width: 62px;
+  }
+  .kp-wcard.is-hero .kp-devdata {
+    margin-top: 6px;
+    padding: 2px 8px 2px 4px;
+    font-size: 10px;
+  }
+  .kp-wcard.is-hero .kp-wcard-grid {
+    margin-top: 6px;
+  }
+  .kp-wcard.is-hero .kp-wcard-grid dt {
+    font-size: 10px;
+    line-height: 13px;
+  }
+  .kp-wcard.is-hero .kp-wcard-grid dd {
+    font-size: 13px;
+    line-height: 17px;
+  }
+  .kp-wcard.is-hero .kp-wcard-cap {
+    padding: 6px 11px 7px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .kp-ht-w .kp-react {
+    right: 10px;
+    bottom: -12px;
+    padding: 2px 8px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .kp-hb {
+    padding: 6px 10px 6px 12px;
+    border-radius: 14px;
+    column-gap: 10px;
+  }
+  .kp-hb-who {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .kp-hb p {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .kp-hb-time {
+    font-size: 11px;
+  }
+}
+
+/* ------------------------------------------------------------------ device */
+
+/* The App Store screens' device (Design Lab ASCDev). --pw is its width as a
+   px count, set where it's used; --u is 1% of it. Rim 1.4u, bezel 2.4u,
+   corners 16.5u, and a 393 x 852 screen scaled to fit, so the phone keeps
+   its proportions at every size. */
+.kp-dev {
+  --u: calc(var(--pw, 340) * 0.01px);
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 100);
+  height: calc(var(--u) * 207.92);
+}
+.kp-dev-body {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--u) * 16.5);
+  background: linear-gradient(140deg, #F2F2F4 0%, #A3A3A8 22%, #ECECEF 48%, #8F8F94 74%, #D9D9DC 100%);
+  box-shadow: 0 18px 30px rgba(8, 2, 30, 0.45);
+}
+.kp-dev-body::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--u) * 1.4);
+  border-radius: calc(var(--u) * 15.1);
+  background: #0B0B0F;
+}
+.kp-dev-btn {
+  position: absolute;
+  left: calc(var(--u) * -0.8);
+  width: calc(var(--u) * 1.2);
+  border-radius: calc(var(--u) * 0.6);
+  background: linear-gradient(90deg, #8E8E93, #E4E4E7 50%, #9A9A9F);
+}
+.kp-dev-btn.is-l1 {
+  top: calc(var(--u) * 35.35);
+  height: calc(var(--u) * 9.36);
+}
+.kp-dev-btn.is-l2 {
+  top: calc(var(--u) * 51.98);
+  height: calc(var(--u) * 16.63);
+}
+.kp-dev-btn.is-l3 {
+  top: calc(var(--u) * 71.73);
+  height: calc(var(--u) * 16.63);
+}
+.kp-dev-btn.is-r {
+  left: auto;
+  right: calc(var(--u) * -0.8);
+  top: calc(var(--u) * 56.14);
+  height: calc(var(--u) * 24.95);
+}
+.kp-dev-screen {
+  position: absolute;
+  inset: calc(var(--u) * 3.8);
+  overflow: hidden;
+  border-radius: calc(var(--u) * 12.7);
+  background: #fff;
+  isolation: isolate;
+}
+.kp-dev-render {
+  width: 393px;
+  height: 852px;
+  transform-origin: 0 0;
+  transform: scale(calc(var(--pw, 340) * 0.924 / 393));
+}
+
+/* ------------------------------------------------------------------ chat screen */
+
+/* ChannelScreen in the app's points: the purple frame, the white swirl where
+   the app draws it (bottom 23%, left -5%, 155% x 130%, contain), the header
+   (50 down, 52 tall), then the list 14 below it. */
+.kp-scr {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 393px;
+  height: 852px;
+  overflow: hidden;
+  background: var(--p);
+  color: #fff;
+  text-align: left;
+}
+.kp-scr-swirl {
+  position: absolute;
+  left: -19.65px;
+  top: -185.9px;
+  width: 609.15px;
+  height: 576.3px;
+  max-width: none;
+  pointer-events: none;
+}
+.kp-sb {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 54px;
+  padding: 4px 32px 0 46px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.kp-sb-ic {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kp-sb svg {
+  fill: currentColor;
+}
+.kp-scr-island {
+  position: absolute;
+  z-index: 6;
+  top: 11px;
+  left: 50%;
+  width: 121.8px;
+  height: 36.2px;
+  margin-left: -60.9px;
+  border-radius: 19.65px;
+  background: #000;
+}
+.kp-scr-head {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  margin-top: 50px;
+  padding: 0 24px;
+  text-align: center;
+}
+/* bodyOneSemiBold at 18 over captionRegular grey400 */
+.kp-scr-head b {
+  max-width: 100%;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kp-scr-head > span {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--g400);
+}
+.kp-scr-list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  background: var(--g200);
+  color: var(--ink);
+}
+.kp-scr-msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 8px var(--chat-pb, 34px);
+}
+.kp-scr-home {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 8px;
+  width: 134px;
+  height: 5px;
+  margin-left: -67px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+.kp-pdot {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.kp-day {
+  align-self: center;
+  margin: 4px 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--g600);
+}
+/* ConvoMessage: at most 66% of the screen, padding 8, r12, sender
+   captionSemiBold, text bodyOneRegular */
+.kp-bub {
+  align-self: flex-start;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  max-width: 259px;
+  margin: 0 4px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+}
+.kp-bub.is-me {
+  align-self: flex-end;
+  background: var(--p-lightest);
+}
+.kp-who {
+  margin-bottom: 3px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.kp-bub.is-me .kp-who {
+  color: var(--ink2);
+}
+.kp-bub p {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+/* NewWorkoutMessage */
+.kp-wcard {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  color: #fff;
+  text-align: left;
+}
+.kp-wcard-bg,
+.kp-wcard-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.kp-wcard-shade {
+  background: linear-gradient(180deg, rgba(10, 8, 20, 0.62) 0%, rgba(10, 8, 20, 0.4) 48%, rgba(10, 8, 20, 0.5) 100%);
+}
+.kp-wcard.is-pattern {
+  background: var(--p);
+  border-radius: 12px;
+}
+.kp-wcard.is-pattern .kp-wcard-bg {
+  opacity: 0.5;
+}
+.kp-wcard.is-pattern .kp-wcard-shade {
+  background: linear-gradient(180deg, rgba(10, 8, 20, 0.1), rgba(10, 8, 20, 0.3));
+}
+.kp-wcard-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 14px 16px;
+}
+.kp-wcard-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kp-wcard-over {
+  display: block;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.92;
+}
+.kp-wcard-who {
+  display: block;
+  margin-top: 2px;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 700;
+}
+.kp-wcard-date {
+  display: block;
+  font-size: 13px;
+  line-height: 17px;
+  opacity: 0.86;
+}
+.kp-wcard-count {
+  text-align: right;
+  line-height: 1.15;
+}
+.kp-wcard-count b {
+  display: block;
+  font-size: 21px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.kp-wcard-count span {
+  display: block;
+  max-width: 84px;
+  font-size: 12px;
+  opacity: 0.86;
+}
+.kp-devdata {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  background: rgba(102, 235, 177, 0.18);
+  color: var(--green);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+}
+.kp-wcard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin-top: 12px;
+}
+.kp-wcard-grid dt {
+  font-size: 12px;
+  line-height: 16px;
+  opacity: 0.82;
+}
+.kp-wcard-grid dd {
+  font-size: 18px;
+  line-height: 23px;
+  font-weight: 700;
+}
+.kp-wcard-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 16px;
+  border-radius: 0 0 12px 12px;
+  background: rgba(10, 8, 20, 0.55);
+  font-size: 14px;
+  line-height: 19px;
+}
+.kp-react {
+  position: absolute;
+  right: 12px;
+  bottom: -14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #2E1D86;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(10, 4, 40, 0.3);
+}
+/* The carousel's smaller card: same parts, tighter. */
+.kp-wcard.is-compact {
+  aspect-ratio: auto;
+  max-width: 86%;
+  align-self: flex-start;
+  width: 100%;
+  margin-bottom: 4px;
+}
+.kp-wcard.is-compact .kp-wcard-in {
+  height: auto;
+  padding: 11px 12px 12px;
+}
+.kp-wcard.is-compact .kp-wcard-who {
+  font-size: 16px;
+  line-height: 20px;
+}
+.kp-wcard.is-compact .kp-wcard-count b {
+  font-size: 18px;
+}
+.kp-wcard.is-compact .kp-wcard-count span {
+  font-size: 11px;
+  max-width: 70px;
+}
+.kp-wcard.is-compact .kp-devdata {
+  margin-top: 8px;
+}
+.kp-wcard.is-compact .kp-wcard-grid {
+  margin-top: 8px;
+  gap: 4px 12px;
+}
+.kp-wcard.is-compact .kp-wcard-grid dd {
+  font-size: 15px;
+  line-height: 20px;
+}
+.kp-wcard.is-compact .kp-wcard-type {
+  display: none;
+}
+.kp-wcard.is-compact .kp-wcard-cap {
+  position: relative;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ GoalPlaque */
+/* Material verbatim from Keeep-mobile assets/goalBadge/source/plaque.html. */
+
+.kp-plq {
+  --l1x: 66%;
+  --l1y: 39%;
+  --l2x: 34%;
+  --l2y: 61%;
+  --hgx: 66%;
+  --hgy: 39%;
+  --l1o: 0.38;
+  --l2o: 0.19;
+  --hgo: 0.34;
+  --rx: 0deg;
+  --ry: 0deg;
+  width: 336px;
+  border-radius: 18px;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.5));
+}
+.kp-plq-bevel {
+  padding: 1.5px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #CFCADF 0%, #7E7899 30%, #D9D5E8 50%, #8B85A6 70%, #C4BFD6 100%);
+}
+.kp-plq-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16.5px;
+  background: linear-gradient(134deg, #2A1866 0%, #1B0F52 45%, #0C0630 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -4px 12px rgba(0, 0, 0, 0.62);
+}
+.kp-plq-frame::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  z-index: 1;
+  border-radius: 7.5px;
+  border: 1px solid rgba(233, 229, 246, 0.32);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.34);
+  pointer-events: none;
+}
+.kp-plq-f1,
+.kp-plq-f2,
+.kp-plq-gl {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.kp-plq-f1 {
+  background-image: repeating-linear-gradient(10deg, hsl(0, 0%, 94%) 8%, hsl(0, 0%, 52%) 16%, hsl(0, 0%, 88%) 24%, hsl(0, 0%, 58%) 32%, hsl(0, 0%, 96%) 40%, hsl(0, 0%, 55%) 48%, hsl(0, 0%, 94%) 56%);
+  background-size: 380% 380%;
+  background-position: var(--l1x) var(--l1y);
+  mix-blend-mode: overlay;
+  filter: brightness(1.06) contrast(1.9) saturate(0);
+  opacity: var(--l1o);
+}
+.kp-plq-f2 {
+  background-image: repeating-linear-gradient(104deg, hsl(240, 14%, 86%) 13%, hsl(230, 10%, 55%) 26%, hsl(240, 12%, 90%) 39%, hsl(235, 8%, 60%) 52%, hsl(240, 14%, 92%) 65%, hsl(232, 10%, 58%) 78%, hsl(240, 14%, 86%) 91%);
+  background-size: 300% 300%;
+  background-position: var(--l2x) var(--l2y);
+  mix-blend-mode: color-dodge;
+  filter: brightness(0.85) contrast(1.7) saturate(0.25);
+  opacity: var(--l2o);
+}
+.kp-plq-gl {
+  background: radial-gradient(farthest-corner circle at var(--hgx) var(--hgy), rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.12) 28%, rgba(0, 0, 0, 0.2) 90%);
+  mix-blend-mode: overlay;
+  opacity: var(--hgo);
+}
+.kp-plq-text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 22px;
+  text-align: center;
+  color: #fff;
+}
+.kp-plq-oath {
+  max-width: 191px;
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.74);
+}
+.kp-plq-oath b {
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 800;
+  letter-spacing: -0.22px;
+  color: #fff;
+}
+.kp-plq-num {
+  margin-top: 4px;
+  font-size: 50px;
+  line-height: 53px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.kp-plq-unit {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+.kp-plq-by {
+  margin-top: 10px;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 700;
+}
+.kp-plq-by span {
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.74);
+}
+/* the reverse: the round's rules, drawn in the front's box (the app's
+   C6RulesRows); only the face showing is visible */
+.kp-plq-back {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 20px 17px;
+  color: #fff;
+  opacity: 0;
+}
+.kp-plq.is-back .kp-plq-back {
+  opacity: 1;
+}
+.kp-plq.is-back .kp-plq-text {
+  opacity: 0;
+}
+.kp-rules-round {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+.kp-rules-head {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.62);
+  text-align: center;
+}
+.kp-rules-line {
+  display: block;
+  height: 1px;
+  margin: 8px 0 9px;
+  background: rgba(233, 229, 246, 0.26);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.34);
+}
+.kp-rules {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kp-rules li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 19px;
+}
+.kp-rules-e {
+  flex: none;
+  width: 58px;
+  letter-spacing: -1px;
+}
+.kp-rules-l {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+.kp-rules b {
+  margin-left: auto;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* ------------------------------------------------------------------ Your round, leaderboard */
+
+.kp-pace {
+  width: 300px;
+  padding: 16px;
+  border-radius: 22px;
+  background: linear-gradient(170deg, #5634E0 0%, #4524CC 58%, #3F21BE 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  box-shadow: 0 30px 60px -24px rgba(10, 4, 40, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.kp-pace-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kp-pace-top .kp-over {
+  font-size: 11px;
+  color: var(--od2);
+}
+.kp-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kp-pace-arc {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: 106px;
+  margin-top: 10px;
+}
+.kp-arc {
+  width: 184px;
+  height: auto;
+  overflow: visible;
+}
+.kp-pace-n {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  text-align: center;
+  line-height: 1;
+}
+.kp-pace-n b {
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.kp-pace-n span {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--od);
+}
+.kp-pace-n small {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--od2);
+}
+.kp-tip {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(102, 235, 177, 0.45);
+  text-align: left;
+}
+.pace-y .kp-tip {
+  border-color: rgba(255, 213, 98, 0.5);
+}
+.kp-tip b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 800;
+  color: var(--green);
+}
+.pace-y .kp-tip b {
+  color: var(--yellow);
+}
+.kp-tip p {
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--od);
+}
+
+.kp-lb {
+  width: 100%;
+  padding: 22px 24px 8px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #4E2EDD, #4524CC);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  box-shadow: 0 34px 70px -24px rgba(10, 4, 40, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.kp-lb > .kp-over {
+  margin-bottom: 4px;
+  color: var(--od2);
+  letter-spacing: 0.14em;
+}
+.kp-lb ol {
+  list-style: none;
+}
+.kp-lb-r {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) 92px 54px;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 18px;
+  font-weight: 600;
+}
+.kp-lb-r:last-child {
+  border-bottom: 0;
+}
+.kp-lb-r .kp-pdot {
+  width: 8px;
+  height: 8px;
+}
+.kp-lb-n i {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--od-lg);
+}
+.kp-lb-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.kp-lb-bar i {
+  display: block;
+  width: var(--w);
+  height: 100%;
+  border-radius: 3px;
+  background: var(--pc);
+}
+.kp-lb-r b {
+  text-align: right;
+  font-weight: 700;
+  color: var(--pc);
+  font-variant-numeric: tabular-nums;
+}
+.kp-lb-r.is-you {
+  z-index: 1;
+  height: 66px;
+  margin: 2px -40px;
+  padding: 0 40px 0 36px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+  background: #4B2BDA;
+  box-shadow: 0 20px 44px rgba(10, 4, 40, 0.5);
+  font-size: 23px;
+}
+.kp-lb-r.is-you::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 16px;
+  bottom: 16px;
+  width: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* ------------------------------------------------------------------ stages */
+
+.kp-stage {
+  position: relative;
+  width: 100%;
+}
+.kp-stage-in {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform-origin: top center;
+}
+.kp-stage-in > * {
+  position: absolute;
+}
+
+/* ------------------------------------------------------------------ section 2 */
+
+/* The headline on top, then a runway the page scrolls through while one
+   group chat holds still: the thread scrolls to your goal, the goal steps
+   out over a blurred background and turns over, falls back into the chat
+   under everyone's 👀, then your workout steps out, then the board opens
+   over a blurred chat. The ground starts and ends on the hero's
+   bottom colour, so the edges between sections don't show. */
+.kp-s2 {
+  position: relative;
+  color: #fff;
+  background: linear-gradient(180deg, #221266 0%, #2A1680 30%, #2C1782 70%, #221266 100%);
+  isolation: isolate;
+}
+/* grain over the whole section, under its content */
+.kp-s2::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--grain);
+  background-size: 180px 180px;
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.kp-s2-head {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: clamp(120px, 14vw, 200px) 0 clamp(8px, 2vw, 24px);
+  text-align: center;
+}
+.kp-s2 .kp-h2 {
+  max-width: 22ch;
+  font-size: clamp(2.25rem, 4.6vw, 4rem);
+}
+.kp-s2 .kp-h2 span {
+  display: block;
+}
+.kp-s2-run {
+  position: relative;
+  height: 560vh;
+}
+.kp-s2-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* texture: drifting light and the app's swirl, moved by the scroll. It
+   holds the screen for the whole section, headline included, and fades out
+   where the section begins and ends (--ft and --fb, set by the scroll). */
+.kp-tex {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 var(--ft, 0px), #000 calc(100% - var(--fb, 0px)), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 var(--ft, 0px), #000 calc(100% - var(--fb, 0px)), transparent 100%);
+}
+.kp-tex-glow {
+  position: absolute;
+  inset: -30% -20%;
+  background:
+    radial-gradient(30% 26% at 28% 40%, rgba(126, 101, 226, 0.5), transparent 70%),
+    radial-gradient(22% 20% at 70% 64%, rgba(102, 235, 177, 0.1), transparent 70%),
+    radial-gradient(30% 30% at 76% 28%, rgba(91, 58, 240, 0.55), transparent 70%);
+  translate: calc(var(--p, 0) * -6%) calc(var(--p, 0) * -12%);
+  rotate: calc(var(--p, 0) * 20deg);
+}
+.kp-tex-swirl {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(1200px, 100vw);
+  max-width: none;
+  height: auto;
+  translate: -50% calc(-50% - var(--p, 0) * 16%);
+  rotate: calc(-6deg + var(--p, 0) * 12deg);
+  opacity: 0.55;
+}
+
+.kp-s2-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 520px) auto;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(64px, 11vw, 190px);
+  height: 100%;
+  padding-top: 64px;
+}
+.kp-s2-copy {
+  display: grid;
+  align-items: center;
+  max-width: 520px;
+}
+.kp-s2-step {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.45s var(--ease-out),
+    translate 0.45s var(--ease-out);
+}
+.kp-s2-step:not(.is-on) {
+  opacity: 0;
+  translate: 0 14px;
+  transition-duration: 0.25s;
+}
+.kp-s2-step .kp-h3 {
+  max-width: 15ch;
+}
+/* headings set line by line, so the quiet aside gets a line of its own */
+.kp-s2-step .kp-h3.is-lines {
+  max-width: 21ch;
+}
+.kp-h3.is-lines > span {
+  display: block;
+}
+/* the goal's two subtitles share one place; only the phase's own shows */
+.kp-s2-sub {
+  display: grid;
+  margin-top: 18px;
+}
+.kp-s2-sub > .kp-lede {
+  grid-area: 1 / 1;
+  max-width: 20em;
+  transition: opacity 0.35s var(--ease-out) 0.1s;
+}
+.kp-s2-sub > .kp-lede:not(.is-on) {
+  opacity: 0;
+  transition-duration: 0.2s;
+  transition-delay: 0s;
+}
+/* "with proof" lights up green and underlines itself once the step is in */
+.kp-em {
+  position: relative;
+  font-style: normal;
+  white-space: nowrap;
+  transition: color 0.4s ease;
+}
+.kp-em::after {
+  content: '';
+  position: absolute;
+  left: 0.02em;
+  right: 0.02em;
+  bottom: -0.04em;
+  height: 0.08em;
+  border-radius: 99px;
+  background: currentColor;
+  transform-origin: left center;
+  scale: 0 1;
+  transition: scale 0.6s var(--ease-out);
+}
+.kp-s2-step.is-on .kp-em {
+  color: var(--green);
+  transition-delay: 0.3s;
+}
+.kp-s2-step.is-on .kp-em::after {
+  scale: 1 1;
+  transition-delay: 0.45s;
+}
+/* the aside in the board's headline, a step quieter */
+.kp-soft {
+  color: rgba(255, 255, 255, 0.55);
+}
+.kp-s2-vis > div {
+  position: relative;
+}
+/* the thread hangs from the bottom of the list; the scroll lifts it */
+.kp-s2 .kp-scr-msgs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.kp-s2 .kp-dev-screen,
+.kp-s2 .kp-scr-list {
+  transition: filter 0.5s var(--ease-out);
+}
+.kp-s2.is-p1 .kp-dev-screen,
+.kp-s2.is-p2 .kp-dev-screen,
+.kp-s2.is-p4 .kp-dev-screen {
+  filter: blur(6px) brightness(0.55);
+}
+/* the app blurs the chat under an open board */
+.kp-s2.is-p5 .kp-scr-list {
+  filter: blur(3px);
+}
+/* your goal, back in the chat: the rest of the thread steps back */
+.kp-s2 .kp-scr-msgs > * {
+  transition: opacity 0.45s var(--ease-out);
+}
+.kp-s2.is-p3 .kp-scr-msgs > :not(.kp-plq-msg) {
+  opacity: 0.4;
+}
+/* while the goal is out of the chat its place there is empty; it comes
+   back as the plaque lands on it */
+.kp-s2.is-p1 .kp-scr-msgs > .kp-plq-msg,
+.kp-s2.is-p2 .kp-scr-msgs > .kp-plq-msg {
+  opacity: 0;
+  transition-duration: 0.2s;
+}
+.kp-s2.is-p3 .kp-scr-msgs > .kp-plq-msg {
+  transition: opacity 0.25s ease 0.5s;
+}
+/* your workout as a message in the thread, its reactions hanging below it */
+.kp-s2 .kp-scr-msgs .kp-wcard {
+  margin: 0 4px 16px;
+}
+
+/* the goal, out of the chat and enlarged, with what makes it a goal */
+.kp-bo {
+  --bw: calc(336px * var(--z, 1.1));
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  translate: -50% -40%;
+  rotate: -3deg;
+  scale: 0.9;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    translate 0.5s var(--ease-out),
+    scale 0.5s var(--ease-out),
+    rotate 0.5s var(--ease-out);
+}
+.kp-s2.is-p1 .kp-bo.is-goal,
+.kp-s2.is-p2 .kp-bo.is-goal,
+.kp-s2.is-p4 .kp-bo.is-proof {
+  translate: -50% -50%;
+  scale: 1;
+  opacity: 1;
+  transition-delay: 0.1s;
+}
+/* the goal turns over on its own layer (perspective here, the turn in JS),
+   so the turn never fights the tilt */
+.kp-bo.is-goal {
+  perspective: calc(900px * var(--z, 1));
+}
+.kp-turn {
+  transform-origin: 50% 50%;
+}
+/* then falls back into the chat, onto its own message, and hands over */
+.kp-s2.is-p3 .kp-bo.is-goal {
+  translate: calc(-50% + var(--lx, 0px)) calc(-50% + var(--ly, 0px));
+  scale: var(--ls, 0.7);
+  rotate: 0deg;
+  opacity: 0;
+  transition:
+    translate 0.7s cubic-bezier(0.45, 0, 0.2, 1),
+    scale 0.7s cubic-bezier(0.45, 0, 0.2, 1),
+    rotate 0.7s ease,
+    opacity 0.2s ease 0.56s;
+}
+.kp-s2.is-p3 .kp-bo.is-goal::before {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+/* the 👀, gathered around your goal in the chat (--ex..--eh, set by the
+   scroll), breaking out of the phone */
+.kp-eyes {
+  position: absolute;
+  z-index: 4;
+  left: var(--ex, 0px);
+  top: var(--ey, 0px);
+  width: var(--ew, 0px);
+  height: var(--eh, 0px);
+  pointer-events: none;
+}
+.kp-eyes > i {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  font-size: calc(var(--s) * 1px);
+  font-style: normal;
+  line-height: 1.2;
+  translate: -50% -50%;
+  rotate: calc(var(--r) * 1deg);
+  scale: 0.2;
+  opacity: 0;
+  filter: drop-shadow(0 8px 12px rgba(8, 2, 30, 0.45));
+  transition:
+    scale 0.2s ease,
+    opacity 0.15s ease;
+}
+.kp-eyes > i.is-flip .kp-e {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+.kp-s2.is-p3 .kp-eyes > i {
+  scale: 1;
+  opacity: 1;
+  transition:
+    scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.68s + var(--at)),
+    opacity 0.2s ease calc(0.68s + var(--at));
+}
+.kp-bo .kp-plq {
+  zoom: var(--z, 1.1);
+  filter: drop-shadow(0 24px 40px rgba(8, 2, 30, 0.6));
+}
+/* the workout, a little smaller than the plaque (--cz) and a little lower
+   (--dy), to leave room for the apps pouring in above it */
+.kp-bo.is-proof {
+  --cz: var(--pcz, 0.86);
+  --dy: var(--pdy, calc(var(--bw) * 0.18));
+  top: var(--ptop, 50%);
+  rotate: 0deg;
+  translate: -50% calc(-40% + var(--dy));
+}
+/* only the card tilts: the apps above it stay square, as a turned bitmap is
+   resampled and goes soft */
+.kp-bo.is-proof > .kp-wcard {
+  rotate: 2deg;
+}
+.kp-s2.is-p4 .kp-bo.is-proof {
+  translate: -50% calc(-50% + var(--dy));
+}
+.kp-bo .kp-wcard {
+  width: 336px;
+  zoom: calc(var(--z, 1.1) * var(--cz, 1));
+  box-shadow: 0 24px 50px -10px rgba(8, 2, 30, 0.7);
+}
+/* a pool of light under the goal */
+.kp-bo::before {
+  content: '';
+  position: absolute;
+  inset: -45% -30%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(162, 145, 230, 0.5), rgba(126, 101, 226, 0.18) 55%, transparent);
+}
+.kp-xtag {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px 7px 12px;
+  border-radius: 999px;
+  border: 1px dashed rgba(102, 235, 177, 0.75);
+  background: rgba(23, 12, 71, 0.9);
+  color: var(--green);
+  font-size: 15px;
+  line-height: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kp-xtag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.kp-xtag::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--line, 40px);
+  border-top: 1px dashed rgba(102, 235, 177, 0.75);
+}
+/* beside the goal on wide screens, under it on phones */
+.kp-bo-tags {
+  display: contents;
+}
+.kp-bo .kp-xtag {
+  right: calc(100% + 22px);
+  translate: 0 -50%;
+  rotate: 3deg;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.kp-bo .kp-xtag.is-num {
+  top: 44%;
+  --line: calc(22px + var(--bw) * 0.39);
+}
+.kp-bo .kp-xtag.is-by {
+  top: 81%;
+  --line: calc(22px + var(--bw) * 0.27);
+}
+.kp-bo .kp-xtag.is-auto {
+  top: 12%;
+  rotate: 0deg;
+  --line: calc(22px + var(--bw) * 0.06);
+}
+.kp-bo .kp-xtag.is-src {
+  top: 33%;
+  rotate: 0deg;
+  --line: calc(22px + var(--bw) * 0.06);
+}
+/* on the back: the round's title, and the rows of what counts */
+.kp-bo .kp-xtag.is-round {
+  top: 17%;
+  border-radius: 16px;
+  text-align: left;
+  --line: calc(22px + var(--bw) * 0.4);
+}
+/* the lines on phones are their own elements; wide screens draw them from
+   the tags */
+.kp-xline {
+  display: none;
+}
+.kp-bo .kp-xtag.is-rows {
+  top: 66%;
+  --line: calc(22px + var(--bw) * 0.05);
+}
+.kp-s2.is-p1 .kp-bo-tags.is-front .kp-xtag,
+.kp-s2.is-p4 .kp-bo.is-proof .kp-xtag {
+  opacity: 1;
+  transition-delay: 0.45s;
+}
+.kp-s2.is-p1 .kp-bo .kp-xtag.is-by,
+.kp-s2.is-p4 .kp-bo .kp-xtag.is-src {
+  transition-delay: 0.58s;
+}
+/* the back's tags wait for the turn to land */
+.kp-s2.is-p2 .kp-bo-tags.is-back .kp-xtag {
+  opacity: 1;
+  transition-delay: 0.55s;
+}
+.kp-s2.is-p2 .kp-bo-tags.is-back .kp-xtag.is-rows {
+  transition-delay: 0.68s;
+}
+
+/* the apps people track with, pouring through Apple Health onto your
+   workout: revealed from the top down, the Health icon landing last */
+.kp-bo-pour {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: calc(100% - 6px);
+  width: var(--ppw, calc(var(--bw) * var(--cz, 1) * 1.08));
+  max-width: none;
+  height: auto;
+  translate: -50% -28px;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 44%, transparent 56%);
+  mask-image: linear-gradient(180deg, #000 44%, transparent 56%);
+  -webkit-mask-size: 100% 230%;
+  mask-size: 100% 230%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 100%;
+  mask-position: 0 100%;
+  transition:
+    opacity 0.25s ease,
+    translate 0.3s ease,
+    -webkit-mask-position 0.3s ease,
+    mask-position 0.3s ease;
+}
+.kp-s2.is-p4 .kp-bo-pour {
+  opacity: 1;
+  translate: -50% 0;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  transition:
+    opacity 0.3s ease 0.15s,
+    translate 1s var(--ease-out) 0.15s,
+    -webkit-mask-position 1.1s cubic-bezier(0.3, 0, 0.2, 1) 0.15s,
+    mask-position 1.1s cubic-bezier(0.3, 0, 0.2, 1) 0.15s;
+}
+
+/* the goal as a message in the thread */
+.kp-plq-msg {
+  position: relative;
+  align-self: flex-end;
+  flex: none;
+  margin: 0 4px 16px;
+}
+.kp-plq-msg .kp-plq {
+  width: 300px;
+  filter: drop-shadow(0 10px 18px rgba(32, 27, 51, 0.3));
+}
+.kp-react.kp-plq-react {
+  right: 14px;
+  bottom: -14px;
+  z-index: 3;
+}
+
+/* the round's board, opening under the header as in the app */
+.kp-hwidget {
+  position: relative;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s var(--ease-out);
+}
+.kp-hwidget.is-open {
+  grid-template-rows: 1fr;
+}
+.kp-hwidget > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.kp-lb.kp-lb-head {
+  width: auto;
+  margin: 12px 12px 2px;
+  padding: 14px 18px 4px;
+  border-radius: 20px;
+  box-shadow: none;
+}
+.kp-lb-head > .kp-over {
+  font-size: 11px;
+  line-height: 16px;
+}
+.kp-lb-head .kp-lb-r {
+  grid-template-columns: 8px minmax(0, 1fr) 84px 44px;
+  gap: 12px;
+  height: 44px;
+  font-size: 16px;
+}
+.kp-lb-head .kp-lb-r.is-you {
+  height: 52px;
+  margin: 2px -10px;
+  padding: 0 10px 0 24px;
+  border-radius: 14px;
+  font-size: 18px;
+}
+.kp-lb-head .kp-lb-r.is-you::before {
+  left: 10px;
+  top: 14px;
+  bottom: 14px;
+}
+.kp-lb-head .kp-lb-bar i {
+  transition: scale 0.7s var(--ease-out) 0.35s;
+}
+.kp-hwidget:not(.is-open) .kp-lb-bar i {
+  scale: 0 1;
+  transition: none;
+}
+
+/* the claim behind the chat, with its source, in its own section after "who's
+   in the chat" */
+.kp-s4 {
+  position: relative;
+  color: #fff;
+  padding: clamp(96px, 12vw, 168px) 0 0;
+  background:
+    radial-gradient(55% 40% at 50% 18%, rgba(126, 101, 226, 0.45), transparent 70%),
+    linear-gradient(180deg, #221266 0%, #3A1EB2 40%, #2C1782 70%, #221266 100%);
+}
+.kp-s4-quote {
+  display: flex;
+  justify-content: center;
+}
+.kp-10x {
+  max-width: 820px;
+  padding: clamp(28px, 4vw, 44px) clamp(24px, 4.4vw, 52px) clamp(22px, 3vw, 32px);
+  border-radius: 28px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--od-line);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.kp-10x blockquote {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.4vw, 2.75rem);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.kp-10x em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--green);
+}
+.kp-10x figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(18px, 2.4vw, 28px);
+  padding-top: clamp(16px, 2vw, 22px);
+  border-top: 1px solid var(--od-line);
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--od);
+}
+.kp-10x figcaption img {
+  flex: none;
+  width: 30px;
+  height: 35px;
+}
+
+/* phones: the device on top, the copy over its lower part */
+@media (max-width: 959px) {
+  .kp-s2-stage {
+    display: block;
+    padding-top: 76px;
+  }
+  .kp-s2-vis > div {
+    display: flex;
+    justify-content: center;
+  }
+  .kp-s2-copy {
+    position: absolute;
+    z-index: 4;
+    left: calc(-1 * var(--gut));
+    right: calc(-1 * var(--gut));
+    bottom: 0;
+    min-height: 248px;
+    max-width: none;
+    align-items: end;
+    padding: 56px var(--gut) 28px;
+    background: linear-gradient(180deg, rgba(34, 18, 102, 0), #221266 34%);
+  }
+  .kp-s2-step .kp-h3 {
+    font-size: clamp(1.625rem, 7vw, 2rem);
+  }
+  .kp-s2-step .kp-lede {
+    margin-top: 10px;
+    font-size: 1rem;
+  }
+  .kp-bo {
+    top: calc((100svh - 248px - 76px) / 2);
+  }
+  /* your workout sits low, just above the copy, so the apps can pour in
+     from the top; the copy says where it comes from */
+  /* sized and placed in JS (--pcz, --ptop, --ppw): the card low, the pour
+     above it in full and larger than the card */
+  .kp-bo.is-proof {
+    --cz: var(--pcz, 0.76);
+    --dy: 0px;
+    top: var(--ptop, calc(100svh - 248px - 76px - var(--bw) * 0.38 - 6px));
+  }
+  .kp-bo.is-proof .kp-bo-tags {
+    display: none;
+  }
+  /* the tags sit above and below the plaque, and a dashed line runs from
+     each to what it names: up the plaque's empty side margin, then across
+     to it (front), or straight to it (back). Lines are placed in the
+     plaque's own box, so they land on the same spot at any size. */
+  .kp-bo-tags {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .kp .kp-bo .kp-xtag {
+    translate: none;
+    rotate: none;
+    right: auto;
+    font-size: 14px;
+  }
+  .kp-bo .kp-xtag::after {
+    display: none;
+  }
+  .kp .kp-bo .kp-xtag br {
+    display: none;
+  }
+  .kp .kp-bo .kp-xtag.is-num,
+  .kp .kp-bo .kp-xtag.is-rows {
+    left: 4px;
+    top: calc(100% + 16px);
+  }
+  .kp .kp-bo .kp-xtag.is-by {
+    left: auto;
+    right: 4px;
+    top: calc(100% + 58px);
+    flex-direction: row-reverse;
+    padding: 7px 12px 7px 14px;
+  }
+  .kp .kp-bo .kp-xtag.is-round {
+    top: auto;
+    bottom: calc(100% + 16px);
+    left: 50%;
+    translate: -50% 0;
+  }
+  .kp-xline {
+    position: absolute;
+    display: block;
+    border: 0 dashed rgba(102, 235, 177, 0.8);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  /* where each line lands: a dot */
+  .kp-xline::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  /* "12": up the left margin from the tag's dot, then across to the number */
+  .kp-xline.is-num {
+    left: 19.5px;
+    top: 44%;
+    bottom: -16px;
+    width: calc(40% - 19.5px);
+    border-left-width: 1px;
+    border-top-width: 1px;
+  }
+  .kp-xline.is-num::after {
+    right: -3px;
+    top: -3.5px;
+  }
+  /* "31 December": up the right margin, then across to the date's end */
+  .kp-xline.is-by {
+    right: 19.5px;
+    top: 81%;
+    bottom: -58px;
+    width: calc(29% - 19.5px);
+    border-right-width: 1px;
+    border-top-width: 1px;
+  }
+  .kp-xline.is-by::after {
+    left: -3px;
+    top: -3.5px;
+  }
+  /* "Round 1": straight down from the tag above */
+  .kp-xline.is-round {
+    left: 50%;
+    top: -16px;
+    height: calc(14% + 16px);
+    border-left-width: 1px;
+  }
+  .kp-xline.is-round::after {
+    left: -3.5px;
+    bottom: -3px;
+  }
+  /* the rows: up the left margin to the last row */
+  .kp-xline.is-rows {
+    left: 19.5px;
+    top: 80%;
+    bottom: -16px;
+    border-left-width: 1px;
+  }
+  .kp-xline.is-rows::after {
+    left: -3.5px;
+    top: -3px;
+  }
+  .kp-s2.is-p1 .kp-bo-tags.is-front .kp-xline,
+  .kp-s2.is-p2 .kp-bo-tags.is-back .kp-xline {
+    opacity: 1;
+    transition-delay: 0.45s;
+  }
+  .kp-s2.is-p2 .kp-bo-tags.is-back .kp-xline {
+    transition-delay: 0.6s;
+  }
+}
+
+/* the pacer: what it tells you, in three states */
+.kp-pacer {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+  padding: clamp(88px, 10vw, 140px) 0 clamp(88px, 11vw, 150px);
+}
+.kp-pacer-copy .kp-lede {
+  margin-top: 18px;
+  max-width: 24em;
+}
+.kp-stage-pacer .kp-pace {
+  width: 320px;
+}
+.kp-pc1 {
+  left: 0;
+  top: 0;
+  z-index: 2;
+  transform: rotate(-3deg);
+}
+.kp-pc2 {
+  left: 268px;
+  top: 250px;
+  z-index: 3;
+  transform: rotate(3deg) scale(0.84);
+  transform-origin: top left;
+}
+.kp-pc3 {
+  left: 36px;
+  top: 404px;
+  z-index: 1;
+  transform: rotate(-2deg) scale(0.7);
+  transform-origin: top left;
+  opacity: 0.6;
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 40%, transparent 92%);
+}
+.pace-o .kp-tip {
+  border-color: rgba(254, 107, 0, 0.6);
+}
+.pace-o .kp-tip b {
+  color: #FF9A52;
+}
+@media (max-width: 959px) {
+  .kp-pacer {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: clamp(72px, 14vw, 104px);
+  }
+}
+.kp-pacer-copy .kp-h3 {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+}
+
+/* ------------------------------------------------------------------ section 3 */
+
+/* One group chat header, very large, over a chat that's out of focus, on a
+   field of 💬. Only the name changes. */
+.kp-s3 {
+  padding: clamp(88px, 10vw, 140px) 0 clamp(72px, 9vw, 120px);
+}
+.kp-s3 .kp-h2 {
+  max-width: 16ch;
+}
+.kp-s3 .kp-wrap {
+  position: relative;
+  z-index: 1;
+}
+/* the onboarding's depth field (BubbleField): pairs of 💬 drifting up, each
+   bubble's size, blur, opacity, speed and sway from one depth */
+.kp-dfz {
+  --fz: clamp(46px, 4.4vw, 64px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent);
+}
+.kp-dfz-b {
+  position: absolute;
+  bottom: -90px;
+  width: calc(var(--fz) * 2);
+  margin-left: calc(var(--fz) * -1);
+  animation: kp-dfz-rise linear infinite;
+  will-change: transform;
+}
+@keyframes kp-dfz-rise {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-1 * var(--travel, 1200px)));
+  }
+}
+/* sway on its own element, so the two animations don't both write transform */
+.kp-dfz-s {
+  animation: kp-dfz-sway ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes kp-dfz-sway {
+  from {
+    transform: translateX(calc(-1 * var(--sw, 10px)));
+  }
+  to {
+    transform: translateX(var(--sw, 10px));
+  }
+}
+.kp-s3:not(.is-running) .kp-dfz-b,
+.kp-s3:not(.is-running) .kp-dfz-s {
+  animation-play-state: paused;
+}
+/* two bubbles facing each other, like a message and its reply: a clear gap
+   between them, the reply on the right a little lower */
+.kp-dfz-a {
+  position: relative;
+  height: calc(var(--fz) * 1.2);
+  font-size: var(--fz);
+  line-height: 1;
+}
+.kp-dfz-a > .kp-e {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 0.82em;
+}
+.kp-dfz-a > .kp-e:first-child {
+  left: 1.34em;
+  top: 0.4em;
+  transform: scaleX(-1);
+}
+.kp-big {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(28px, 3.6vw, 44px);
+}
+/* who the chat is with: a frosted glass bar as wide as the phone's screen,
+   in type nearly as large as the title, changing every few names. Its bottom
+   edge sits on the status bar, covering it, with the bottom of the notch
+   peeking out; it grows upwards into room kept for the longest label (the
+   hidden copy in the same grid cell), so the phone under it never moves. */
+.kp-big-who {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  width: 100%;
+  /* the screen's top (3.8u) plus 38pt of it, at the device's scale */
+  margin-bottom: calc(var(--pw, 340) * -0.1273px);
+  font-size: clamp(2rem, 5vw, 4.25rem);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-align: center;
+  text-wrap: balance;
+}
+.kp-big-who > span {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: calc(var(--pw, 340) * 0.869px);
+  max-width: 100%;
+  padding: 0.62em 0.4em 0.66em;
+  border-radius: 0.42em;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.52));
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  color: var(--p);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 20px 44px -18px rgba(69, 36, 204, 0.45);
+}
+.kp-big-who > .kp-big-who-room {
+  visibility: hidden;
+}
+/* phones: as wide as the phone itself, so the longest label takes two
+   lines, not three */
+@media (max-width: 599px) {
+  .kp-big-who {
+    font-size: clamp(1.875rem, 8.3vw, 2rem);
+  }
+  .kp-big-who > span {
+    width: calc(var(--pw, 340) * 1px);
+  }
+}
+/* the app's device at its own proportions, close up: cropped under the first
+   messages and faded out, so the header carries the moment */
+.kp-big-dev {
+  --u: calc(var(--pw, 340) * 0.01px);
+  display: flex;
+  justify-content: center;
+  width: min(900px, 100%);
+  height: calc(var(--u) * 62);
+  overflow: hidden;
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 98%);
+  mask-image: linear-gradient(180deg, #000 62%, transparent 98%);
+}
+.kp-big-dev .kp-dev-body {
+  box-shadow: 0 10px 30px rgba(32, 27, 51, 0.18);
+}
+.kp-big-dev .kp-scr-head b {
+  overflow: visible;
+}
+
+/* ------------------------------------------------------------------ section 5 */
+
+.kp-s5 {
+  margin-top: 0;
+  padding: clamp(88px, 11vw, 150px) 0;
+}
+.kp-s5-copy .kp-h2 {
+  max-width: 19ch;
+}
+.kp-s5-copy .kp-lede {
+  max-width: 36em;
+  margin-top: 20px;
+}
+.kp-stage-rounds {
+  margin-top: clamp(48px, 6vw, 80px);
+}
+.kp-round {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+/* when, big and plain: the plaque already carries the date */
+.kp-round-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.kp-round.r1 .kp-round-when {
+  color: var(--p);
+}
+.kp-round-plq .kp-plq {
+  filter: drop-shadow(0 14px 22px rgba(32, 27, 51, 0.28));
+}
+.r2 .kp-round-plq { zoom: 0.78; opacity: 0.94; }
+.r3 .kp-round-plq { zoom: 0.62; opacity: 0.78; filter: blur(0.5px); }
+.r4 .kp-round-plq { zoom: 0.5; opacity: 0.6; filter: blur(1.2px); }
+.r2 .kp-round-when { font-size: 23px; }
+.r3 .kp-round-when { font-size: 21px; color: var(--g600); }
+.r4 .kp-round-when { font-size: 19px; color: var(--g600); }
+.kp-hops {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.kp-hops path {
+  fill: none;
+  stroke: var(--p-lighter);
+  stroke-width: 2;
+  stroke-dasharray: 4 7;
+  stroke-linecap: round;
+}
+.kp-hops .is-fade {
+  opacity: 0.45;
+}
+.is-wide .r1 { left: 0; top: 236px; }
+.is-wide .r2 { left: 376px; top: 150px; }
+.is-wide .r3 { left: 678px; top: 84px; }
+.is-wide .r4 { left: 926px; top: 30px; }
+.is-phone .r1 { left: 0; top: 0; }
+.is-phone .r2 { left: 60px; top: 250px; }
+.is-phone .r3 { left: 0; top: 470px; }
+.is-phone .r4 { left: 150px; top: 650px; }
+.is-phone .r1 .kp-round-plq { zoom: 0.94; }
+
+.kp-stat {
+  margin-top: clamp(56px, 7vw, 96px);
+}
+.kp-stat-in {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 760px;
+}
+.kp-stat-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'n l' 'bar bar';
+  align-items: baseline;
+  gap: 8px 16px;
+}
+.kp-stat-n {
+  grid-area: n;
+  font-size: clamp(48px, 6vw, 80px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--p);
+  font-variant-numeric: tabular-nums;
+}
+.kp-stat-l {
+  grid-area: l;
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--ink);
+}
+.kp-stat-bar {
+  grid-area: bar;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--p-l2);
+  overflow: hidden;
+}
+.kp-stat-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--p);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.7s var(--ease-out) 0.2s;
+}
+.kp-stat-row.is-alone .kp-stat-bar i {
+  transition-duration: 0.6s;
+  transition-delay: 0.28s;
+}
+.kp-stat.is-in .kp-stat-bar i {
+  transform: none;
+}
+.kp-stat-row.is-alone .kp-stat-n {
+  color: var(--g600);
+}
+.kp-stat-row.is-alone .kp-stat-bar i {
+  background: var(--g400);
+}
+.kp-stat-src {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--g600);
+}
+
+/* ------------------------------------------------------------------ section 6 */
+
+.kp-s6 {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(104px, 13vw, 180px) 0 clamp(88px, 10vw, 140px);
+  background:
+    radial-gradient(70% 60% at 50% 100%, rgba(126, 101, 226, 0.55), transparent 70%),
+    linear-gradient(180deg, #221266 0%, #3A1EB2 70%, #4A28D8 100%);
+}
+.kp-swirl {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(960px, 130vw);
+  transform: translate(-50%, -50%) rotate(-8deg);
+  opacity: 0.1;
+  pointer-events: none;
+}
+.kp-s6 .kp-h2 {
+  max-width: 14ch;
+}
+.kp-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  max-width: 920px;
+  margin: clamp(36px, 5vw, 56px) auto 0;
+  list-style: none;
+}
+.kp-cloud li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--od-card2);
+  border: 1px solid var(--od-line);
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 24px;
+  font-weight: 700;
+}
+.kp-cloud li.is-plain {
+  background: transparent;
+  border-style: dashed;
+  color: var(--od);
+}
+.kp-kicker {
+  margin-top: clamp(32px, 4vw, 48px);
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.kp-s6 .kp-badge {
+  margin-top: 28px;
+}
+
+/* ------------------------------------------------------------------ footer */
+
+.kp-foot {
+  padding: 32px 0 40px;
+  background: #170C47;
+  color: var(--od2);
+  font-size: 14px;
+}
+.kp-foot-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+.kp-foot img {
+  width: auto;
+  height: 22px;
+  opacity: 0.9;
+}
+.kp-foot nav {
+  display: flex;
+  gap: 24px;
+}
+.kp-foot a {
+  color: var(--od);
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kp-foot a:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ------------------------------------------------------------------ shared */
+
+.kp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* a name changing in place */
+.kp-swap {
+  display: inline-block;
+  max-width: 100%;
+  animation: kp-swap 0.5s var(--ease-out) both;
+}
+@keyframes kp-swap {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    filter: blur(6px);
+  }
+}
+@keyframes kp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ reveal */
+
+/* ------------------------------------------------------------------ choreography
+
+   One entrance per container. [data-reveal] elements enter when they scroll
+   into view; --at (ms) sets when, so a group's gaps can shrink into a wave.
+   - text: rises with a light blur; headlines travel furthest.
+   - "tile": photos and widgets rise, no blur (blur on big layers is costly).
+   - "stage" / "fade": the container only fades; inside a stage the callouts
+     (.kp-beat) carry the motion and arrive in order, like messages.
+   - "group": the container doesn't move; it only starts its beats.
+   The individual translate/scale properties are used so they compose with the
+   transforms some elements already have (rotated callouts, scaled rounds). */
+.kp [data-reveal] {
+  opacity: 0;
+  translate: 0 var(--rise, 12px);
+  filter: blur(4px);
+  transition:
+    opacity 0.6s var(--ease-out),
+    translate 0.6s var(--ease-out),
+    filter 0.6s var(--ease-out);
+  transition-delay: var(--at, 0ms);
+}
+.kp .kp-h1[data-reveal],
+.kp .kp-h2[data-reveal] {
+  --rise: 16px;
+  transition-duration: 0.7s;
+}
+.kp [data-reveal='tile'] {
+  --rise: 20px;
+  filter: none;
+  transition-duration: 0.7s;
+}
+.kp [data-reveal='stage'],
+.kp [data-reveal='fade'] {
+  translate: none;
+  filter: none;
+  transition-duration: 0.5s;
+}
+.kp [data-reveal].is-in {
+  opacity: 1;
+  translate: none;
+  filter: none;
+}
+/* "group": no motion of its own, it only tells its .kp-beat children when */
+.kp [data-reveal='group'] {
+  opacity: 1;
+  translate: none;
+  filter: none;
+  transition: none;
+}
+
+.kp .kp-beat {
+  transition:
+    opacity 0.5s var(--ease-out),
+    translate 0.56s var(--ease-out),
+    scale 0.56s var(--ease-out);
+  transition-delay: var(--at, 0ms);
+}
+.kp [data-reveal]:not(.is-in) .kp-beat {
+  opacity: 0;
+  translate: 0 var(--rise, 14px);
+  scale: var(--from, 0.97);
+}
+.kp [data-reveal]:not(.is-in) .kp-beat-fade {
+  translate: none;
+  scale: none;
+}
+/* a message grows from its tail: theirs bottom-left, yours bottom-right */
+.kp .kp-bub.kp-beat {
+  transform-origin: 0 100%;
+}
+.kp .kp-bub.is-me.kp-beat {
+  transform-origin: 100% 100%;
+}
+/* the leaderboard's bars fill together once the board has landed */
+.kp .kp-lb-bar i {
+  transform-origin: left center;
+  transition: scale 0.7s var(--ease-out) 0.56s;
+}
+.kp [data-reveal]:not(.is-in) .kp-lb-bar i {
+  scale: 0 1;
+}
+
+@media (max-width: 719px) {
+  .kp-sheet {
+    border-radius: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* the bubbles hold still where they are */
+  .kp-dfz-b {
+    animation: none;
+    transform: translateY(calc(-1 * var(--sy, 0) * var(--travel, 1200px)));
+  }
+  .kp-dfz-s {
+    animation: none;
+  }
+  /* collapse the choreography: no travel, no delays, one opacity fade */
+  .kp [data-reveal],
+  .kp .kp-beat {
+    translate: none;
+    scale: none;
+    filter: none;
+    transition: opacity 0.3s ease;
+    transition-delay: 0ms;
+  }
+  .kp [data-reveal]:not(.is-in) .kp-beat {
+    translate: none;
+    scale: none;
+  }
+  .kp [data-reveal]:not(.is-in) .kp-lb-bar i {
+    scale: none;
+  }
+  .kp-stat-bar i,
+  .kp .kp-stat-row.is-alone .kp-stat-bar i,
+  .kp .kp-lb-bar i,
+  .kp-hwidget,
+  .kp-hlb,
+  .kp-hlb-r,
+  .kp-ht {
+    transition: none;
+  }
+  .kp-hlb {
+    translate: none;
+  }
+  /* section 2 changes state by fading, with nothing travelling */
+  .kp-s2-step,
+  .kp-s2-step:not(.is-on),
+  .kp-bo,
+  .kp-s2.is-p1 .kp-bo.is-goal,
+  .kp-s2.is-p2 .kp-bo.is-goal,
+  .kp-s2.is-p3 .kp-bo.is-goal,
+  .kp-s2.is-p4 .kp-bo.is-proof {
+    translate: -50% -50%;
+    scale: none;
+    transition: opacity 0.3s ease;
+    transition-delay: 0ms;
+  }
+  .kp-bo.is-proof,
+  .kp-s2.is-p4 .kp-bo.is-proof {
+    translate: -50% calc(-50% + var(--dy));
+  }
+  .kp-s2.is-p3 .kp-scr-msgs > .kp-plq-msg {
+    transition: opacity 0.3s ease;
+  }
+  .kp-em::after,
+  .kp-s2-step.is-on .kp-em::after {
+    scale: 1 1;
+    transition: none;
+  }
+  .kp-eyes > i,
+  .kp-s2.is-p3 .kp-eyes > i {
+    scale: none;
+    transition: opacity 0.3s ease;
+  }
+  .kp-bo-pour,
+  .kp-s2.is-p4 .kp-bo-pour {
+    translate: -50% 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+    transition: opacity 0.3s ease;
+  }
+  .kp-s2-step,
+  .kp-s2-step:not(.is-on) {
+    translate: none;
+  }
+  .kp-s2 .kp-dev-screen,
+  .kp-s2 .kp-scr-list {
+    transition: none;
+  }
+  /* messages and names still change, by fading */
+  .kp .kp-ht-m,
+  .kp .kp-ht-w .kp-react,
+  .kp .kp-ht-w .kp-react .is-new,
+  .kp-swap {
+    animation: kp-fade 0.3s ease both;
+  }
+}

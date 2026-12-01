@@ -53,3 +53,33 @@ Key routing rules:
 - Save progress → invoke /context-save
 - Resume context → invoke /context-restore
 - Author a backlog-ready spec/issue → invoke /spec
+
+## Design skills (in this repo)
+
+`.claude/skills/` holds three third-party design skill sets, pinned in
+`skills-lock.json` (Emil's and Jakub's) and `.claude/skills/impeccable/scripts/VERSION`:
+
+- **Impeccable** (pbakaus/impeccable, Apache 2.0): `/impeccable` and its
+  sub-commands (`shape`, `critique`, `audit`, `polish`, `animate`...) for
+  designing, critiquing and polishing the landing. Its reviewer agents live in
+  `.claude/agents/impeccable-*.md`.
+- **Emil Kowalski** (emilkowalski/skills, MIT): motion and polish, e.g.
+  `/emil-design-eng`, `/animate`, `/choreograph`, `/review-animations`,
+  `/break-ui`, `/prototype`. `/ask-emil` picks the right one.
+- **Jakub Krehel** (jakubkrehel/skills, MIT): `/better-interface` (one ranked
+  review across accessibility, layout, writing, type, color, UI and motion),
+  the `/better-*` skills for each of those, `/interface-review` for a branch or
+  PR, `/variant`, `/state-machine`.
+
+Some skills target native apps (`write-swift`, `animate-expo`) and don't apply
+here. Their licenses are in `.claude/third-party-licenses/`.
+
+- Update Emil's and Jakub's: `npx skills update -p`. Update Impeccable:
+  `npx impeccable update` (or copy `.claude/skills/impeccable` and
+  `.claude/agents/impeccable-*` from the repo's root `.claude/` folder).
+- Impeccable's design hook is per person and not committed: run
+  `/impeccable hooks on` to turn it on for yourself (it wires the hook in
+  `.claude/settings.local.json`, which is gitignored).
+- Cloud sessions can't reach impeccable.style, so Impeccable's catalog of
+  visual directions doesn't load there; the skill and its engine (downloaded
+  from GitHub releases) still work.
