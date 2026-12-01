@@ -121,20 +121,24 @@ test('the plan line says the group chat, not a group chat', () => {
   expect(screen.queryByText(/In a group chat/)).toBeNull();
 });
 
-test('the photos and chats advance on their own, and the pause buttons stop them', () => {
+// how long each hero photo stays (the first waits for the page to come in)
+const heroMs = (hero = HERO) => hero.slides.map((sl, k) => sl.ms + (k === 0 ? 900 : 0));
+const heroAlt = (container) => container.querySelector('.kp-hero-card img.is-on').getAttribute('alt');
+
+test('the photos and chats advance on their own, with no controls under them', () => {
   jest.useFakeTimers();
   seeEverything();
-  renderPage();
-  const dot = (k) => screen.getByRole('button', { name: `Show photo ${k} of 6` });
-  expect(dot(1)).toHaveAttribute('aria-current', 'true');
-  act(() => { jest.advanceTimersByTime(9400); });
-  expect(dot(1)).toHaveAttribute('aria-current', 'true');
+  const { container } = renderPage();
+  const ms = heroMs();
+  expect(heroAlt(container)).toMatch(/bikes/i);
+  act(() => { jest.advanceTimersByTime(ms[0] - 200); });
+  expect(heroAlt(container)).toMatch(/bikes/i);
   act(() => { jest.advanceTimersByTime(200); });
-  expect(dot(2)).toHaveAttribute('aria-current', 'true');
-  act(() => { screen.getByRole('button', { name: 'Pause the photos' }).click(); });
-  act(() => { jest.advanceTimersByTime(20000); });
-  expect(dot(2)).toHaveAttribute('aria-current', 'true');
-  expect(screen.getByRole('button', { name: 'Play the photos' })).toBeInTheDocument();
+  expect(heroAlt(container)).toMatch(/run in the rain/i);
+  expect(container.querySelector('.kp-hero-ctl')).toBeNull();
+  expect(screen.queryByRole('button', { name: /photo/i })).toBeNull();
+  act(() => { jest.advanceTimersByTime(ms[1]); });
+  expect(heroAlt(container)).toMatch(/bench/i);
   expect(screen.queryByRole('button', { name: /group names/i })).toBeNull();
 });
 
@@ -143,9 +147,8 @@ test('with reduced motion nothing advances on its own', () => {
   setMatchMedia(true);
   seeEverything();
   const { container } = renderPage();
-  expect(screen.getByRole('button', { name: 'Play the photos' })).toBeInTheDocument();
   act(() => { jest.advanceTimersByTime(20000); });
-  expect(screen.getByRole('button', { name: 'Show photo 1 of 6' })).toHaveAttribute('aria-current', 'true');
+  expect(heroAlt(container)).toMatch(/bikes/i);
   expect(container.querySelector('.kp-s3 .kp-scr-head b')).toHaveTextContent('Boo Camp');
   expect(container.querySelector('.kp-s3 .kp-big-who .kp-swap')).toHaveTextContent('Your partner');
 });
@@ -423,17 +426,20 @@ test('with reduced motion the goal holds still and the thread jumps instead of s
   expect(plaque.style.getPropertyValue('--rx')).toBe('0deg');
 });
 
-test('the hero photos span six sports, with a single run', () => {
+test('the hero photos span six sports, the ride first and the run second', () => {
   jest.useFakeTimers();
   seeEverything();
   const { container } = renderPage();
   const alts = [];
-  for (let k = 1; k <= 6; k++) {
-    act(() => { screen.getByRole('button', { name: `Show photo ${k} of 6` }).click(); });
-    alts.push(container.querySelector('.kp-hero-card img.is-on').getAttribute('alt'));
-  }
+  heroMs().forEach((t) => {
+    alts.push(heroAlt(container));
+    act(() => { jest.advanceTimersByTime(t); });
+  });
+  expect(alts[0]).toMatch(/bikes/i);
+  expect(alts[1]).toMatch(/\brun/i);
   [/bench/i, /bikes/i, /run/i, /back extension/i, /pilates/i, /bouldering/i].forEach((sport) => expect(alts.some((a) => sport.test(a))).toBe(true));
   expect(alts.filter((a) => /\brun/i.test(a))).toHaveLength(1);
+  expect(HERO.slides.slice(0, 2).map((sl) => sl.post.type)).toEqual(['Cycling', 'Running']);
 });
 
 test('the /new-b twin swaps only the hero photos and their chats', () => {
@@ -441,7 +447,6 @@ test('the /new-b twin swaps only the hero photos and their chats', () => {
   const imgs = [...container.querySelectorAll('.kp-hero-card img')];
   expect(imgs.map((im) => im.getAttribute('src'))).toEqual(HERO_SCENES.slides.map((sl) => expect.stringContaining(`hero/${sl.key}.webp`)));
   expect(container.querySelector('.kp-hero-card img.is-on').getAttribute('alt')).toMatch(/coastal road/i);
-  expect(screen.getAllByRole('button', { name: /Show photo \d of 4/ })).toHaveLength(4);
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Get 10x better at sticking to your workout goals');
 });
 
@@ -508,13 +513,12 @@ test('the hero chats never set a time or a place to meet, and only use the appâ€
   }));
   jest.useFakeTimers();
   seeEverything();
-  setMatchMedia(true);
   const { container } = renderPage();
-  HERO.slides.forEach((_, k) => {
-    act(() => { screen.getByRole('button', { name: `Show photo ${k + 1} of 6` }).click(); });
-    act(() => { jest.advanceTimersByTime(10); });
+  heroMs().forEach((t) => {
+    act(() => { jest.advanceTimersByTime(t - 10); });
     const text = container.querySelector('.kp-hero-chat').textContent;
     expect(text).not.toMatch(/\bat \d|tomorrow|tonight|meet|see you|\d ?(am|pm)\b|oâ€™clock/i);
+    act(() => { jest.advanceTimersByTime(10); });
   });
   expect(said.length).toBeGreaterThan(12);
 });
@@ -525,21 +529,23 @@ test('a new photo never shows its post early, and the thread keeps going when th
   const { container } = renderPage();
   const whos = () => [...container.querySelectorAll('.kp-hero-chat .kp-wcard-who')].map((e) => e.textContent);
   const rank = (n) => container.querySelector(`.kp-hlb-r[data-name="${n}"]`).dataset.rank;
-  const ms = HERO.slides.map((sl, k) => sl.ms + (k === 0 ? 900 : 0));
+  const count = (n) => container.querySelector(`.kp-hlb-r[data-name="${n}"] b`).textContent;
+  const ms = heroMs();
   act(() => { jest.advanceTimersByTime(ms[0]); });
-  // your photo is up, but your lift isn't posted yet and the board hasn't moved
-  expect(container.querySelector('.kp-hero-card img.is-on').getAttribute('alt')).toMatch(/bench/i);
+  // Bea's photo is up, but her run isn't posted yet and the board hasn't moved
+  expect(heroAlt(container)).toMatch(/run in the rain/i);
   expect(whos()).toEqual(['Leo']);
-  expect(rank('You')).toBe('3');
+  expect(count('Bea')).toBe('6/12');
   act(() => { jest.advanceTimersByTime(300); });
-  expect(whos()).toEqual(['Leo', 'You']);
+  expect(whos()).toEqual(['Leo', 'Bea']);
   act(() => { jest.advanceTimersByTime(1200); });
-  expect(rank('You')).toBe('1');
+  expect(count('Bea')).toBe('7/12');
+  expect(rank('Bea')).toBe('5');
   act(() => { jest.advanceTimersByTime(ms[1] - 1500); });
   ms.slice(2).forEach((t) => act(() => { jest.advanceTimersByTime(t); }));
   // back to the first photo: a new ride lands under the last round of posts
   act(() => { jest.advanceTimersByTime(300); });
-  expect(container.querySelector('.kp-hero-card img.is-on').getAttribute('alt')).toMatch(/bikes/i);
+  expect(heroAlt(container)).toMatch(/bikes/i);
   expect(whos().slice(-3)).toEqual(['Kim', 'Ria', 'Leo']);
   // a few more than fit, never the whole history
   expect(container.querySelectorAll('.kp-hero-chat .kp-ht-m').length).toBeLessThanOrEqual(8);
@@ -576,4 +582,26 @@ test('the ride and the run carry their own workout app screenshots', () => {
   const shots = HERO.slides.filter((sl) => sl.post.shot);
   expect(shots.map((sl) => sl.post.type)).toEqual(['Cycling', 'Running']);
   expect(new Set(shots.map((sl) => sl.post.shot)).size).toBe(2);
+});
+
+test('every hero card names its source as the app does: Strava for the ride, Nike Run Club for the run', () => {
+  [HERO, HERO_SCENES].forEach((hero) => hero.slides.forEach((sl) => expect(sl.post.source).toBeTruthy()));
+  const src = (key) => HERO.slides.find((sl) => sl.key === key).post.source;
+  expect(src('ride-forest')).toBe('Strava');
+  expect(src('run-rain')).toBe('Nike Run Club');
+  jest.useFakeTimers();
+  seeEverything();
+  const { container } = renderPage();
+  const ms = heroMs();
+  const card = () => [...container.querySelectorAll('.kp-hero-chat .kp-wcard')].pop();
+  const field = (c, name) => [...c.querySelectorAll('.kp-wcard-grid > div')].find((d) => d.querySelector('dt').textContent === name).querySelector('dd').textContent;
+  act(() => { jest.advanceTimersByTime(300 + 900); });
+  expect(field(card(), 'Source')).toBe('Strava');
+  expect(field(card(), 'Type')).toBe('Cycling');
+  expect(card().querySelector('.kp-devdata')).toHaveTextContent('Device Data');
+  act(() => { jest.advanceTimersByTime(ms[0] - 1200); });
+  act(() => { jest.advanceTimersByTime(300); });
+  expect(card()).toHaveTextContent('Bea');
+  expect(field(card(), 'Source')).toBe('Nike Run Club');
+  expect(field(card(), 'Type')).toBe('Running');
 });
