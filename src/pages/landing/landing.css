@@ -416,10 +416,7 @@ html.kp-doc {
    the photo open between them. */
 .kp-hero-chat {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 54px;
+  inset: 0;
   pointer-events: none;
 }
 .kp-hlb {
@@ -606,24 +603,17 @@ html.kp-doc {
   padding: 8px 14px 9px;
   font-size: 14px;
   line-height: 19px;
-  font-weight: 600;
 }
 /* reactions come in one at a time: the first brings the pill, a new kind
    pops in beside the others and the total ticks up */
-/* a workout shared with its app's screenshot is laid out as the app lays it
-   out: who on top, the data at the bottom, and the screenshot showing
-   between them, darker where the text sits */
-.kp-wcard.is-hero.is-shot .kp-wcard-in {
-  min-height: 222px;
-}
-.kp-wcard.is-shot .kp-devdata {
-  margin-top: auto;
-}
+/* a workout shared with its app's screenshot: the screenshot fills the card
+   behind the text, under a darker shade than a photo's so the data reads
+   over a map's labels or a white page */
 .kp-wcard.is-shot .kp-wcard-shade {
-  background: linear-gradient(180deg, rgba(10, 8, 20, 0.8) 0%, rgba(10, 8, 20, 0.62) 24%, rgba(10, 8, 20, 0.16) 40%, rgba(10, 8, 20, 0.16) 52%, rgba(10, 8, 20, 0.72) 68%, rgba(10, 8, 20, 0.84) 100%);
+  background: linear-gradient(180deg, rgba(10, 8, 20, 0.76) 0%, rgba(10, 8, 20, 0.7) 50%, rgba(10, 8, 20, 0.8) 100%);
 }
 .kp-wcard.is-shot.is-light .kp-wcard-shade {
-  background: linear-gradient(180deg, rgba(10, 8, 20, 0.84) 0%, rgba(10, 8, 20, 0.7) 24%, rgba(10, 8, 20, 0.3) 40%, rgba(10, 8, 20, 0.3) 52%, rgba(10, 8, 20, 0.78) 68%, rgba(10, 8, 20, 0.88) 100%);
+  background: rgba(10, 8, 20, 0.84);
 }
 .kp-ht-w .kp-react {
   animation: kp-pop 0.35s var(--ease-out) both;
@@ -705,79 +695,6 @@ html.kp-doc {
 .kp-hb-time svg {
   color: var(--p);
 }
-/* which photo, and a way to stop them (WCAG 2.2.2) */
-.kp-hero-ctl {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-}
-.kp-hero-dots {
-  display: flex;
-}
-.kp-hero-dots button {
-  position: relative;
-  width: 34px;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.kp-hero-dots button::before,
-.kp-hero-dots i {
-  content: '';
-  position: absolute;
-  left: 5px;
-  right: 5px;
-  top: 50%;
-  height: 4px;
-  margin-top: -2px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.4);
-}
-.kp-hero-dots i {
-  background: #fff;
-  transform-origin: left center;
-  scale: 0 1;
-}
-.kp-hero-dots .is-on i {
-  scale: 1 1;
-}
-.kp-hero.is-running .kp-hero-dots .is-on i {
-  animation: kp-fill linear both;
-}
-@keyframes kp-fill {
-  from {
-    scale: 0 1;
-  }
-}
-.kp-pp {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  background: rgba(18, 10, 51, 0.4);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: #fff;
-  cursor: pointer;
-  transition: transform 0.15s var(--ease-out);
-  -webkit-tap-highlight-color: transparent;
-}
-.kp-pp:active {
-  transform: scale(0.96);
-}
-.kp-sheet .kp-pp {
-  border-color: var(--g300);
-  background: #fff;
-  color: var(--ink);
-}
 
 @media (min-width: 1200px) {
   .kp-hb p {
@@ -829,23 +746,14 @@ html.kp-doc {
     gap: 8px;
     font-size: 13px;
   }
-  /* and the screenshot stays behind the text, as on phones, so who posted
-     lands in view */
+  /* and a shorter fade at the thread's top, with the thread lower, so who
+     posted lands in view */
   .kp-hero-thread {
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48px);
     mask-image: linear-gradient(to bottom, transparent, #000 48px);
   }
-  .kp-wcard.is-hero.is-shot .kp-wcard-in {
-    min-height: 0;
-  }
-  .kp-wcard.is-hero.is-shot .kp-devdata {
-    margin-top: 8px;
-  }
-  .kp-wcard.is-hero.is-shot .kp-wcard-shade {
-    background: linear-gradient(180deg, rgba(10, 8, 20, 0.74) 0%, rgba(10, 8, 20, 0.6) 50%, rgba(10, 8, 20, 0.78) 100%);
-  }
-  .kp-wcard.is-hero.is-shot.is-light .kp-wcard-shade {
-    background: rgba(10, 8, 20, 0.84);
+  .kp-ht {
+    bottom: 10px;
   }
 }
 /* tablets: the same tall frame as desktop and phone, centred */
@@ -889,14 +797,17 @@ html.kp-doc {
   .kp-hlb-r .kp-lb-bar {
     height: 4px;
   }
+  /* up to the board's bottom edge, with a short fade, so the card's top
+     (who posted, their count) is in view when it lands */
   .kp-hero-thread {
     width: min(266px, 82%);
-    height: 52%;
+    height: 56%;
     bottom: 12px;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 44px);
-    mask-image: linear-gradient(to bottom, transparent, #000 44px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 34px);
+    mask-image: linear-gradient(to bottom, transparent, #000 34px);
   }
   .kp-ht {
+    bottom: 8px;
     gap: 8px;
   }
   .kp-ht-w {
@@ -907,20 +818,6 @@ html.kp-doc {
   }
   .kp-wcard.is-hero .kp-wcard-in {
     padding: 9px 11px 10px;
-  }
-  /* no room for the screenshot to show on its own here: it stays behind
-     the text, darker */
-  .kp-wcard.is-hero.is-shot .kp-wcard-in {
-    min-height: 0;
-  }
-  .kp-wcard.is-hero.is-shot .kp-devdata {
-    margin-top: 6px;
-  }
-  .kp-wcard.is-hero.is-shot .kp-wcard-shade {
-    background: linear-gradient(180deg, rgba(10, 8, 20, 0.74) 0%, rgba(10, 8, 20, 0.6) 50%, rgba(10, 8, 20, 0.78) 100%);
-  }
-  .kp-wcard.is-hero.is-shot.is-light .kp-wcard-shade {
-    background: rgba(10, 8, 20, 0.84);
   }
   .kp-wcard.is-hero .kp-wcard-over {
     font-size: 9px;
@@ -964,10 +861,14 @@ html.kp-doc {
   }
   .kp-ht-w .kp-react {
     right: 10px;
-    bottom: -12px;
-    padding: 2px 8px;
+    bottom: -11px;
+    min-height: 24px;
+    padding: 3px 8px;
     font-size: 11px;
     line-height: 16px;
+  }
+  .kp-ht-w .kp-react .kp-e {
+    font-size: 13px;
   }
   .kp-hb {
     padding: 6px 10px 6px 12px;
@@ -1226,7 +1127,7 @@ html.kp-doc {
   flex: none;
   align-self: stretch;
   aspect-ratio: 1;
-  border-radius: 12px;
+  border-radius: 16px;
   color: #fff;
   text-align: left;
 }
@@ -1236,15 +1137,24 @@ html.kp-doc {
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: 12px;
+  border-radius: 16px;
   object-fit: cover;
+}
+/* the app's 1px grey300 edge, drawn over the photo and under the reactions */
+.kp-wcard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--g300);
+  border-radius: inherit;
+  pointer-events: none;
 }
 .kp-wcard-shade {
   background: linear-gradient(180deg, rgba(10, 8, 20, 0.62) 0%, rgba(10, 8, 20, 0.4) 48%, rgba(10, 8, 20, 0.5) 100%);
 }
 .kp-wcard.is-pattern {
   background: var(--p);
-  border-radius: 12px;
+  border-radius: 16px;
 }
 .kp-wcard.is-pattern .kp-wcard-bg {
   opacity: 0.5;
@@ -1303,19 +1213,20 @@ html.kp-doc {
   font-size: 12px;
   opacity: 0.86;
 }
+/* the app's unifiedVerifiedBadge */
 .kp-devdata {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-top: 14px;
-  padding: 4px 10px 4px 6px;
-  border-radius: 999px;
-  background: rgba(102, 235, 177, 0.18);
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(53, 169, 119, 0.25);
   color: var(--green);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 700;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
 }
 .kp-wcard-grid {
   display: grid;
@@ -1339,27 +1250,38 @@ html.kp-doc {
   right: 0;
   bottom: 0;
   padding: 10px 16px;
-  border-radius: 0 0 12px 12px;
+  border-radius: 0 0 16px 16px;
   background: rgba(10, 8, 20, 0.55);
   font-size: 14px;
   line-height: 19px;
 }
+/* the app's ReactionDisplay: each kind used, then the total, on a dark
+   bubble straddling the card's bottom right corner */
 .kp-react {
   position: absolute;
+  z-index: 1;
   right: 12px;
-  bottom: -14px;
+  bottom: -12px;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: #2E1D86;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #fff;
-  font-size: 13px;
+  gap: 4px;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: 22px;
+  background: rgba(32, 27, 51, 0.9);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
   line-height: 18px;
-  font-weight: 700;
-  box-shadow: 0 6px 14px rgba(10, 4, 40, 0.3);
+  font-weight: 400;
+  box-shadow: 0 2px 4px rgba(32, 27, 51, 0.25);
+}
+.kp-react .kp-e {
+  margin: 0 1px;
+  font-size: 16px;
+}
+.kp-react b {
+  margin-left: 2px;
+  font-weight: 400;
 }
 /* The carousel's smaller card: same parts, tighter. */
 .kp-wcard.is-compact {
