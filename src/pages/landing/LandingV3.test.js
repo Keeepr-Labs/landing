@@ -625,17 +625,7 @@ test('a workout card with no message still draws the app’s empty message bar',
   container.querySelectorAll('.kp-wcard').forEach((c) => expect(c.querySelector('.kp-wcard-cap')).toBeTruthy());
 });
 
-test('the hero ground defaults to silk, follows ?bg= and ignores an unknown take', () => {
-  const ground = () => {
-    const { container, unmount } = renderPage();
-    const kind = container.querySelector('.kp-hbg').className;
-    unmount();
-    return kind;
-  };
-  expect(ground()).toContain('is-silk');
-  window.history.pushState({}, '', '/?bg=pulse');
-  expect(ground()).toContain('is-pulse');
-  window.history.pushState({}, '', '/?bg=rays');
-  expect(ground()).toContain('is-silk');
-  window.history.pushState({}, '', '/');
+test('the hero ground is the app’s swirl', () => {
+  const { container } = renderPage();
+  expect(container.querySelector('.kp-hero .kp-hbg-swirl').getAttribute('src')).toMatch(/chat-swirl\.webp$/);
 });
