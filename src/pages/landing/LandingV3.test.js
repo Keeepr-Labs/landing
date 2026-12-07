@@ -594,7 +594,7 @@ test('every hero card names its source as the app does: Strava for the ride, Nik
   const { container } = renderPage();
   const ms = heroMs();
   const card = () => [...container.querySelectorAll('.kp-hero-chat .kp-wcard')].pop();
-  const field = (c, name) => [...c.querySelectorAll('.kp-wcard-grid > div')].find((d) => d.querySelector('dt').textContent === name).querySelector('dd').textContent;
+  const field = (c, name) => [...c.querySelectorAll('.kp-wcard-grid dt')].find((d) => d.textContent === name).nextElementSibling.textContent;
   act(() => { jest.advanceTimersByTime(300 + 900); });
   expect(field(card(), 'Source')).toBe('Strava');
   expect(field(card(), 'Type')).toBe('Cycling');
@@ -604,4 +604,28 @@ test('every hero card names its source as the app does: Strava for the ride, Nik
   expect(card()).toHaveTextContent('Bea');
   expect(field(card(), 'Source')).toBe('Nike Run Club');
   expect(field(card(), 'Type')).toBe('Running');
+});
+
+test('the proof card follows the app’s NewWorkoutMessage: Source over Type, then Duration, and a message bar under the data', () => {
+  seeEverything();
+  const { container } = renderPage();
+  const card = container.querySelector('.kp-bo.is-proof .kp-wcard');
+  const cols = [...card.querySelectorAll('.kp-wcard-col')].map((c) => [...c.querySelectorAll('dt')].map((d) => d.textContent));
+  expect(cols).toEqual([['Source', 'Type'], ['Duration']]);
+  expect(card.querySelector('.kp-wcard-count')).toHaveTextContent('8/12workoutscompleted');
+  const cap = card.querySelector('.kp-wcard-cap');
+  expect(cap).toHaveTextContent('Eight down, four to go');
+  expect(cap.previousElementSibling).toHaveClass('kp-wcard-in');
+  expect(card.querySelector('.kp-wcard-bg').getAttribute('src')).toMatch(/run-route\.webp$/);
+});
+
+test('a workout card with no message still draws the app’s empty message bar', () => {
+  seeEverything();
+  const { container } = renderPage();
+  container.querySelectorAll('.kp-wcard').forEach((c) => expect(c.querySelector('.kp-wcard-cap')).toBeTruthy());
+});
+
+test('the hero ground is the app’s swirl', () => {
+  const { container } = renderPage();
+  expect(container.querySelector('.kp-hero .kp-hbg-swirl').getAttribute('src')).toMatch(/chat-swirl\.webp$/);
 });
