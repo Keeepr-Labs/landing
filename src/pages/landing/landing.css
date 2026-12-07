@@ -330,10 +330,18 @@ html.kp-doc {
   overflow: hidden;
   overflow: clip;
   color: #fff;
+  /* lit, not flat: a soft light from the top left that catches the headline,
+     a glow behind the photo, a hint of the brand green under it, on a ground
+     that deepens towards the bottom, where it meets section 2's #221266 */
   background:
-    radial-gradient(50% 45% at 72% 42%, rgba(126, 101, 226, 0.45), transparent 70%),
-    linear-gradient(180deg, #2C1782 0%, #2A1680 55%, #221266 100%);
+    radial-gradient(55% 60% at 16% 18%, rgba(132, 108, 236, 0.5), transparent 70%),
+    radial-gradient(42% 52% at 74% 44%, rgba(150, 128, 240, 0.42), transparent 70%),
+    radial-gradient(28% 30% at 86% 96%, rgba(102, 235, 177, 0.12), transparent 70%),
+    radial-gradient(40% 40% at 40% 100%, rgba(91, 58, 240, 0.3), transparent 70%),
+    linear-gradient(180deg, #2F1A8C 0%, #2A1680 48%, #221266 100%);
 }
+/* film grain over everything, a little stronger than the sections below so
+   the light reads as light and not as a gradient */
 .kp-hero::before {
   content: '';
   position: absolute;
@@ -341,8 +349,23 @@ html.kp-doc {
   z-index: -1;
   background: var(--grain);
   background-size: 180px 180px;
-  opacity: 0.2;
+  opacity: 0.3;
   mix-blend-mode: overlay;
+  pointer-events: none;
+}
+/* depth: the edges fall away into shade (a vignette that fades out at the
+   bottom, so the seam with section 2 stays invisible), and the light comes
+   through in broad, slow rays from the top left */
+.kp-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    repeating-conic-gradient(from 200deg at 8% -10%, rgba(255, 255, 255, 0.026) 0deg 4deg, transparent 4deg 11deg),
+    radial-gradient(120% 95% at 50% 38%, transparent 52%, rgba(12, 5, 44, 0.6) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
   pointer-events: none;
 }
 .kp-hero-in {
@@ -587,12 +610,11 @@ html.kp-doc {
   font-size: 11px;
   max-width: 72px;
 }
-.kp-wcard.is-hero .kp-devdata {
-  margin-top: 8px;
+.kp-wcard.is-hero .kp-wcard-in {
+  gap: 8px;
 }
-.kp-wcard.is-hero .kp-wcard-grid {
-  margin-top: 8px;
-  gap: 2px 14px;
+.kp-wcard.is-hero .kp-wcard-col > div {
+  margin-bottom: 2px;
 }
 .kp-wcard.is-hero .kp-wcard-grid dd {
   font-size: 16px;
@@ -839,12 +861,12 @@ html.kp-doc {
     max-width: 62px;
   }
   .kp-wcard.is-hero .kp-devdata {
-    margin-top: 6px;
+    margin-bottom: 4px;
     padding: 2px 8px 2px 4px;
     font-size: 10px;
   }
-  .kp-wcard.is-hero .kp-wcard-grid {
-    margin-top: 6px;
+  .kp-wcard.is-hero .kp-wcard-in {
+    gap: 6px;
   }
   .kp-wcard.is-hero .kp-wcard-grid dt {
     font-size: 10px;
@@ -1121,11 +1143,17 @@ html.kp-doc {
   font-weight: 400;
 }
 
-/* NewWorkoutMessage */
+/* NewWorkoutMessage (Keeep-mobile components/Messages/NewWorkoutMessage):
+   95% wide, r16, 1px grey300, square at minimum, the image under a flat .45
+   overlay, the top bar, then the data pushed to the bottom over the message
+   bar. Type follows the app's Fonts: overline, bodyOne, bodyTwo, caption,
+   titleFour and titleFive, all Manrope. */
 .kp-wcard {
   position: relative;
   flex: none;
   align-self: stretch;
+  display: flex;
+  flex-direction: column;
   aspect-ratio: 1;
   border-radius: 16px;
   color: #fff;
@@ -1149,8 +1177,9 @@ html.kp-doc {
   border-radius: inherit;
   pointer-events: none;
 }
+/* darkOverlay: rgba(0, 0, 0, 0.45) */
 .kp-wcard-shade {
-  background: linear-gradient(180deg, rgba(10, 8, 20, 0.62) 0%, rgba(10, 8, 20, 0.4) 48%, rgba(10, 8, 20, 0.5) 100%);
+  background: rgba(0, 0, 0, 0.45);
 }
 .kp-wcard.is-pattern {
   background: var(--p);
@@ -1159,15 +1188,13 @@ html.kp-doc {
 .kp-wcard.is-pattern .kp-wcard-bg {
   opacity: 0.5;
 }
-.kp-wcard.is-pattern .kp-wcard-shade {
-  background: linear-gradient(180deg, rgba(10, 8, 20, 0.1), rgba(10, 8, 20, 0.3));
-}
 .kp-wcard-in {
   position: relative;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  padding: 14px 16px;
+  gap: 12px;
+  padding: 12px 12px 2px;
 }
 .kp-wcard-top {
   display: flex;
@@ -1175,51 +1202,63 @@ html.kp-doc {
   justify-content: space-between;
   gap: 8px;
 }
+/* overlineSemiBold, bold */
 .kp-wcard-over {
   display: block;
   font-size: 11px;
-  line-height: 14px;
+  line-height: 16px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 1.32px;
   text-transform: uppercase;
-  opacity: 0.92;
 }
+/* bodyOneSemiBold, bold */
 .kp-wcard-who {
   display: block;
-  margin-top: 2px;
-  font-size: 19px;
+  font-size: 16px;
   line-height: 24px;
   font-weight: 700;
 }
+/* bodyTwoMedium at .9 */
 .kp-wcard-date {
   display: block;
-  font-size: 13px;
-  line-height: 17px;
-  opacity: 0.86;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
 }
 .kp-wcard-count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   text-align: right;
-  line-height: 1.15;
 }
+/* titleFourSemiBold */
 .kp-wcard-count b {
   display: block;
-  font-size: 21px;
-  font-weight: 800;
+  margin: -1px 0;
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+/* bodyTwoRegular at .85, "workouts" over "completed" */
 .kp-wcard-count span {
   display: block;
-  max-width: 84px;
-  font-size: 12px;
-  opacity: 0.86;
+  margin: -2px 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.85);
+}
+/* the data sits at the bottom, over the message bar */
+.kp-wcard-data {
+  margin-top: auto;
 }
 /* the app's unifiedVerifiedBadge */
 .kp-devdata {
-  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 14px;
+  margin-bottom: 6px;
   padding: 4px 8px;
   border-radius: 10px;
   background: rgba(53, 169, 119, 0.25);
@@ -1228,32 +1267,41 @@ html.kp-doc {
   line-height: 14px;
   font-weight: 600;
 }
-.kp-wcard-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 16px;
-  margin-top: 12px;
+.kp-devdata svg {
+  flex: none;
 }
+/* two columns: Source over Type, then Duration */
+.kp-wcard-grid {
+  display: flex;
+  gap: 4px 8px;
+}
+.kp-wcard-col {
+  flex: 1;
+  min-width: 0;
+}
+.kp-wcard-col > div {
+  margin-bottom: 4px;
+}
+/* captionRegular at .85 */
 .kp-wcard-grid dt {
   font-size: 12px;
-  line-height: 16px;
-  opacity: 0.82;
+  line-height: 18px;
+  color: rgba(255, 255, 255, 0.85);
 }
+/* titleFiveSemiBold */
 .kp-wcard-grid dd {
   font-size: 18px;
-  line-height: 23px;
-  font-weight: 700;
+  line-height: 27px;
+  font-weight: 600;
 }
+/* the message bar, always drawn: rgba(0, 0, 0, 0.5), bodyTwoRegular */
 .kp-wcard-cap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 10px 16px;
+  position: relative;
+  padding: 10px 12px;
   border-radius: 0 0 16px 16px;
-  background: rgba(10, 8, 20, 0.55);
+  background: rgba(0, 0, 0, 0.5);
   font-size: 14px;
-  line-height: 19px;
+  line-height: 20px;
 }
 /* the app's ReactionDisplay: each kind used, then the total, on a dark
    bubble straddling the card's bottom right corner */

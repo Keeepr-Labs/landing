@@ -159,11 +159,13 @@ function Check() {
   );
 }
 
-/* NewWorkoutMessage: a square card of proof. `shot` is the screenshot shared
-   with it, from the workout app; the map is a run; other workouts sit on the
-   app's background2 pattern. */
+/* NewWorkoutMessage, laid out as the app draws it: the photo (or the shared
+   screenshot, or a map) under a flat .45 overlay; the top bar (NEW WORKOUT,
+   who, "on: date"; the count over "workouts / completed"); a spacer; then the
+   Device Data badge over two columns (Source and Type, Duration); then the
+   message bar, always drawn. Square at minimum; it grows for longer text. */
 function WorkoutCard({ who = 'Kim', date = 'Dec 4', count = '8/12', source, duration, type, caption, reactions, map = true, shot, light = false, compact = false, className = '' }) {
-  const bg = shot || (map ? 'img/run-map.webp' : 'img/pattern.webp');
+  const bg = shot || (map ? 'img/run-route.webp' : 'img/pattern.webp');
   return (
     <div className={`kp-wcard ${compact ? 'is-compact' : ''} ${shot || map ? 'is-map' : 'is-pattern'} ${shot ? 'is-shot' : ''} ${light ? 'is-light' : ''} ${className}`}>
       <img className="kp-wcard-bg" src={asset(bg)} alt="" loading={shot ? undefined : 'lazy'} />
@@ -177,17 +179,24 @@ function WorkoutCard({ who = 'Kim', date = 'Dec 4', count = '8/12', source, dura
           </div>
           <div className="kp-wcard-count">
             <b>{count}</b>
-            <span>workouts completed</span>
+            <span>workouts</span>
+            <span>completed</span>
           </div>
         </div>
-        <span className="kp-devdata"><Check />Device Data</span>
-        <dl className="kp-wcard-grid">
-          {source ? <div><dt>Source</dt><dd>{source}</dd></div> : null}
-          <div><dt>Duration</dt><dd>{duration}</dd></div>
-          <div className="kp-wcard-type"><dt>Type</dt><dd>{type}</dd></div>
-        </dl>
+        <div className="kp-wcard-data">
+          <span className="kp-devdata"><Check />Device Data</span>
+          <dl className="kp-wcard-grid">
+            <div className="kp-wcard-col">
+              {source ? <div><dt>Source</dt><dd>{source}</dd></div> : null}
+              <div className="kp-wcard-type"><dt>Type</dt><dd>{type}</dd></div>
+            </div>
+            <div className="kp-wcard-col">
+              <div><dt>Duration</dt><dd>{duration}</dd></div>
+            </div>
+          </dl>
+        </div>
       </div>
-      {caption ? <p className="kp-wcard-cap">{caption}</p> : null}
+      <p className="kp-wcard-cap">{caption || '\u00a0'}</p>
       {reactions ? <span className="kp-react">{reactions}</span> : null}
     </div>
   );
@@ -1057,40 +1066,36 @@ function FutureYou() {
         pb = Math.max(34, hidden / ((pw * 0.924) / 393) + 16);
       }
       pinEl.style.setProperty('--chat-pb', `${Math.round(pb)}px`);
-      // On phones your workout sits low, half under the copy when it has to,
-      // so the apps pouring in through Apple Health fit above it in full and
-      // larger than the card. The pour's faded top may tuck under the
-      // header's edge.
+      // Your workout is the main event: front and center, whole, with its
+      // message bar and reactions. The apps pouring in through Apple Health
+      // are the supporting act, a smaller stack right above it. The two are
+      // centred together in the room the phone leaves: between the chat's
+      // header and the copy on phones, inside the screen on wide ones.
       const proof = pinEl.querySelector('.kp-bo.is-proof');
-      if (!wide && copy.current && proof && proof.offsetParent) {
-        const cb = proof.offsetParent.getBoundingClientRect().top - pinEl.getBoundingClientRect().top;
-        const top0 = 60;
-        const copyTop = vh - copy.current.offsetHeight;
-        const room = copyTop - top0;
-        const cw = clamp(190, room * 0.58, 270);
-        const pourFor = (vis) => (room - cw * vis + 6) / POUR_RATIO;
-        let vis = 0.85;
-        if (pourFor(vis) < cw * 1.25) vis = clamp(0.5, (room + 6 - POUR_RATIO * 1.25 * cw) / cw, 0.85);
-        pinEl.style.setProperty('--pcz', (cw / (336 * z)).toFixed(4));
-        pinEl.style.setProperty('--ptop', `${Math.round(copyTop - cw * vis + cw / 2 - cb)}px`);
-        pinEl.style.setProperty('--ppw', `${Math.round(Math.min(cw * 1.3, pourFor(vis)))}px`);
-      }
-      // On wide screens your workout sits low in the phone, a little smaller
-      // than the plaque, so the pour fits between it and the header in full.
-      if (wide && dev.current && proof && proof.offsetParent) {
+      if (dev.current && copy.current && proof && proof.offsetParent) {
         const pinTop = pinEl.getBoundingClientRect().top;
         const cb = proof.offsetParent.getBoundingClientRect().top - pinTop;
-        const devBottom = dev.current.getBoundingClientRect().bottom - pinTop;
         const card = proof.querySelector('.kp-wcard');
-        const ratio = card && card.offsetWidth ? card.offsetHeight / card.offsetWidth : 1;
-        const cz = 0.78;
-        const cw = 336 * z * cz;
+        const ratio = card && card.offsetWidth ? card.offsetHeight / card.offsetWidth : 1.12;
+        const devR = dev.current.getBoundingClientRect();
+        const top0 = wide ? Math.max(84, devR.top - pinTop + pw * 0.16) : 88;
+        const bottom0 = wide ? Math.min(devR.bottom - pinTop - pw * 0.1, vh - 28) : vh - copy.current.offsetHeight - 22;
+        const room = bottom0 - top0;
+        // The card is centred in that room; the pour takes what is left above
+        // it, up to half the card's width, and only when even the smallest
+        // pour wouldn't fit does the card move down to make way.
+        const POUR_W = 0.5; // the pour's widest, as a share of the card's
+        const POUR_MIN = 0.32;
+        const fitW = (room + 6) / (ratio + POUR_MIN * POUR_RATIO);
+        const cw = wide ? Math.min(336 * z * 0.8, fitW) : clamp(180, Math.min(fitW, 300, vw - 64), 300);
         const ch = cw * ratio;
-        const cardTop = Math.min(devBottom - 18, vh - 24) - ch;
-        pinEl.style.setProperty('--pcz', String(cz));
+        const centred = top0 + (room - ch) / 2;
+        const cardTop = Math.max(centred, top0 + cw * POUR_MIN * POUR_RATIO - 6);
+        const ppw = Math.min(cw * POUR_W, (cardTop - top0 + 6) / POUR_RATIO);
+        pinEl.style.setProperty('--pcz', (cw / (336 * z)).toFixed(4));
         pinEl.style.setProperty('--ptop', `${Math.round(cardTop + ch / 2 - cb)}px`);
         pinEl.style.setProperty('--pdy', '0px');
-        pinEl.style.setProperty('--ppw', `${Math.round(Math.min(cw * 1.3, (cardTop + 6 - 84) / POUR_RATIO))}px`);
+        pinEl.style.setProperty('--ppw', `${Math.round(ppw)}px`);
       }
     };
     const update = () => {
@@ -1240,7 +1245,7 @@ function FutureYou() {
                 </div>
                 <div className="kp-bo is-proof">
                   <img className="kp-bo-pour" src={asset('img/pour-card.webp')} alt="" width="1000" height="1062" loading="lazy" />
-                  <WorkoutCard {...MY_RUN} />
+                  <WorkoutCard {...MY_RUN} caption="Eight down, four to go" reactions={<><E>🔥</E> 3</>} />
                   <div className="kp-bo-tags">
                     <span className="kp-xtag is-auto"><i />Posted for you</span>
                     <span className="kp-xtag is-src"><i />From Apple Health</span>
