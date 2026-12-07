@@ -353,20 +353,128 @@ html.kp-doc {
   mix-blend-mode: overlay;
   pointer-events: none;
 }
-/* depth: the edges fall away into shade (a vignette that fades out at the
-   bottom, so the seam with section 2 stays invisible), and the light comes
-   through in broad, slow rays from the top left */
+/* depth: the edges fall away into shade, a vignette that fades out at the
+   bottom so the seam with section 2 stays invisible */
 .kp-hero::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -2;
-  background:
-    repeating-conic-gradient(from 200deg at 8% -10%, rgba(255, 255, 255, 0.026) 0deg 4deg, transparent 4deg 11deg),
-    radial-gradient(120% 95% at 50% 38%, transparent 52%, rgba(12, 5, 44, 0.6) 100%);
+  z-index: -1;
+  background: radial-gradient(120% 95% at 50% 38%, transparent 52%, rgba(12, 5, 44, 0.55) 100%);
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
   pointer-events: none;
+}
+/* the hero's ground: one of four takes (HeroBg), under the grain */
+.kp-hbg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* silk: the WebGL field, faded in once it draws; its bottom melts into the
+   gradient below so the seam with section 2 holds */
+.kp-hbg-silk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+}
+.kp-hbg-silk.is-on {
+  opacity: 1;
+}
+/* swirl: the app's swirl, huge and faint, drifting slowly behind the copy */
+.kp-hbg-swirl {
+  position: absolute;
+  left: 34%;
+  top: 46%;
+  width: max(1500px, 125vw);
+  max-width: none;
+  height: auto;
+  translate: -50% -50%;
+  opacity: 0.2;
+  animation: kp-hbg-drift 48s ease-in-out infinite alternate;
+}
+@keyframes kp-hbg-drift {
+  from { rotate: -8deg; scale: 1; translate: -52% -50%; }
+  to { rotate: 4deg; scale: 1.08; translate: -46% -53%; }
+}
+/* pulse: rings going out from behind the group chat, slow as a resting heart */
+.kp-hbg-pulse {
+  position: absolute;
+  left: 70%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+.kp-hbg-pulse i,
+.kp-hbg-pulse b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 92vmax;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+.kp-hbg-pulse i {
+  border: 1.5px solid rgba(199, 189, 240, 0.42);
+  background: radial-gradient(closest-side, transparent 62%, rgba(162, 145, 230, 0.16) 90%, transparent);
+  scale: 0.12;
+  opacity: 0;
+  animation: kp-hbg-ring 9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.kp-hbg-pulse i:nth-child(2) { animation-delay: 3s; }
+.kp-hbg-pulse i:nth-child(3) { animation-delay: 6s; }
+.kp-hbg-pulse b {
+  width: 60vmax;
+  background: radial-gradient(closest-side, rgba(150, 128, 240, 0.4), transparent 70%);
+  animation: kp-hbg-breathe 9s ease-in-out infinite;
+}
+@keyframes kp-hbg-ring {
+  0% { scale: 0.12; opacity: 0; }
+  12% { opacity: 1; }
+  100% { scale: 1; opacity: 0; }
+}
+@keyframes kp-hbg-breathe {
+  0%, 100% { opacity: 0.55; scale: 0.92; }
+  10% { opacity: 1; scale: 1; }
+}
+/* grain: no motion; a fine halftone that thins out from the top left, over
+   heavier grain */
+.kp-hbg-dots {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(220, 212, 255, 0.16) 1px, transparent 1.6px) 0 0 / 12px 12px;
+  -webkit-mask-image: radial-gradient(95% 85% at 12% 8%, #000, transparent 72%);
+  mask-image: radial-gradient(95% 85% at 12% 8%, #000, transparent 72%);
+}
+.kp-hero.is-bg-grain::before {
+  opacity: 0.42;
+}
+@media (max-width: 959px) {
+  .kp-hbg-pulse {
+    left: 50%;
+    top: 74%;
+  }
+  .kp-hbg-swirl {
+    left: 50%;
+    top: 30%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kp-hbg-swirl,
+  .kp-hbg-pulse i,
+  .kp-hbg-pulse b {
+    animation: none;
+  }
+  .kp-hbg-pulse i:nth-child(1) { scale: 0.45; opacity: 0.5; }
+  .kp-hbg-pulse i:nth-child(2) { scale: 0.75; opacity: 0.25; }
 }
 .kp-hero-in {
   display: grid;
@@ -2198,12 +2306,27 @@ html.kp-doc {
 
 /* the apps people track with, pouring through Apple Health onto your
    workout: revealed from the top down, the Health icon landing last */
-.kp-bo-pour {
+/* the box that cuts the waterfall from the top: as wide as the pour at full
+   size, as tall as the room above the card (--pph), a soft fade at the cut */
+.kp-bo-pourbox {
   position: absolute;
   z-index: -1;
   left: 50%;
   bottom: calc(100% - 6px);
-  width: var(--ppw, calc(var(--bw) * var(--cz, 1) * 1.08));
+  width: var(--ppw, calc(var(--bw) * var(--cz, 1) * 1.12));
+  height: var(--pph, calc(var(--bw) * var(--cz, 1) * 1.12 * 1.0625));
+  translate: -50% 0;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 72px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 72px);
+}
+.kp-bo-pour {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 100%;
   max-width: none;
   height: auto;
   translate: -50% -28px;

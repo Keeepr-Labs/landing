@@ -806,10 +806,134 @@ function HeroReacts({ list }) {
   );
 }
 
+/* ------------------------------------------------------------------ hero ground */
+
+/* The hero's ground, in four takes to choose from (?bg=silk|swirl|pulse|grain):
+   - silk: a slow WebGL field of the brand purples folding over itself
+   - swirl: the app's swirl, huge and faint, drifting behind the copy
+   - pulse: soft rings going out from behind the group chat, like a heartbeat
+   - grain: no motion, a halftone and heavier grain over the light
+   All sit on the same lit gradient and grain, and stand still with reduced
+   motion. */
+const HERO_BGS = ['silk', 'swirl', 'pulse', 'grain'];
+function heroBgKind() {
+  if (typeof window === 'undefined') return HERO_BGS[0];
+  const want = new URLSearchParams(window.location.search).get('bg');
+  return HERO_BGS.includes(want) ? want : HERO_BGS[0];
+}
+
+const SILK_VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const SILK_FRAG = `precision mediump float;
+uniform vec2 r;uniform float t;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);
+  for(int k=0;k<5;k++){v+=a*n(p);p=m*p;a*=.5;}return v;}
+void main(){
+  vec2 uv=gl_FragCoord.xy/r;vec2 p=uv*vec2(r.x/r.y,1.)*1.6;
+  float s=t*.035;
+  vec2 q=vec2(fbm(p+vec2(0.,s)),fbm(p+vec2(5.2,1.3)-s));
+  vec2 w=vec2(fbm(p+3.*q+vec2(1.7,9.2)+s*.8),fbm(p+3.*q+vec2(8.3,2.8)-s*.6));
+  float f=fbm(p+2.6*w);
+  vec3 deep=vec3(.133,.071,.4),base=vec3(.173,.09,.51),brand=vec3(.27,.141,.8),
+       lite=vec3(.455,.357,.851),green=vec3(.4,.92,.69);
+  vec3 c=mix(deep,base,smoothstep(.15,.55,f));
+  c=mix(c,brand,smoothstep(.45,.85,f)*.75);
+  float rib=smoothstep(.62,.9,f*length(w)*1.35);
+  c=mix(c,lite,rib*.42);
+  c=mix(c,green,smoothstep(.72,.95,q.y*f*1.5)*.07);
+  c=mix(c,deep,smoothstep(.55,0.,uv.y)*.85);
+  c+=(h(gl_FragCoord.xy+t)-.5)/255.;
+  gl_FragColor=vec4(c,1.);
+}`;
+
+function HeroSilk() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv || typeof window.WebGLRenderingContext === 'undefined') return undefined;
+    let gl = null;
+    try { gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
+    if (!gl) return undefined;
+    const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, SILK_VERT));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, SILK_FRAG));
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return undefined;
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const uR = gl.getUniformLocation(pr, 'r');
+    const uT = gl.getUniformLocation(pr, 't');
+    // a soft field needs few pixels: render at half the CSS size, at most
+    // 1100 wide, and let the browser scale it up
+    const size = () => {
+      const k = Math.min(0.5, 1100 / Math.max(1, cv.clientWidth));
+      cv.width = Math.max(2, Math.round(cv.clientWidth * k));
+      cv.height = Math.max(2, Math.round(cv.clientHeight * k));
+      gl.viewport(0, 0, cv.width, cv.height);
+    };
+    const t0 = performance.now() - 40000;
+    const draw = (now) => {
+      gl.uniform2f(uR, cv.width, cv.height);
+      gl.uniform1f(uT, (now - t0) / 1000);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    size();
+    let raf = 0;
+    let on = true;
+    let last = 0;
+    const tick = (now) => {
+      raf = 0;
+      if (!on) return;
+      if (now - last > 33) { last = now; draw(now); }
+      raf = requestAnimationFrame(tick);
+    };
+    const still = prefersReducedMotion();
+    if (still) draw(t0 + 40000);
+    else raf = requestAnimationFrame(tick);
+    const io = new IntersectionObserver(([e]) => {
+      on = e.isIntersecting && !document.hidden;
+      if (on && !still && !raf) raf = requestAnimationFrame(tick);
+    });
+    io.observe(cv);
+    const onVis = () => { on = !document.hidden; if (on && !still && !raf) raf = requestAnimationFrame(tick); };
+    document.addEventListener('visibilitychange', onVis);
+    const onResize = () => { size(); if (still) draw(t0 + 40000); };
+    window.addEventListener('resize', onResize);
+    cv.classList.add('is-on');
+    return () => {
+      on = false;
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
+  return <canvas className="kp-hbg-silk" ref={ref} />;
+}
+
+function HeroBg({ kind }) {
+  return (
+    <div className={`kp-hbg is-${kind}`} aria-hidden="true">
+      {kind === 'silk' ? <HeroSilk /> : null}
+      {kind === 'swirl' ? <img className="kp-hbg-swirl" src={asset('img/chat-swirl.webp')} alt="" width="1300" height="1230" /> : null}
+      {kind === 'pulse' ? <div className="kp-hbg-pulse"><i /><i /><i /><b /></div> : null}
+      {kind === 'grain' ? <div className="kp-hbg-dots" /> : null}
+    </div>
+  );
+}
+
 function Hero({ hero = HERO }) {
   const { slides } = hero;
   const ref = useRef(null);
   const listRef = useRef(null);
+  const [bgKind] = useState(heroBgKind);
   const { i } = useAutoplay(slides.length, (k) => heroMs(slides[k], k === 0), ref);
   // how far the current photo's moment has got: the number of its events
   // (heroEvents) that have happened. Kept with the photo it belongs to, so a
@@ -862,7 +986,8 @@ function Hero({ hero = HERO }) {
   useThreadScroll(listRef, msgs.length ? msgs[msgs.length - 1].id : null);
 
   return (
-    <header className="kp-hero" id="top" ref={ref}>
+    <header className={`kp-hero is-bg-${bgKind}`} id="top" ref={ref}>
+      <HeroBg kind={bgKind} />
       <div className="kp-wrap kp-hero-in">
         <div className="kp-hero-copy">
           <h1 className="kp-h1" data-reveal>
@@ -1081,17 +1206,21 @@ function FutureYou() {
         const top0 = wide ? Math.max(84, devR.top - pinTop + pw * 0.16) : 88;
         const bottom0 = wide ? Math.min(devR.bottom - pinTop - pw * 0.1, vh - 28) : vh - copy.current.offsetHeight - 22;
         const room = bottom0 - top0;
-        // The card is centred in that room; the pour takes what is left above
-        // it, up to half the card's width, and only when even the smallest
-        // pour wouldn't fit does the card move down to make way.
-        const POUR_W = 0.5; // the pour's widest, as a share of the card's
-        const POUR_MIN = 0.32;
-        const fitW = (room + 6) / (ratio + POUR_MIN * POUR_RATIO);
-        const cw = wide ? Math.min(336 * z * 0.8, fitW) : clamp(180, Math.min(fitW, 300, vw - 64), 300);
+        // The pour keeps its full size (the Apple Health icon at its bottom
+        // never shrinks); what doesn't fit above the card is cut off at the
+        // top, under a fade. The card sits a little below the middle, low
+        // enough that at least ~45% of the waterfall shows above it.
+        const POUR_W = 1.12; // the pour's width, as a share of the card's
+        const POUR_SHOW = wide ? 0.62 : 0.5; // the least of the pour's height to show
+        const fitW = (room + 6) / (ratio + POUR_SHOW * POUR_W * POUR_RATIO);
+        const cw = wide ? Math.min(336 * z * 0.8, fitW) : clamp(190, Math.min(fitW, 300, vw - 64), 300);
         const ch = cw * ratio;
+        const ppw = cw * POUR_W;
         const centred = top0 + (room - ch) / 2;
-        const cardTop = Math.max(centred, top0 + cw * POUR_MIN * POUR_RATIO - 6);
-        const ppw = Math.min(cw * POUR_W, (cardTop - top0 + 6) / POUR_RATIO);
+        const cardTop = clamp(top0, Math.max(centred, top0 + ppw * POUR_RATIO * POUR_SHOW - 6), bottom0 - ch);
+        // the cut may tuck a little under the chat's header, behind its fade
+        const pph = Math.min(ppw * POUR_RATIO, cardTop - top0 + 6 + 28);
+        pinEl.style.setProperty('--pph', `${Math.round(pph)}px`);
         pinEl.style.setProperty('--pcz', (cw / (336 * z)).toFixed(4));
         pinEl.style.setProperty('--ptop', `${Math.round(cardTop + ch / 2 - cb)}px`);
         pinEl.style.setProperty('--pdy', '0px');
@@ -1244,7 +1373,11 @@ function FutureYou() {
                   ))}
                 </div>
                 <div className="kp-bo is-proof">
-                  <img className="kp-bo-pour" src={asset('img/pour-card.webp')} alt="" width="1000" height="1062" loading="lazy" />
+                  {/* the waterfall keeps its size and is cut from the top, so the
+                      Apple Health icon it pours into never shrinks */}
+                  <div className="kp-bo-pourbox">
+                    <img className="kp-bo-pour" src={asset('img/pour-card.webp')} alt="" width="1000" height="1062" loading="lazy" />
+                  </div>
                   <WorkoutCard {...MY_RUN} caption="Eight down, four to go" reactions={<><E>🔥</E> 3</>} />
                   <div className="kp-bo-tags">
                     <span className="kp-xtag is-auto"><i />Posted for you</span>
